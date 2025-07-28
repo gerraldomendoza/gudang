@@ -1,0 +1,118 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Auth extends CI_Controller {
+
+    public function __construct() {
+        parent::__construct();
+        $this->load->model('user_model');
+        $this->load->model('penerimaan_model');
+        $this->load->model('pengeluaran_model');
+        $this->load->library('form_validation');
+        $this->load->library('AuthMiddleware');
+    }
+
+    public function index() {
+        $this->load->view('login');
+    }
+
+    public function login() {
+        $this->form_validation->set_rules('username', 'Username', 'required');
+        $this->form_validation->set_rules('password', 'Password', 'required');
+    
+        if ($this->form_validation->run() == FALSE) {
+            $this->load->view('login');
+        } else {
+            $username = $this->input->post('username');
+            $password = $this->input->post('password');
+    
+            $user = $this->user_model->get_user_by_username($username);
+    
+            if ($user && password_verify($password, $user['password'])) {
+                $namaPegawai = $user['nama_pegawai'];
+                $detailKontrakCount = $this->penerimaan_model->countDetailKontrak();
+                $detailPengeluaranCount = $this->pengeluaran_model->getPermintaanUnitBelumCount();
+
+                if ($user['level'] == 'Admin') {
+                    $this->session->set_userdata('logged_in', TRUE);
+                    $this->session->set_userdata('user_id', $user['user_id']);
+                    $this->session->set_userdata('id_user', $user['id_user']);
+                    $this->session->set_userdata('username', $user['username']);
+                    $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                    $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                    $this->session->set_userdata('id_unit', $user['id_unit']);
+                    $this->session->set_userdata('level', $user['level']);
+                    if ($detailKontrakCount > 0 ) {
+                        $this->session->set_flashdata('info', 'Ada penerimaan barang baru dari TPHP');
+                    } else {
+                        $this->session->set_flashdata('success', 'Selamat Datang'. $namaPegawai);
+                        
+                    }
+                    if ($detailPengeluaranCount > 0){
+                        $this->session->set_flashdata('info', 'Ada permintaan barang baru dari unit');
+                    }else {
+                        $this->session->set_flashdata('success', 'Selamat Datang'. $namaPegawai);
+                    }
+                    redirect('home');
+                } elseif ($user['level'] == 'Unit') {
+                    $this->session->set_userdata('logged_in', TRUE);
+                    $this->session->set_userdata('id_user', $user['id_user']);
+                    $this->session->set_userdata('user_id', $user['user_id']);
+                    $this->session->set_userdata('username', $user['username']);
+                    $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                    $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                    $this->session->set_userdata('id_unit', $user['id_unit']);
+                    $this->session->set_userdata('level', $user['level']);
+                    $this->session->set_flashdata('success', 'Selamat datang '. $namaPegawai);
+                    redirect('unit/home');
+                } elseif ($user['level'] == 'Super Admin'){
+                    $this->session->set_userdata('logged_in', TRUE);
+                    $this->session->set_userdata('user_id', $user['user_id']);
+                    $this->session->set_userdata('id_user', $user['id_user']);
+                    $this->session->set_userdata('username', $user['username']);
+                    $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                    $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                    $this->session->set_userdata('id_unit', $user['id_unit']);
+                    $this->session->set_userdata('level', $user['level']);
+                    $this->session->set_userdata('detail_kontrak_count', $detailKontrakCount);
+                    $this->session->set_flashdata('success', 'Selamat datang '. $namaPegawai);
+                    redirect('home');
+                } elseif ($user['level'] == 'TPHP') {
+                    $this->session->set_userdata('logged_in', TRUE);
+                    $this->session->set_userdata('user_id', $user['user_id']);
+                    $this->session->set_userdata('id_user', $user['id_user']);
+                    $this->session->set_userdata('username', $user['username']);
+                    $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                    $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                    $this->session->set_userdata('id_unit', $user['id_unit']);
+                    $this->session->set_userdata('level', $user['level']);
+                    $this->session->set_flashdata('success', 'Selamat datang '. $namaPegawai);
+                    redirect('home');
+                } elseif ($user['level'] == 'PPK') {
+                    $this->session->set_userdata('logged_in', TRUE);
+                    $this->session->set_userdata('id_user', $user['id_user']);
+                    $this->session->set_userdata('username', $user['username']);
+                    $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                    $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                    $this->session->set_userdata('id_unit', $user['id_unit']);
+                    $this->session->set_userdata('level', $user['level']);
+                    $this->session->set_flashdata('success', 'Selamat datang '. $namaPegawai);
+                    redirect('home');
+                } else{    
+                    $this->session->set_flashdata('error', 'Invalid role.');
+                    redirect('auth');
+                }
+            } else {
+                $this->session->set_flashdata('error', 'Username atau Password salah.');
+                redirect('auth');
+            }
+        }
+    }
+    
+
+    public function logout() {
+        $this->session->sess_destroy();
+
+        redirect('auth/login');
+    }
+}

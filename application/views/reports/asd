@@ -1,0 +1,33 @@
+<table>
+    <caption>Data Barang </br><?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></caption>
+        <tr>
+            <th>No</th>
+            <th>Tanggal Masuk</th>
+            <th>No Batch</th>
+            <th>Kode Barang</th>
+            <th>Nama Barang</th>
+            <th>Jumlah Masuk</th>
+            <th>Harga Satuan</th>
+            <th>Total Harga</th>
+            <th>Jumlah Keluar</th>
+            <th>Harga Satuan</th>
+            <th>Total Harga</th>
+        </tr>     
+        <?php 
+                          $no = 1;
+                          foreach ($grouped_laporan  as $lp) {?>   
+                        <tr>
+                        <td><?php echo $no++; ?></td>
+                        <td><?php echo $lp['tgl_masuk']; ?></td>
+                        <td><?php echo $lp['no_batch']; ?></td>
+                        <td><?php echo $lp['kode_barang']; ?></td>
+                        <td><?php echo $lp['nama_barang']; ?></td>
+                        <td><?php echo $lp['jml_masuk']; ?></td>
+                        <td><?php echo number_format($lp['harga_masuk'], 2, ',', '.'); ?></td>
+                        <td><?php echo number_format($lp['total_hargam'], 2, ',', '.'); ?></td>
+                        <td><?php echo $lp['jml_keluar']; ?></td>
+                        <td><?php echo number_format($lp['harga_keluar'], 2, ',', '.'); ?></td>
+                        <td><?php echo number_format($lp['total_hargak'], 2, ',', '.'); ?></td>
+                        </tr>
+                      <?php } ?> 
+    </table>

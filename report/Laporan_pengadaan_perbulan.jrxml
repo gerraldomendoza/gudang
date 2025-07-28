@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version last-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Laporan_pengadaan_perbulan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b9f1f07d-d584-4c67-afa0-9f8f2c31d891">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="gudang-rsmdj"/>
+	<style name="Table_TH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="query_pengadaan_perbulan" uuid="0d761483-ba01-4cc6-8397-6b017710df88">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="gudang-rsmdj"/>
+		<parameter name="bulan_pengadaan" class="java.lang.String"/>
+		<queryString language="SQL">
+			<![CDATA[SELECT
+    `tbl_pengadaan`.`tgl_pengadaan`
+    , `tbl_pengadaan`.`no_batch`
+    , `tbl_detail_pengadaan`.`kode_barang`
+    , `tbl_barang`.`nama_barang`
+    , `tbl_detail_pengadaan`.`stok_batch`
+    , `tbl_detail_pengadaan`.`harga`,
+    `tbl_detail_pengadaan`.`stok_batch` * `tbl_detail_pengadaan`.`harga` AS total_harga
+FROM
+    tbl_detail_pengadaan
+    INNER JOIN tbl_pengadaan ON tbl_detail_pengadaan.id_pengadaan = tbl_pengadaan.id_pengadaan
+    INNER JOIN tbl_barang ON tbl_barang.kode_barang = tbl_detail_pengadaan.kode_barang
+WHERE
+    DATE_FORMAT(tbl_pengadaan.tgl_pengadaan, '%Y-%m') = $P{bulan_pengadaan}
+ORDER BY
+    tbl_pengadaan.tgl_pengadaan ASC]]>
+		</queryString>
+		<field name="tgl_pengadaan" class="java.sql.Date">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="no_batch" class="java.lang.String">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="kode_barang" class="java.lang.String">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="nama_barang" class="java.lang.String">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="stok_batch" class="java.lang.Integer">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="harga" class="java.math.BigDecimal">
+			<fieldDescription><![CDATA[]]></fieldDescription>
+		</field>
+		<field name="total_harga" class="java.math.BigDecimal"/>
+	</subDataset>
+	<parameter name="tgl_awal" class="java.lang.String"/>
+	<parameter name="tgl_akhir" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT
+    `tbl_detail_pengadaan`.`kode_barang`
+    , `tbl_barang`.`nama_barang`
+	, `tbl_barang`.`satuan`
+    , `tbl_detail_pengadaan`.`jml_pengadaan`
+    , `tbl_batch`.`stok_batch`
+    , `tbl_pengadaan`.`tgl_pengadaan`
+    , `tbl_detail_pengadaan`.`harga`
+    , `tbl_detail_pengadaan`.`no_batch`
+    , `tbl_detail_pengadaan`.`jml_pengadaan` - `tbl_batch`.`stok_batch` AS jml_pengeluaran
+    , `tbl_batch`.`stok_batch` * `tbl_detail_pengadaan`.`harga` AS total_harga
+FROM
+    `tbl_batch`
+    INNER JOIN `tbl_barang` 
+        ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
+    INNER JOIN `tbl_detail_pengadaan` 
+        ON (`tbl_detail_pengadaan`.`kode_barang` = `tbl_batch`.`kode_barang`)
+    INNER JOIN `tbl_pengadaan` 
+        ON (`tbl_pengadaan`.`id_pengadaan` = `tbl_batch`.`id_pengadaan`) AND (`tbl_detail_pengadaan`.`id_pengadaan` = `tbl_pengadaan`.`id_pengadaan`)
+WHERE (`tbl_pengadaan`.`tgl_pengadaan` BETWEEN  '$P{tgl_awal}'  AND '$P{tgl_akhir}'  )
+GROUP BY `tbl_detail_pengadaan`.`kode_barang`, `tbl_pengadaan`.`tgl_pengadaan`, `tbl_detail_pengadaan`.`no_batch`]]>
+	</queryString>
+	<field name="tgl_pengadaan" class="java.sql.Date">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="no_batch" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="kode_barang" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="nama_barang" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="stok_batch" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="harga" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="total_harga" class="java.math.BigDecimal"/>
+	<field name="jml_pengadaan" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="jml_pengeluaran" class="java.lang.Integer"/>
+	<field name="satuan" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="92" splitType="Stretch">
+			<staticText>
+				<reportElement x="80" y="0" width="450" height="20" uuid="744fc3f6-84ce-4c05-8fb9-32b6adcfd382"/>
+				<textElement textAlignment="Left">
+					<font fontName="verdana" size="15" isBold="true" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[Laporan Persedian Barang Umum dan Perlengkapan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="20" width="450" height="16" uuid="2db8225a-6f0b-47d3-9bac-e4a4f650355d">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="verdana" size="13" isBold="false" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[Gudang Rumah Tangga]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="35" width="450" height="16" uuid="8da57c55-13e8-4e47-9488-c4d1e3464ea4">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="verdana" size="13" isBold="false" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[RSUP Dr. M. Djamil]]></text>
+			</staticText>
+			<image vAlign="Top">
+				<reportElement x="-5" y="10" width="80" height="30" uuid="46c3cb13-c446-4c8a-bd8e-73baf45c64f1"/>
+				<imageExpression><![CDATA[$P{BASE_URL} + "/assets/img/gambar/logo-djamil-baru.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="0" y="70" width="80" height="18" uuid="99a74157-5988-4d18-a447-52720a4922f6"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Tanggal Laporan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="70" width="10" height="18" uuid="dcfac86f-c888-4bed-a29d-b12b39438dcc"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[: ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="90" y="70" width="50" height="18" uuid="9fd317f3-5ef8-4b1c-980b-4158e771bf17"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{tgl_awal}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="140" y="70" width="20" height="18" uuid="0cf63e1b-a581-4c77-9071-e854205b60d4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[s/d]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="160" y="70" width="100" height="18" uuid="64c70362-4810-471b-8598-d611a40c4fba"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdan" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{tgl_akhir}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="20">
+			<rectangle>
+				<reportElement x="457" y="0" width="97" height="20" uuid="370dfeb6-fc83-4cce-955e-1362196835ba"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="390" y="0" width="67" height="20" uuid="89cb56ba-1dc6-45ea-9eab-282037d2a391"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="339" y="0" width="51" height="20" uuid="a0fab35e-4061-4435-ae31-75858432eb53"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="320" y="0" width="19" height="20" uuid="d650fee5-9c55-4e47-85e5-b5117760e17c"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="130" y="0" width="190" height="20" uuid="84215ceb-5ffc-486e-95f0-fbb7b2920211"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="19" y="0" width="111" height="20" uuid="11e3503f-1e1c-42f5-a73d-4c4449ed9359"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="0" y="0" width="19" height="20" uuid="41190e10-1019-4f02-a83c-77b51d7fa5e7"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="0" y="0" width="19" height="20" uuid="dea35731-7311-49e4-9681-4cdc68b1e50f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="19" y="0" width="111" height="20" uuid="6dbe2963-d328-4460-a6fe-3fa98a71b612"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Kode Barang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="0" width="190" height="20" uuid="67da07ba-304b-44a2-aafa-f1884d42155e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nama Barang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="320" y="0" width="19" height="20" uuid="f908f3fb-ec6b-47b1-a979-814a5963b6e1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[STN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="390" y="0" width="67" height="20" uuid="a75765ea-3033-4ace-9790-0e990cae31d6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Harga Satuan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="339" y="0" width="51" height="20" uuid="81c9c1d9-677c-4099-814c-819100e12e3a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Jumlah Barang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="457" y="0" width="97" height="20" uuid="c23a3309-212b-4313-ba29-cd5e6fb2ac37"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total Harga Sisa]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="12" splitType="Stretch">
+			<rectangle>
+				<reportElement x="0" y="0" width="19" height="12" uuid="f3905714-13c6-4943-ba9c-b01c9e514a39">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="19" y="0" width="111" height="12" uuid="dcaa03b7-ae73-4090-8965-7bad232758f4">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="130" y="0" width="190" height="12" uuid="60726834-002e-4a60-b337-4a4bae8481bb">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="local_mesure_unitwidth" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="320" y="0" width="19" height="12" uuid="c73a58aa-3544-4643-a1d7-c6ce9068c03d">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="339" y="0" width="51" height="12" uuid="90d44550-e952-48eb-b268-8f9062c77d84">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="390" y="0" width="67" height="12" uuid="5428670a-afc3-4009-b819-4fd21abf710b">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="457" y="0" width="97" height="12" uuid="441aa6ea-96c6-4d21-9fb7-111b74391b5c">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<textField>
+				<reportElement x="2" y="0" width="17" height="12" uuid="50097932-e7bd-409d-97c9-7a19a30b0d24">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="local_mesure_unitwidth" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{COLUMN_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="21" y="0" width="109" height="12" uuid="654866b9-5175-43db-b70f-0ed1ea85ff62">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="local_mesure_unitwidth" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{kode_barang}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="132" y="0" width="188" height="12" uuid="2e2ac662-5a09-4b7c-9d64-8b86ad7b772a">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_barang}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="322" y="0" width="17" height="12" uuid="11b00c3f-1426-49e1-b528-e1f5680ce09c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{satuan}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="341" y="0" width="49" height="12" uuid="cfb2ec5e-9eed-492f-a995-72aaa6fc0d6c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdan" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{stok_batch}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="392" y="0" width="65" height="12" uuid="88d8d4ec-c202-47a7-bf42-ed1638358483">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{harga}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="FixRelativeToBottom" x="459" y="0" width="95" height="12" uuid="52d8b1ff-478c-4068-9d2f-c8b699bcfbdf">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="131">
+			<staticText>
+				<reportElement x="339" y="103" width="214" height="14" uuid="14cc8c74-bf5c-4c7a-b8e5-2fd4cf68ee05">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="verdana" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ANDRI ISWANDI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="339" y="117" width="214" height="14" uuid="3505761c-fda4-41d5-9ab8-ee56fa1b8dc0">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="verdana" size="11"/>
+				</textElement>
+				<text><![CDATA[NIP. 197605112001121003]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="339" y="57" width="214" height="14" uuid="6747ab0f-68a1-44ac-b39b-96454c57a136">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="verdana" size="11"/>
+				</textElement>
+				<text><![CDATA[Asisten Manejer Rumah Tangga]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="339" y="43" width="100" height="14" uuid="051b2031-ed97-4324-9b1f-8742a647e421">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="verdana" size="11"/>
+				</textElement>
+				<text><![CDATA[Mengetahui,]]></text>
+			</staticText>
+		</band>
+	</columnFooter>
+</jasperReport>
