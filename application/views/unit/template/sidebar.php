@@ -1,48 +1,55 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
-          <a href="<?php echo base_url('unit/home')?>" class="app-brand-link">
-            <img src="<?php echo base_url('/assets/img/gambar/logo-djamil-baru.png')?>" style="width: 200px; height: auto;" />
-              <span class="app-brand-logo demo">                
-              </span>
-              </span>
-            </a>
+  <div class="app-brand demo">
+    <a href="<?php echo base_url('unit/home') ?>" class="app-brand-link">
+      <img src="<?php echo base_url('/assets/img/gambar/logo-djamil-baru.png') ?>" style="width: 200px; height: auto;" />
+      <span class="app-brand-logo demo">
+      </span>
+      </span>
+    </a>
 
-            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
-              <i class="bx bx-chevron-left bx-sm align-middle"></i>
-            </a>
-          </div>
+    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+      <i class="bx bx-chevron-left bx-sm align-middle"></i>
+    </a>
+  </div>
 
-          <div class="menu-inner-shadow"></div>
+  <div class="menu-inner-shadow"></div>
 
-          <ul class="menu-inner py-1">
-            <!-- Dashboard -->
-            <li class="menu-item active">
-              <a href="<?php echo base_url('unit/home')?>" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">Dashboard</div>
-              </a>
-            </li>
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
-            <li class="menu-item">
-              <a href="<?php echo base_url('permintaan_unit')?>" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-archive-in"></i>
-                <div data-i18n="Basic">Permintaan Barang</div>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="<?php echo base_url('unit/pengeluaran')?>" class="menu-link">
-                <i class="menu-icon tf-icons bx bxs-archive-out"></i>
-                <div data-i18n="Basic">Pengeluaran Barang</div>
-              </a>
-            </li>
-            <!-- <li class="menu-item">
-              <a href="<?php echo base_url('supplier')?>" class="menu-link">
+  <ul class="menu-inner py-1">
+    <!-- Dashboard -->
+    <li class="menu-item active">
+      <a href="<?php echo base_url('unit/home') ?>" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-home-circle"></i>
+        <div data-i18n="Analytics">Dashboard</div>
+      </a>
+    </li>
+    <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Data Master</span></li>
+    <li class="menu-item">
+      <a href="<?php echo base_url('unit/barang') ?>" class="menu-link bx-fade-right-hover">
+        <i class="menu-icon tf-icons bx bx-box"></i>
+        <div data-i18n="Basic">Barang</div>
+      </a>
+    </li> -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
+    <li class="menu-item">
+      <a href="<?php echo base_url('permintaan_unit') ?>" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-archive-in"></i>
+        <div data-i18n="Basic">Permintaan Barang</div>
+      </a>
+    </li>
+    <li class="menu-item">
+      <a href="<?php echo base_url('unit/pengeluaran') ?>" class="menu-link">
+        <i class="menu-icon tf-icons bx bxs-archive-out"></i>
+        <div data-i18n="Basic">Pengeluaran Barang</div>
+      </a>
+    </li>
+    <!-- <li class="menu-item">
+              <a href="<?php echo base_url('supplier') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-collection"></i>
                 <div data-i18n="Basic">Supplier</div>
               </a>
             </li>
             <li class="menu-item">
-              <a href="<?php echo base_url('pengadaan')?>" class="menu-link">
+              <a href="<?php echo base_url('pengadaan') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-collection"></i>
                 <div data-i18n="Basic">Pengadaan Barang</div>
               </a>
@@ -53,31 +60,31 @@
                 <div data-i18n="Basic">Pengeluaran Barang</div>
               </a>
             </li> -->
-            <!-- Layouts -->
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">Opname dan Laporan</span></li>
-            <li class="menu-item">
-              <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons bx bx-bar-chart-square"></i>
-                <div data-i18n="Layouts">Laporan</div>
-              </a>
+    <!-- Layouts -->
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Opname dan Laporan</span></li>
+    <li class="menu-item">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons bx bx-bar-chart-square"></i>
+        <div data-i18n="Layouts">Laporan</div>
+      </a>
 
-              <ul class="menu-sub">
-              <li class="menu-item">
-                  <a href="<?php echo base_url('unit/laporan/persediaan')?>" class="menu-link">
-                    <div data-i18n="Without menu">Laporan Persediaan Bulanan</div>
-                  </a>
-                </li>
-                <li class="menu-item">
-                  <a href="<?php echo base_url('unit/opname')?>" class="menu-link">
-                    <div data-i18n="Without menu">Opname Unit</div>
-                  </a>
-                </li>
-                <li class="menu-item">
-                  <a href="<?php echo base_url('unit/opname/index_cetakOpname')?>" class="menu-link">
-                    <div data-i18n="Without navbar">Cetak Opname</div>
-                  </a>
-                </li>
-                <!--<li class="menu-item">
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a href="<?php echo base_url('unit/laporan/persediaan') ?>" class="menu-link">
+            <div data-i18n="Without menu">Laporan Persediaan Bulanan</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="<?php echo base_url('unit/opname') ?>" class="menu-link">
+            <div data-i18n="Without menu">Opname Unit</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="<?php echo base_url('unit/opname/index_cetakOpname') ?>" class="menu-link">
+            <div data-i18n="Without navbar">Cetak Opname</div>
+          </a>
+        </li>
+        <!--<li class="menu-item">
                   <a href="layouts-container.html" class="menu-link">
                     <div data-i18n="Container">Container</div>
                   </a>
@@ -92,10 +99,10 @@
                     <div data-i18n="Blank">Blank</div>
                   </a>
                 </li> -->
-              </ul>
-            </li>
+      </ul>
+    </li>
 
-            <!-- <li class="menu-header small text-uppercase">
+    <!-- <li class="menu-header small text-uppercase">
               <span class="menu-header-text">Pages</span>
             </li>
             <li class="menu-item">
@@ -105,7 +112,7 @@
               </a>
               <ul class="menu-sub">
                 <li class="menu-item">
-                  <a href="<?php echo base_url('user')?>" class="menu-link">
+                  <a href="<?php echo base_url('user') ?>" class="menu-link">
                     <div data-i18n="Account">List User</div>
                   </a>
                 </li>
@@ -162,17 +169,17 @@
                 </li>
               </ul>
             </li> -->
-            <!-- Components -->
-            <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Components</span></li> -->
-            <!-- Cards -->
-            <!-- <li class="menu-item">
+    <!-- Components -->
+    <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Components</span></li> -->
+    <!-- Cards -->
+    <!-- <li class="menu-item">
               <a href="" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-collection"></i>
                 <div data-i18n="Basic">User</div>
               </a>
             </li> -->
-            <!-- User interface -->
-            <!-- <li class="menu-item">
+    <!-- User interface -->
+    <!-- <li class="menu-item">
               <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-box"></i>
                 <div data-i18n="User interface">User interface</div>
@@ -276,8 +283,8 @@
               </ul>
             </li> -->
 
-            <!-- Extended components -->
-            <!-- <li class="menu-item">
+    <!-- Extended components -->
+    <!-- <li class="menu-item">
               <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-copy"></i>
                 <div data-i18n="Extended UI">Extended UI</div>
@@ -303,10 +310,10 @@
               </a>
             </li> -->
 
-            <!-- Forms & Tables -->
-            <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Forms &amp; Tables</span></li> -->
-            <!-- Forms -->
-            <!-- <li class="menu-item">
+    <!-- Forms & Tables -->
+    <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Forms &amp; Tables</span></li> -->
+    <!-- Forms -->
+    <!-- <li class="menu-item">
               <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-detail"></i>
                 <div data-i18n="Form Elements">Form Elements</div>
@@ -342,15 +349,15 @@
                 </li>
               </ul>
             </li> -->
-            <!-- Tables -->
-            <!-- <li class="menu-item">
+    <!-- Tables -->
+    <!-- <li class="menu-item">
               <a href="tables-basic.html" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-table"></i>
                 <div data-i18n="Tables">Tables</div>
               </a>
             </li> -->
-            <!-- Misc -->
-            <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
+    <!-- Misc -->
+    <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Misc</span></li>
             <li class="menu-item">
               <a
                 href="https://github.com/themeselection/sneat-html-admin-template-free/issues"
@@ -372,4 +379,4 @@
               </a>
             </li>
           </ul> -->
-        </aside>
+</aside>

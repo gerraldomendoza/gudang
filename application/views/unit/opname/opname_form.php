@@ -115,6 +115,9 @@
                                     <div class="modal-body">
                                         <input type="text" class="form-control" id="id_ses_opname_dari_modal_stok_opname" name="id_ses_opname_dari_modal_stok_opname" hidden>
                                         <div class="row mb-3">
+                                            <div class="col-sm-100">
+                                                <button type="button" class="btn btn-primary" onclick="viewAddBarang()">Tambah Barang</button>
+                                            </div>
                                             <div class="table-responsive text-nowarp">
                                                 <table id="tabelStokOpnameUnit" class="table table-striped">
                                                     <thead>
@@ -196,6 +199,53 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="modal fade" id="modalAddBarang" tabindex="-1" aria-labelledby="modalAddBarangLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-xl">
+                            <div class="modal-content">
+                                <form id="formAddBarang" enctype="multipart/form-data" method="post">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modalAddBarangLabel">Tambah Barang<td for="smallInput" class="form-label">
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="text" class="form-control" id="id_ses_opnameAdd" name="id_ses_opnameAdd" hidden>
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label" for="kode_barang_sel">Pilih Barang</label>
+                                                <select class="form-control" id="kode_barang_sel" name="kode_barang_sel"></select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="tgl_pengadaanAdd" class="form-label">Tgl Barang Masuk</label>
+                                                <input type="date" class="form-control" id="tgl_pengadaanAdd" name="tgl_pengadaanAdd">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="satuanAdd" class="form-label">Satuan</label>
+                                                <input type="text" class="form-control" id="satuanAdd" name="satuanAdd" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="stok_batchAdd" class="form-label">Stok Sistem</label>
+                                                <input type="text" class="form-control" id="stok_batchAdd" name="stok_batchAdd" value="0" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="selisihAdd" class="form-label">Selisih</label>
+                                                <input type="text" class="form-control" id="selisihAdd" name="selisihAdd" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="stok_fisikAdd" class="form-label">Stok Fisik</label>
+                                                <input type="text" class="form-control" id="stok_fisikAdd" name="stok_fisikAdd">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-success">Simpan</button>
+                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                     <?php if ($this->session->flashdata('error')) : ?>
                         <div id="errorToast" class="bs-toast toast toast-placement-ex m-2 fade bg-danger top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
                             <div class="toast-header">
@@ -236,6 +286,106 @@
                     <script>
                         $(document).ready(function() {
                             loadSesiOpname();
+
+                            $('#modalAddBarang').on('shown.bs.modal', function() {
+                                $('#kode_barang_sel').select2({
+                                    dropdownParent: $('#modalAddBarang'),
+                                    placeholder: 'Ketik nama atau kode barang',
+                                    ajax: {
+                                        url: '<?php echo base_url('opname/search_barang'); ?>',
+                                        dataType: 'json',
+                                        delay: 250,
+                                        data: function(params) {
+                                            return {
+                                                q: params.term
+                                            };
+                                        },
+                                        processResults: function(data) {
+                                            return {
+                                                results: data.results
+                                            };
+                                        },
+                                        cache: true
+                                    },
+                                    minimumInputLength: 2
+                                });
+
+                                $('#kode_barang_sel').on('select2:select', function(e) {
+                                    var kode_barang = e.params.data.id;
+                                    console.log('Barang dipilih:', kode_barang);
+
+                                    $.ajax({
+                                        url: '<?php echo site_url('opname/cari_barangDetail'); ?>',
+                                        type: 'POST',
+                                        data: {
+                                            kode_barang: kode_barang
+                                        },
+                                        dataType: 'json',
+                                        success: function(data) {
+                                            $('#satuanAdd').val(data.satuan);
+                                            $('#no_batchAdd').val(data.no_batch);
+                                        }
+                                    });
+                                });
+                            });
+
+                            $('#formAddBarang').on('submit', function(e) {
+                                e.preventDefault();
+
+                                let stokFisik = $('#stok_fisikAdd').val();
+                                let kodeBarang = $('#kode_barang_sel').val();
+                                let tglMasukBarang = $('#tgl_pengadaanAdd').val();
+
+                                if (!kodeBarang) {
+                                    showToast('Kode barang harus dipilih!', 'danger');
+                                    return;
+                                }
+                                if (tglMasukBarang.trim() === '') {
+                                    showToast('Tanggal masuk barang tidak boleh kosong!', 'danger');
+                                    return;
+                                }
+                                if (stokFisik.trim() === '') {
+                                    showToast('Stok fisik tidak boleh kosong!', 'danger');
+                                    return;
+                                }
+
+                                $('#spinnerText').text('Mohon Tunggu...');
+                                $('#loadingSpinner').show();
+
+                                var formData = $(this).serialize();
+
+                                $.ajax({
+                                    url: '<?php echo base_url('unit/barang/simpanBarangUnit'); ?>',
+                                    type: 'POST',
+                                    data: formData,
+                                    dataType: 'json',
+                                    success: function(response) {
+                                        if (response.status === true) {
+                                            showToast('Data Barang berhasil di tambah!', 'success');
+                                            $('#modalAddBarang').modal('hide');
+                                            tampilkanDataStokOpname();
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 500);
+
+                                        } else {
+                                            showToast('Gagal menyimpan data! ' + (response.message || ''), 'danger');
+                                            tampilkanDataStokOpname();
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 500);
+                                        }
+                                    },
+                                    error: function(xhr, status, error) {
+                                        showToast('Terjadi kesalahan saat menyimpan data!', 'danger');
+                                        console.error('AJAX Error (Simpan Item Opname):', status, error, xhr.responseText);
+                                        tampilkanDataStokOpname();
+                                        setTimeout(function() {
+                                            $('#loadingSpinner').hide();
+                                        }, 500);
+                                    }
+                                });
+                            });
 
                             $('#form_opname_barang').on('submit', function(e) {
                                 e.preventDefault();
@@ -335,6 +485,12 @@
                                 $('#selisih').val(selisih);
                             });
 
+                            $('#stok_fisikAdd').on('keyup change', function() {
+                                var stokSistem = parseFloat($('#stok_batchAdd').val()) || 0;
+                                var stokFisik = parseFloat($(this).val()) || 0;
+                                var selisih = stokFisik - stokSistem;
+                                $('#selisihAdd').val(selisih);
+                            });
                             // $('#form_opname_barang').on('submit', function(e) {
                             //     e.preventDefault();
 
@@ -374,6 +530,29 @@
                             //     });
                             // });
                         });
+
+                        function viewAddBarang() {
+                            document.getElementById('formAddBarang').reset();
+                            $('#kode_barang_sel').val(null).trigger('change');
+                            $('#no_kontrak_sel').val(null).trigger('change');
+
+                            $.ajax({
+                                url: '<?php echo base_url('opname/getSesiOpnameUnit'); ?>',
+                                type: 'GET',
+                                dataType: 'json',
+                                success: function(response) {
+                                    if (response.status && response.data) {
+                                        $('#id_ses_opnameAdd').val(response.data[0].id);
+                                        $('#modalAddBarang').modal('show');
+                                    } else {
+                                        alert('Sesi opname tidak ditemukan atau belum dibuat!');
+                                    }
+                                },
+                                error: function() {
+                                    alert('Terjadi kesalahan saat mengambil data sesi opname.');
+                                }
+                            });
+                        }
 
                         function loadSesiOpname() {
                             $.ajax({

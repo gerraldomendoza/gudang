@@ -206,6 +206,14 @@ class Opname extends CI_Controller
         echo json_encode(['status' => true, 'data' => $data]);
     }
 
+    public function getSesiOpnameUnit()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $modeUnit = '2';
+        $data = $this->Opname_model->cekSesiAktifHariIniDetail($id_unit, $modeUnit);
+        echo json_encode(['status' => true, 'data' => $data]);
+    }
+
     public function prosesBarangMasuk()
     {
         $kode_barang   = $this->input->post('kode_barang_sel');

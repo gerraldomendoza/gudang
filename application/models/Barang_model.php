@@ -135,6 +135,37 @@ class Barang_model extends CI_Model
         return $query->result_array();
     }
 
+    public function simpanBarangMasukUnit($id_unit, $id_user, $tgl_masuk_unit, $kode_barang, $stok_unit)
+    {
+        $dataBarangUnit = [
+            'id_unit' => $id_unit,
+            'id_user' => $id_user,
+            'tgl_masuk_unit' => $tgl_masuk_unit,
+            'kode_barang' => $kode_barang,
+            'stok_unit' => $stok_unit
+        ];
+
+        $dataTransBarangUnit = [
+            'id_unit' => $id_unit,
+            'id_user' => $id_user,
+            'tgl_masuk_unit' => $tgl_masuk_unit,
+            'kode_barang' => $kode_barang,
+            'stok_unit' => $stok_unit
+        ];
+
+        $this->db->trans_begin();
+        $this->db->insert('tbl_barang_unit', $dataBarangUnit);
+
+
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            return ['status' => false, 'message' => 'Gagal simpan data barang unit'];
+        } else {
+            $this->db->trans_commit();
+            return ['status' => true];
+        }
+    }
+
     public function get_all_barang_stok($kode_barang)
     {
         $this->db->select('stok_global');
