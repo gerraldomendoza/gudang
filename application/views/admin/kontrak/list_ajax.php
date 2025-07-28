@@ -28,7 +28,7 @@
         <td for="smallInput" class="form-label"><?php echo $dk['tgl_faktur']; ?></td>
         <?php
         if ($st_kontrak == 0) { ?>
-          <td><span class="btn rounded-pill btn-icon btn-success " onclick="showWarningToast('Kontrak sudah selesai !!');">
+          <td><span class="btn rounded-pill btn-icon btn-success " onclick="showWarningToast('Kontrak sudah selesai !!.');">
               <a data-bs-toggle="tooltip" data-bs-placement="top" onclick="showWarningToast('Kontrak sudah selesai !!');" title="Kontrak sudah selesai!!">
                 <i class='bx bxs-check-circle bx-tada-hover'></i>
               </a>
