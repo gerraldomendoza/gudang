@@ -113,7 +113,7 @@
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="loadSesiOpname();" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
-                                        <input type="text" class="form-control" id="id_ses_opname_dari_modal_stok_opname" name="id_ses_opname_dari_modal_stok_opname">
+                                        <input type="text" class="form-control" id="id_ses_opname_dari_modal_stok_opname" name="id_ses_opname_dari_modal_stok_opname" hidden>
                                         <div class="row mb-3">
                                             <div class="col-sm-100">
                                                 <button type="button" class="btn btn-primary" onclick="viewAddBarang()">Tambah Barang</button>
@@ -719,11 +719,12 @@
                                         success: function(data) {
                                             var table = $('#tabelStokOpnameUnit').DataTable();
                                             table.clear().draw();
+                                            $('#id_ses_opname_dari_modal_stok_opname').val(data.data_opname[0].id || '');
 
                                             $.each(data.data_barang, function(index, item) {
                                                 var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
                                                 var action = `<button type="button" title="Lihat barang" class="btn btn-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}' )"><i class='bx bx-right-arrow-alt'></i></button>`;
-                                                $('#id_ses_opname_dari_modal_stok_opname').val(data.data_opname[0].id || '');
+
                                                 table.row.add([
                                                     index + 1,
                                                     `<strong>${item.kode_barang}</strong><input type="hidden" name="id_ses_opname[]" value="${data.data_opname[0].id}">`,

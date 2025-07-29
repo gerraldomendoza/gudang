@@ -78,7 +78,6 @@ class Opname extends CI_Controller
         echo json_encode($datafull);
     }
 
-
     public function getSesiOpnameAjax()
     {
         $id_unit = $this->session->userdata('id_unit');
