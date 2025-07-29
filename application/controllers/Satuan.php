@@ -1,0 +1,914 @@
+<?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Satuan extends CI_Controller
+{
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->library('session');
+        $this->load->library('pagination');
+        $this->load->library('AuthMiddleware');
+        $this->load->model('satuan_model');
+        $this->load->model('barang_model');
+        $this->load->model('penerimaan_model');
+        $this->load->library('form_validation');
+        $this->authmiddleware->check_login();
+    }
+
+    public function index()
+    {
+        $this->load->view('admin/satuan/list');
+    }
+
+    public function getDataSatuan()
+    {
+        $list = $this->satuan_model->getDatatableSatuan();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $satuan) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['nama_satuan'] = $satuan->nama_satuan;
+            $row['created_at'] = date('d-m-Y', strtotime($satuan->created_at));
+            $row['aksi'] = '<div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                <button type="button" onclick="editSatuan(\'' . $satuan->id . '\')" class="btn btn-primary btn-outline-primary">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" onclick="deteleSatuanKonfirm(\'' . $satuan->id . '\')" class="btn btn-danger btn-outline-danger">
+                                <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>';
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->satuan_model->countAllSatuan(),
+            "recordsFiltered" => $this->satuan_model->countFilteredSatuan(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+    public function simpanSatuan()
+    {
+        $nama_satuan = $this->input->post('nama_satuan');
+
+        if (empty($nama_satuan)) {
+            echo json_encode(['status' => false, 'message' => 'Nama satuan tidak boleh kosong']);
+            return;
+        }
+
+        $data = [
+            'nama_satuan' => $nama_satuan,
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+
+        $inserted = $this->satuan_model->insertSatuan($data);
+
+        if ($inserted) {
+            echo json_encode(['status' => true, 'message' => 'Satuan berhasil disimpan']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menyimpan satuan']);
+        }
+    }
+
+    public function getSatuanById($id)
+    {
+        $satuan = $this->satuan_model->getSatuan($id);
+
+        if ($satuan) {
+            echo json_encode(['status' => true, 'data' => $satuan]);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Satuan tidak ditemukan']);
+        }
+    }
+
+    public function updateSatuan($id)
+    {
+        $nama_satuan = $this->input->post('nama_satuan');
+
+        if (empty($id) || empty($nama_satuan)) {
+            echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        $data = [
+            'nama_satuan' => $nama_satuan,
+        ];
+
+        $updated = $this->satuan_model->updateSatuan($id, $data);
+
+        if ($updated) {
+            echo json_encode(['status' => true, 'message' => 'Satuan berhasil diperbarui']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal memperbarui satuan']);
+        }
+    }
+
+    public function deleteSatuan($id)
+    {
+        if (empty($id)) {
+            echo json_encode(['status' => false, 'message' => 'ID satuan tidak ditemukan']);
+            return;
+        }
+
+        $deleted = $this->satuan_model->deleteSatuan($id);
+
+        if ($deleted) {
+            echo json_encode(['status' => true, 'message' => 'Satuan berhasil dihapus']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menghapus satuan']);
+        }
+    }
+
+    public function listRetur()
+    {
+        $this->load->view('admin/kontrak/list_retur');
+    }
+
+    public function create()
+    {
+        $data['barang'] = $this->barang_model->get_barang_pengadaan();
+        $data['suppliers'] = $this->kontrak_model->get_all_suppliers();
+        $data['user'] = $this->session->userdata('user_id');
+
+        $timestamp_part = substr(time(), 0, 5);
+        $date = date('Y');
+        $last_id = $this->kontrak_model->get_last_id();
+
+        $next_id = $last_id + 1;
+        $data['no_faktur'] = 'FTR' . $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
+        $this->load->view('admin/kontrak/input_form', $data);
+    }
+
+    public function get_detail_kontrak_termin()
+    {
+        $no_faktur = $this->input->post('no_faktur');
+        $no_kontrak = $this->input->post('no_kontrak');
+        $id = $this->input->post('id');
+        $data = $this->kontrak_model->getKontrakToTermin($no_faktur, $no_kontrak);
+
+        echo json_encode([
+            'id_kontrak' => $id,
+            'no_kontrak' => $no_kontrak,
+            'no_faktur' => $no_faktur,
+            'detail' => $data
+        ]);
+    }
+
+    public function get_detail_kontrak_termin_edit()
+    {
+        $id_termin = $this->input->get('id_termin');
+
+        $termin = $this->kontrak_model->getDataTermin($id_termin);
+
+        echo json_encode($termin);
+    }
+
+    public function update_termin()
+    {
+        $id_termin   = $this->input->post('id_terminEdit');
+        $jml_termin  = $this->input->post('jml_terminEdit');
+        $keterangan  = $this->input->post('keteranganEdit');
+
+        if (!$id_termin || !$jml_termin) {
+            echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        // Ambil data termin yang sedang diedit
+        $termin = $this->db->get_where('tbl_termin', ['id_termin' => $id_termin])->row();
+
+        if (!$termin) {
+            echo json_encode(['status' => false, 'message' => 'Data termin tidak ditemukan']);
+            return;
+        }
+
+        $id_kontrak   = $termin->id_kontrak;
+        $no_kontrak   = $termin->no_kontrak;
+        $created_by   = $this->session->userdata('id_user'); // pastikan session diset
+
+        // Ambil semua termin aktif saat ini
+        $this->db->where('id_kontrak', $id_kontrak);
+        $existing_termins = $this->db->get('tbl_termin')->result();
+        $current_count = count($existing_termins);
+
+        // Update jml_termin di semua termin kontrak
+        $this->db->where('id_kontrak', $id_kontrak);
+        $this->db->set('jml_termin', $jml_termin);
+        $this->db->update('tbl_termin');
+
+        // Update keterangan untuk termin yang diedit
+        $this->db->where('id_termin', $id_termin);
+        $this->db->update('tbl_termin', ['keterangan' => $keterangan]);
+
+        // === 1. Jika termin dikurangi: hapus sisa ===
+        if ($jml_termin < $current_count) {
+            // Hapus di tbl_termin
+            $this->db->where('id_kontrak', $id_kontrak);
+            $this->db->where('termin_ke >', $jml_termin);
+            $this->db->delete('tbl_termin');
+
+            // Hapus juga di tbl_detail_termin
+            $this->db->where('no_kontrak', $no_kontrak);
+            $this->db->where('termin_ke >', $jml_termin);
+            $this->db->delete('tbl_detail_termin');
+        }
+
+        // === 2. Jika termin ditambah: insert baru ===
+        if ($jml_termin > $current_count) {
+            // Ambil detail termin terakhir untuk dijadikan referensi barang
+            $this->db->where('no_kontrak', $no_kontrak);
+            $this->db->where('termin_ke', 1);
+            $sample_details = $this->db->get('tbl_detail_termin')->result();
+            $new_id = $this->kontrak_model->generateNewIdTermin();
+
+            for ($i = $current_count + 1; $i <= $jml_termin; $i++) {
+                // Tambahkan ke tbl_termin
+
+                $this->db->insert('tbl_termin', [
+                    'id_termin'   => $new_id,
+                    'no_kontrak'  => $no_kontrak,
+                    'id_kontrak'  => $id_kontrak,
+                    'jml_termin'  => $jml_termin,
+                    'termin_ke'   => $i,
+                    'keterangan'  => 'Termin - Termin ' . $i,
+                    'status'      => 3
+                ]);
+
+                // Tambahkan ke tbl_detail_termin
+                foreach ($sample_details as $detail) {
+                    $this->db->insert('tbl_detail_termin', [
+                        'id_termin'        => $new_id,
+                        'no_kontrak'       => $no_kontrak,
+                        'no_faktur'        => $detail->no_faktur,
+                        'kode_barang'      => $detail->kode_barang,
+                        'jml_brg_kontrak'  => $detail->jml_brg_kontrak,
+                        'jml_terima'       => 0,
+                        'sisa'             => 0,
+                        'harga'            => $detail->harga,
+                        'termin_ke'        => $i,
+                        'tgl_terima'       => NULL,
+                        'created_at'       => date('Y-m-d H:i:s'),
+                        'created_by'       => $created_by
+                    ]);
+                }
+            }
+        }
+
+        echo json_encode(['status' => true, 'message' => 'Termin dan detail berhasil diperbarui']);
+    }
+
+
+    public function kirim_tphp()
+    {
+        $id_kontrak = $this->input->post('id_kontrak_kirim');
+        $no_kontrak = $this->input->post('no_kontrak_kirim');
+        $no_faktur = $this->input->post('no_faktur_kirim');
+        $status = 8;
+
+        if (!$id_kontrak || !$no_kontrak || !$no_faktur) {
+            echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        $data = [
+            'st_kontrak' => $status
+        ];
+
+        $this->db->where('id', $id_kontrak);
+        $updated = $this->db->update('tbl_kontrak', $data);
+
+        if ($updated) {
+            echo json_encode(['status' => true, 'message' => 'Data berhasil dikirim ke TPHP']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal gagal mengirim ke TPHP']);
+        }
+    }
+
+
+    public function simpan_termin()
+    {
+        $no_kontrak   = $this->input->post('no_kontrak');
+        $id_kontrak   = $this->input->post('id_kontrak');
+        $jml_termin   = (int) $this->input->post('jml_termin');
+        $keterangan   = $this->input->post('keterangan');
+        $no_faktur    = $this->input->post('no_faktur');
+
+        $data_barang_json = $this->input->post('data_barang');
+        $data_barang = json_decode($data_barang_json, true);
+        $created_by = $this->session->userdata('id_user');
+
+        if (empty($data_barang)) {
+            echo json_encode(['status' => false, 'message' => 'Data barang tidak ditemukan']);
+            return;
+        }
+
+        $id_termin = $this->kontrak_model->generateNewIdTermin();
+
+        $simpan = $this->kontrak_model->simpanTerminDanDetail($id_termin, $id_kontrak, $no_kontrak, $jml_termin, $keterangan, $no_faktur, $data_barang, $created_by);
+
+        if ($simpan['status']) {
+            echo json_encode(['status' => true, 'message' => 'Termin berhasil disimpan']);
+        } else {
+            echo json_encode(['status' => false, 'message' => $simpan['message'] ?? 'Gagal menyimpan data termin']);
+        }
+    }
+
+
+    public function search_barang()
+    {
+        $term = $this->input->get('q');
+
+        $this->db->like('nama_barang', $term);
+        $this->db->or_like('kode_barang', $term);
+        $this->db->limit(20);
+
+        $barang = $this->db->get('tbl_barang')->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b->kode_barang,
+                'text' => $b->nama_barang . ' (' . $b->satuan . ')'
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
+    public function search_supplier()
+    {
+        $term = $this->input->get('q');
+
+        $this->db->like('nama_supplier', $term);
+        $this->db->or_like('id_supplier', $term);
+        $this->db->limit(20);
+
+        $barang = $this->db->get('tbl_supplier')->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b->id_supplier,
+                'text' => $b->nama_supplier
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
+    public function store()
+    {
+
+        if (empty($this->input->post('detail_kontrak'))) {
+            $this->session->set_flashdata('error', 'Belum ada barang yang ditambahkan!!.');
+            redirect('kontrak/create');
+            return;
+        }
+
+        $this->form_validation->set_rules('tgl_kontrak_awal', 'Tanggal Awal Kontrak', 'required');
+        $this->form_validation->set_rules('tgl_kontrak_akhir', 'Tanggal Akhir Kontrak', 'required');
+        $this->form_validation->set_rules('no_kontrak', 'No Kontrak', 'required');
+        $this->form_validation->set_rules('kode_anggaran', 'Kode Anggaran', 'required');
+        $this->form_validation->set_rules('id_supplier', 'ID Supplier', 'required');
+
+        if ($this->form_validation->run() == FALSE) {
+            $this->session->set_flashdata('error', validation_errors());
+            $this->create();
+        } else {
+            $id_user = $this->session->userdata('id_user');
+            $no_kontrak = $this->input->post('no_kontrak');
+            $no_faktur = $this->input->post('no_faktur');
+            $kode_anggaran = $this->input->post('kode_anggaran');
+            $tgl_kontrak_awal = $this->input->post('tgl_kontrak_awal');
+            $tgl_kontrak_akhir = $this->input->post('tgl_kontrak_akhir');
+            $id_supplier = $this->input->post('id_supplier');
+            $st_kontrak = '1'; // 1 Kontrak Masuk, 2 Kontrak hampir selesai, 3 kontrak terpenuhi, 4 kontrak selesai distribusi gudang, 5 retur kontrak
+            $data_kontrak = array(
+                'no_kontrak' => $no_kontrak,
+                'no_faktur' => $no_faktur,
+                'kode_anggaran' => $kode_anggaran,
+                'tgl_kontrak_awal' => $tgl_kontrak_awal,
+                'tgl_kontrak_akhir' => $tgl_kontrak_akhir,
+                'id_supplier' => $id_supplier,
+                'st_kontrak' => $st_kontrak,
+                'tgl_terima_kontrak' => $tgl_terima_kontrak,
+                'id_user' => $id_user
+            );
+
+            $this->kontrak_model->insert_kontrak($data_kontrak);
+
+            $detail_kontrak = $this->input->post('detail_kontrak');
+
+            foreach ($detail_kontrak as $detail) {
+                $data_detail_kontrak = array(
+                    'no_kontrak' => $no_kontrak,
+                    'no_faktur' => $no_faktur,
+                    'kode_barang' => $detail['kode_barang'],
+                    'jml_brg_kontrak' => $detail['jml_brg_kontrak'],
+                    'harga' => $detail['harga']
+                );
+                $this->kontrak_model->insert_detail_kontrak($no_kontrak, $data_detail_kontrak);
+            }
+
+            $this->session->set_flashdata('success', 'Kontrak Berhasil Tersimpan.');
+            redirect('kontrak/index');
+        }
+    }
+
+    public function edit($no_faktur, $status = null)
+    {
+        $data['kontrak'] = $this->kontrak_model->get_kontrak_by_noFaktur($no_faktur);
+        $data['detail_kontrak'] = $this->kontrak_model->get_detail_kontrak($no_faktur);
+        $data['barang_saja'] = $this->barang_model->get_all_barang();
+        $data['suppliers'] = $this->kontrak_model->get_all_suppliers();
+        $data['status'] = $status;
+
+        $this->load->view('admin/kontrak/edit_form', $data);
+    }
+
+    public function viewProsesBarang()
+    {
+        $id_kontrak = $this->input->post('id');
+        $kontrak = $this->kontrak_model->getKontrakByFaktur($id_kontrak);
+        $barang = $this->kontrak_model->getDetailBarangKontrak($id_kontrak);
+        $termin_ke = $this->kontrak_model->getTerminKe($kontrak['id_termin']);
+        $termin = $this->kontrak_model->getTerminByFaktur($kontrak['no_kontrak']);
+        $dataSupplier = $this->kontrak_model->getSupplierById($kontrak['id_supplier']);
+        $maxTermin = $this->kontrak_model->getMaxTermin($kontrak['id_kontrak']);
+
+        $dataToTableBarang = [];
+        foreach ($barang as $item) {
+            $kode_barang = $item['kode_barang'];
+            $dataTotalTerima = $this->kontrak_model->getTotalTerimaBarangKontrak($kontrak['id_kontrak'], $kode_barang);
+            $jml_terima = $dataTotalTerima ?? 0;
+            $dataToTableBarang[] = [
+                'kode_barang'     => $item['kode_barang'],
+                'nama_barang'     => $item['nama_barang'],
+                'jml_brg_kontrak' => $item['jml_brg_kontrak'],
+                'harga'           => $item['harga'],
+                'jml_terima'      => $jml_terima,
+                'sisa'            => $item['jml_brg_kontrak'] - $jml_terima,
+                'termin_ke'       => $item['termin_ke']
+            ];
+        }
+
+        echo json_encode([
+            'kontrak' => $kontrak,
+            'barang' => $dataToTableBarang,
+            'termin' => $termin,
+            'termin_ke' => $termin_ke,
+            'maxTermin' => $maxTermin,
+            'dataSupplier' => $dataSupplier
+        ]);
+    }
+
+    public function simpanBarangMasukTermin()
+    {
+        $id_kontrak     = $this->input->post('id_kontrak');
+        $id_termin      = $this->input->post('id_termin');
+        $termin_ke      = $this->input->post('termin_ke');
+        $tgl_terima     = $this->input->post('tgl_terima');
+        $kode_barang    = $this->input->post('kode_barang');
+        $jumlah_masuk   = $this->input->post('jumlah_masuk');
+
+
+        if (!$id_kontrak || !$id_termin || !$termin_ke) {
+            echo json_encode(['status' => false, 'message' => 'Data termin tidak lengkap']);
+            return;
+        }
+
+        foreach ($kode_barang as $i => $kode) {
+            $jumlah = (int) $jumlah_masuk[$i];
+
+            if ($jumlah <= 0) continue;
+
+            $data_detail = $this->kontrak_model->getDetailBarangKontrakCek($id_kontrak, $kode);
+
+            if (!$data_detail) {
+                echo json_encode(['status' => false, 'message' => "Data barang tidak ditemukan untuk kode $kode"]);
+                return;
+            }
+
+            $jml_kontrak = (int) $data_detail->jml_brg_kontrak;
+            $jml_terima_sebelumnya = (int) $data_detail->total_terima;
+
+            $sisa = $jml_kontrak - $jml_terima_sebelumnya;
+
+            if ($jumlah > $sisa) {
+                echo json_encode([
+                    'status' => false,
+                    'message' => "Jumlah masuk untuk barang $kode melebihi sisa kontrak. Maksimal: $sisa"
+                ]);
+                return;
+            }
+
+            $this->kontrak_model->updateBarangMasuk($id_termin, $tgl_terima, $termin_ke, $kode, $jumlah);
+
+            // $id_trans_kontrak = $this->kontrak_model->get_idTransKontrak();
+            // if ($id_trans_kontrak) {
+            //     $tahun = date('Y');
+            //     $tahundb = substr($id_trans_kontrak->id, 0, 4);
+            //     $id = substr($id_trans_kontrak->id, 4);
+            //     if ($tahun == $tahundb) {
+            //         $id_trans_kontrak = (int)$id_trans_kontrak->id + 1;
+            //     } else {
+            //         $id_trans_kontrak = date('Y') . '00000001';
+            //         //$code = date('Y') . sprintf("%08s", (int)$id + 1);
+            //     }
+            // } else {
+            //     $id_trans_kontrak = date('Y') . '00000001';
+            // }
+
+            // $data_trans = [
+            //     'id'           => $id_trans_kontrak,
+            //     'id_kontrak'   => $id_kontrak,
+            //     'tgl_trans'    => $tgl_terima,
+            //     'kode_barang'  => $kode,
+            //     'jumlah_masuk' => $jumlah,
+            //     'tgl_terima'   => $tgl_terima,
+            //     'created_at'   => date('Y-m-d H:i:s')
+            // ];
+
+            // $success = $this->kontrak_model->insertTransKontrakTermin($data_trans);
+            // if (!$success) {
+            //     echo json_encode(['status' => false, 'message' => "Gagal menyimpan transaksi untuk barang $kode"]);
+            //     return;
+            // }
+        }
+
+        echo json_encode(['status' => true, 'message' => 'Data barang masuk berhasil disimpan']);
+    }
+
+    public function getDetailBarangByKode()
+    {
+        $kode_barang = $this->input->get('kode_barang');
+        $no_faktur = $this->input->get('no_faktur');
+        $barang = $this->kontrak_model->getDetailBarangKontrakAdd($no_faktur, $kode_barang);
+        echo json_encode($barang);
+    }
+
+    public function simpanDetailTermin()
+    {
+        $barangList = $this->input->post('barang');
+
+        if (!$barangList || !is_array($barangList)) {
+            echo json_encode(['status' => false, 'message' => 'Data barang kosong.']);
+            return;
+        }
+
+        $created_by = $this->session->userdata('id_user');
+
+        foreach ($barangList as $item) {
+            $data = [
+                'id_termin'       => $item['id_termin'],
+                'no_kontrak'      => $item['no_kontrak'],
+                'no_faktur'       => $item['no_faktur'],
+                'kode_barang'     => $item['kode_barang'],
+                'jml_brg_kontrak' => $item['jml_brg_kontrak'],
+                'jml_terima'      => $item['qty_masuk'],
+                'sisa'            => $item['sisa'] - $item['qty_masuk'],
+                'harga'           => $item['harga'],
+                'termin_ke'       => $item['termin_ke'],
+                'created_by'      => $created_by,
+            ];
+
+            $dataUpdateKontrak = [
+                'no_kontrak'        => $item['no_kontrak'],
+                'no_faktur'         => $item['no_faktur'],
+                'kode_barang'       => $item['kode_barang'],
+                'jml_brg_terima'    => $item['qty_masuk'],
+            ];
+
+            $this->kontrak_model->insertDetailTermin($data);
+            $this->kontrak_model->updateDetailKontrak($dataUpdateKontrak);
+        }
+
+        echo json_encode(['status' => true]);
+    }
+
+
+    public function search_barangKontrak()
+    {
+        $no_faktur = $this->input->get('no_faktur');
+        $barang = $this->kontrak_model->getDetailBarangKontrak($no_faktur);
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b['kode_barang'],
+                'text' => $b['nama_barang']
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
+    public function view($no_faktur)
+    {
+        $data['kontrak'] = $this->kontrak_model->get_kontrak_by_noFaktur($no_faktur);
+        $data['detail_kontrak'] = $this->kontrak_model->get_detail_kontrak($no_faktur);
+        $data['barang_saja'] = $this->barang_model->get_all_barang();
+        $data['suppliers'] = $this->kontrak_model->get_all_suppliers();
+        $this->load->view('admin/kontrak/update_form', $data);
+    }
+
+    public function viewKontrakRetur($retur_id)
+    {
+        $data = $this->kontrak_model->getDetailKontrakRetur($retur_id);
+        echo json_encode($data);
+    }
+
+    public function proses()
+    {
+        $id_kontrak = $this->input->post('id_kontrak');
+        $no_faktur = $this->input->post('no_faktur');
+        $tgl_pengadaan = $this->input->post('tgl_terima');
+        $dataKontrakDiterima = json_decode($this->input->post('dataKontrakDiterima'), true);
+
+
+        if (empty($tgl_pengadaan)) {
+            $this->session->set_flashdata('error', 'Harap isi tanggal barang diterima.');
+            redirect('kontrak/edit/' . $no_faktur);
+        }
+
+        if (empty($dataKontrakDiterima)) {
+            $this->session->set_flashdata('error', 'Harap lengkapi semua data kontrak.');
+            redirect('kontrak/edit/' . $no_faktur);
+        }
+
+        foreach ($dataKontrakDiterima as $item) {
+            $kode_barang = $item['kode_barang'];
+            $tgl_terima_kontrak = $tgl_pengadaan;
+            $jml_brg_input = $item['jml_brg_terima'];
+            $jml_brg_kontrak = $item['jml_brg_kontrak'];
+
+            if ($jml_brg_input > $jml_brg_kontrak) {
+                $this->session->set_flashdata('error', 'Jumlah barang diterima melebihi jumlah kontrak.');
+                redirect('kontrak/edit/' . $no_faktur);
+            }
+
+            if ($jml_brg_input < 0) {
+                $this->session->set_flashdata('error', 'Jumlah barang diterima tidak valid.');
+                redirect('kontrak/edit/' . $no_faktur);
+            }
+
+            $tgl_transaksi = $tgl_pengadaan;
+            $id_trans_kontrak = $this->kontrak_model->get_idTransKontrak();
+            if ($id_trans_kontrak) {
+                $tahun = date('Y');
+                $tahundb = substr($id_trans_kontrak->id, 0, 4);
+                $id = substr($id_trans_kontrak->id, 4);
+                if ($tahun == $tahundb) {
+                    $id_trans_kontrak = (int)$id_trans_kontrak->id + 1;
+                } else {
+                    $id_trans_kontrak = date('Y') . '00000001';
+                    //$code = date('Y') . sprintf("%08s", (int)$id + 1);
+                }
+            } else {
+                $id_trans_kontrak = date('Y') . '00000001';
+            }
+
+            $dataTransKontrak = array(
+                'id_trans_k' => $id_trans_kontrak,
+                'id_kontrak' => $id_kontrak,
+                'tgl_trans' => $tgl_transaksi,
+                'kode_barang' => $kode_barang,
+                'jml_brg_kontrak' => $jml_brg_kontrak,
+                'jml_brg_terima' => $jml_brg_input,
+            );
+
+            $this->kontrak_model->insertTransKontrak($dataTransKontrak);
+        }
+
+        $this->kontrak_model->updatePenerimaanKontrak($dataKontrakDiterima);
+        $this->kontrak_model->updateStatKontrak($dataKontrakDiterima);
+
+        $this->session->set_flashdata('success', 'Data Pengadaan berhasil diperbarui.');
+
+        redirect('kontrak/index');
+    }
+
+    public function getDatatableReturKontrak()
+    {
+        $postData = $this->input->post();
+
+        if (!$postData || !isset($postData['draw'])) {
+            echo json_encode([
+                "draw" => 0,
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => []
+            ]);
+            return;
+        }
+
+        try {
+            $dataRecords = $this->kontrak_model->getDatatableReturKontrak($postData);
+            echo json_encode($dataRecords);
+        } catch (Exception $e) {
+            log_message('error', 'Error fetching data: ' . $e->getMessage());
+            echo json_encode([
+                "draw" => intval($postData['draw']),
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => [],
+                "error" => "Terjadi kesalahan saat memuat data."
+            ]);
+        }
+    }
+
+    public function getDatatableReturKontrakRiwayat()
+    {
+        $postData = $this->input->post();
+
+        if (!$postData || !isset($postData['draw'])) {
+            echo json_encode([
+                "draw" => 0,
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => []
+            ]);
+            return;
+        }
+
+        try {
+            $dataRecords = $this->kontrak_model->getDatatableReturKontrakRiwayat($postData);
+            echo json_encode($dataRecords);
+        } catch (Exception $e) {
+            log_message('error', 'Error fetching data: ' . $e->getMessage());
+            echo json_encode([
+                "draw" => intval($postData['draw']),
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => [],
+                "error" => "Terjadi kesalahan saat memuat data."
+            ]);
+        }
+    }
+
+    public function getDatatableTransKontrak()
+    {
+        $postData = $this->input->post();
+
+        if (!$postData || !isset($postData['draw'])) {
+            echo json_encode([
+                "draw" => 0,
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => []
+            ]);
+            return;
+        }
+
+        try {
+            $dataRecords = $this->kontrak_model->getDatatableTransKontrak($postData);
+            echo json_encode($dataRecords);
+        } catch (Exception $e) {
+            log_message('error', 'Error fetching data: ' . $e->getMessage());
+            echo json_encode([
+                "draw" => intval($postData['draw']),
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => [],
+                "error" => "Terjadi kesalahan saat memuat data."
+            ]);
+        }
+    }
+
+    public function tableKontrakMasuk()
+    {
+        $this->load->view('admin/kontrak/trans_kontrak');
+    }
+
+    public function prosesPerbaikanRetur()
+    {
+        $retur_id = $this->input->post('retur_id');
+        $no_kontrak = $this->input->post('no_kontrak');
+        $no_faktur = $this->input->post('no_faktur');
+        $kode_barang = $this->input->post('kode_barang_retur');
+        $jml_perbaikan = $this->input->post('perbaikan');
+
+        $this->db->trans_start();
+
+        for ($i = 0; $i < count($kode_barang); $i++) {
+            $kode = $kode_barang[$i];
+            $jumlah = (int) $jml_perbaikan[$i];
+
+            if ($jumlah > 0) {
+                $this->db->set('jml_retur_perbaikan', 'IFNULL(jml_retur_perbaikan, 0) + ' . $jumlah, false);
+                $this->db->where('retur_id', $retur_id);
+                $this->db->where('kode_barang', $kode);
+                $this->db->update('tbl_detail_retur');
+
+                $this->db->set('jml_brg_kontrak', $jumlah);
+                $this->db->where('no_faktur', $no_faktur);
+                $this->db->where('kode_barang', $kode);
+                $this->db->update('tbl_detail_kontrak');
+            }
+        }
+
+        $this->db->set('status_retur', 2);
+        $this->db->set('tgl_perbaikan_retur', date('Y-m-d'));
+        $this->db->where('retur_id', $retur_id);
+        $this->db->update('tbl_retur');
+
+        $this->db->select('SUM(jml_brg_kontrak) AS total_kontrak, SUM(jml_brg_terima) AS total_terima');
+        $this->db->where('no_faktur', $no_faktur);
+        $totals = $this->db->get('tbl_detail_kontrak')->row();
+
+        $status_kontrak = 0;
+
+        if ($totals->total_kontrak == $totals->total_terima) {
+            $status_kontrak = 4;
+        } elseif ($totals->total_kontrak > $totals->total_terima) {
+            $status_kontrak = 6;
+        } else {
+            $status_kontrak = 2;
+        }
+
+        $this->db->set('st_kontrak', $status_kontrak);
+        $this->db->where('retur_id', $retur_id);
+        $this->db->update('tbl_kontrak');
+
+
+        $this->db->trans_complete();
+
+        echo json_encode([
+            'status' => ($this->db->trans_status() === FALSE) ? 'error' : 'success',
+            'msg' => ($this->db->trans_status() === FALSE) ? 'Gagal menyimpan perbaikan retur.' : 'Perbaikan retur berhasil disimpan.'
+        ]);
+    }
+
+
+
+    public function prosesRetur()
+    {
+        $json = $this->input->raw_input_stream;
+        $data = json_decode($json, true);
+
+        if (!$data || !isset($data['no_kontrak'], $data['tgl_retur'], $data['barang']) || !is_array($data['barang'])) {
+            $this->session->set_flashdata('error', 'Harap lengkapi semua data retur.');
+            return;
+        }
+
+        $no_kontrak = $data['no_kontrak'];
+        $tgl_retur = $data['tgl_retur'];
+        $created_by = $this->session->userdata('username');
+
+        $retur_id = $this->kontrak_model->get_idRetur();
+        if ($retur_id) {
+            $tahun = date('Y');
+            $tahundb = substr($retur_id->id, 0, 4);
+            $id = substr($retur_id->id, 4);
+            if ($tahun == $tahundb) {
+                $retur_id = (int)$retur_id->id + 1;
+            } else {
+                $retur_id = date('Y') . '00000001';
+            }
+        } else {
+            $retur_id = date('Y') . '00000001';
+        }
+
+        $data_retur = [
+            'retur_id'    => $retur_id,
+            'jenis_retur' => 1,
+            'no_kontrak'  => $no_kontrak,
+            'tgl_retur'   => $tgl_retur,
+            'created_by'  => $created_by,
+            'is_active'   => 'yes',
+            'status_retur' => 1, // 1 Retur Masuak, 2 Retur alah Proses
+        ];
+        $this->db->insert('tbl_retur', $data_retur);
+
+        foreach ($data['barang'] as $item) {
+            $kode_barang = $item['kode_barang'];
+            $jml_retur = (int)$item['jumlah_retur'];
+
+            if ($jml_retur > 0) {
+                $data_detail = [
+                    'retur_id'    => $retur_id,
+                    'no_faktur'   => $no_kontrak,
+                    'no_batch'    => '',
+                    'kode_barang' => $kode_barang,
+                    'jml_retur'   => $jml_retur
+                ];
+                $this->db->insert('tbl_detail_retur', $data_detail);
+            }
+        }
+
+        $this->db->set('retur_id', $retur_id);
+        $this->db->set('st_kontrak', 5); // 1 Retur Masuk, 2 Retur dalam Proses
+        $this->db->where('no_kontrak', $no_kontrak);
+        $this->db->update('tbl_kontrak');
+
+        $response = ['status' => 'success', 'message' => 'Retur berhasil diproses.'];
+        echo json_encode($response);
+    }
+}

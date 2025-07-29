@@ -57,9 +57,6 @@
                     </thead>
                     <tbody></tbody>
                   </table>
-                  <!-- <div class="pagination-links">
-                  <?php echo $links; ?>
-                </div> -->
                 </div>
               </div>
             </div>

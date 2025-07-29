@@ -65,11 +65,7 @@ class User extends CI_Controller
 
     public function create()
     {
-        $date = date('Y');
-        $last_id = $this->User_model->get_last_id();
 
-        $next_id = $last_id + 1;
-        $data['id_user'] = $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
 
         $data['units'] = $this->User_model->get_allUnit();
         $this->load->view('admin/user/input_form', $data);
@@ -83,14 +79,21 @@ class User extends CI_Controller
         $this->form_validation->set_rules('nama_pegawai', 'Nama Pegawai', 'required');
         $this->form_validation->set_rules('unit_asal', 'Unit Asal', 'required');
         $this->form_validation->set_rules('jabatan', 'Jabatan', 'required');
-        $this->form_validation->set_rules('id_user', 'ID User', 'required');
+
+        $date = date('Y');
+        $last_id = $this->User_model->get_last_id();
+
+        $next_id = $last_id + 1;
+        $id_userGet = $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
+
+        $id_user = $id_userGet;
 
         if ($this->form_validation->run() == FALSE) {
             $this->session->set_flashdata('error', validation_errors());
             $this->load->view('admin/user/input_form');
         } else {
             $data = array(
-                'id_user' => $this->input->post('id_user'),
+                'id_user' => $id_user,
                 'username' => $this->input->post('username'),
                 'password' => password_hash($this->input->post('password'), PASSWORD_BCRYPT),
                 'level' => $this->input->post('level'),

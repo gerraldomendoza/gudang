@@ -113,7 +113,7 @@
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="loadSesiOpname();" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
-                                        <input type="text" class="form-control" id="id_ses_opname_dari_modal_stok_opname" name="id_ses_opname_dari_modal_stok_opname" hidden>
+                                        <input type="text" class="form-control" id="id_ses_opname_dari_modal_stok_opname" name="id_ses_opname_dari_modal_stok_opname">
                                         <div class="row mb-3">
                                             <div class="col-sm-100">
                                                 <button type="button" class="btn btn-primary" onclick="viewAddBarang()">Tambah Barang</button>
@@ -562,6 +562,7 @@
                                 success: function(response) {
                                     if (response.status) {
                                         let rows = '';
+                                        $('#id_ses_opname_dari_modal_stok_opname').val(response.data[0].id);
                                         response.data.forEach(function(item, index) {
                                             const tombol = (item.tgl_selesai && item.tgl_selesai !== "0000-00-00 00:00:00") ?
                                                 `<button class="btn btn-info btn-sm" onclick="lihatDetailOpname(${item.id})"><i class='bx bx-spreadsheet'></i></button>

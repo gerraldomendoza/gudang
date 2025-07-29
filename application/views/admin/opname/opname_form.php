@@ -640,6 +640,7 @@
                                 dataType: "json",
                                 success: function(response) {
                                     if (response.status) {
+                                        $('#id_ses_opname_dari_modal_stok_opname').val(response.data[0].id);
                                         let rows = '';
                                         response.data.forEach(function(item, index) {
                                             const tombol = (item.tgl_selesai && item.tgl_selesai !== "0000-00-00 00:00:00") ?

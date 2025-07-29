@@ -115,7 +115,7 @@ class Permintaan extends CI_Controller
         foreach ($barang as $b) {
             $results[] = [
                 'id' => $b->kode_barang,
-                'text' => $b->nama_barang
+                'text' => $b->nama_barang . ' (' . $b->satuan . ')'
             ];
         }
 
