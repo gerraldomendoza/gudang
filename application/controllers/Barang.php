@@ -217,8 +217,10 @@ class Barang extends CI_Controller
             $data['barang'] = $this->barang_model->get_barang($id_barang);
             $this->load->view('admin/barang/edit_form', $data);
         } else {
+            $kode_barang = $this->input->post('kode_barang');
+            $kode_barang_baru = $this->input->post('kode_barang_baru');
             $data = array(
-                'kode_barang' => $this->input->post('kode_barang'),
+                'kode_barang' => $kode_barang_baru,
                 'nama_barang' => $this->input->post('nama_barang'),
                 'satuan' => $this->input->post('satuan'),
                 'jenis_barang' => $this->input->post('jenis_barang'),
@@ -227,10 +229,72 @@ class Barang extends CI_Controller
             );
 
             $this->barang_model->update_barang($id_barang, $data);
+            $this->barang_model->updateKodeBarangBaru($kode_barang, $kode_barang_baru);
             $this->session->set_flashdata('success', 'Data Berhasil diupdate.');
             redirect('barang/index');
         }
     }
+
+    public function viewBarang()
+    {
+        $id_barang = $this->input->post('id');
+        $dataBarang = $this->barang_model->get_barang_by_kode($id_barang);
+        echo json_encode([
+            'dataBarang' => $dataBarang
+        ]);
+    }
+
+    public function updateBarangBaru()
+    {
+        $kode_barang      = $this->input->post('kode_barang');
+        $kode_barang_baru = $this->input->post('kode_barang_baru');
+        $nama_barang      = $this->input->post('nama_barang');
+        $satuan           = $this->input->post('satuan');
+        $active           = $this->input->post('active');
+        $kategori_barang  = $this->input->post('kategori_barang');
+        $jenis_barang     = $this->input->post('jenis_barang');
+
+        if (!$kode_barang || !$nama_barang) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Kode barang dan nama barang wajib diisi.'
+            ]);
+            return;
+        }
+
+        $updateKode = $this->barang_model->updateKodeBarangBaru($kode_barang, $kode_barang_baru);
+
+        if (!$updateKode['status']) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Gagal update kode barang: ' . $updateKode['message']
+            ]);
+            return;
+        }
+
+        $this->db->where('kode_barang', $kode_barang);
+        $updateData = $this->db->update('tbl_barang', [
+            'kode_barang'     => $kode_barang_baru,
+            'nama_barang'     => $nama_barang,
+            'satuan'          => $satuan,
+            'active'          => $active,
+            'kategori_barang' => $kategori_barang,
+            'jenis_barang'    => $jenis_barang
+        ]);
+
+        if ($updateData) {
+            echo json_encode([
+                'status' => true,
+                'message' => 'Data barang berhasil diperbarui.'
+            ]);
+        } else {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Update data barang gagal.'
+            ]);
+        }
+    }
+
 
     public function delete($kode_barang)
     {

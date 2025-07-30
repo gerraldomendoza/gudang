@@ -28,11 +28,15 @@
                                         </small>
                                     </div>
                                     <div class="card-body">
-                                        <form action="<?php echo base_url('barang/update/' . $barang['id']); ?>" method="post">
+                                        <form id="formEditBarang" enctype="multipart/form-data" method="post">
                                             <div class="row mb-3">
-                                                <label class="col-sm-2 col-form-label" for="kode_barang">Kode Barang</label>
+                                                <label class="col-sm-2 col-form-label" for="kode_barang">Kode Barang Saat Ini</label>
                                                 <div class="col-sm-10">
                                                     <input type="text" class="form-control" id="kode_barang" name="kode_barang" placeholder="Kode Barang" value="<?php echo $barang['kode_barang']; ?>" readonly />
+                                                </div>
+                                                <label class="col-sm-2 col-form-label" for="kode_barang">Kode Barang Baru</label>
+                                                <div class="col-sm-10">
+                                                    <input type="text" class="form-control" id="kode_barang_baru" name="kode_barang_baru" placeholder="Kode Barang Baru" value="<?php echo $barang['kode_barang']; ?>" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
@@ -89,7 +93,7 @@
                                             </div>
                                             <div class="row justify-content-end">
                                                 <div class="col-sm-10">
-                                                    <button type="submit" class="btn rounded-pill btn-primary" value="Submit">Update</button>
+                                                    <button type="submit" class="btn rounded-pill btn-primary" id="btnEditBarang" value="Submit">Update</button>
                                                     <a href="<?php echo base_url('barang'); ?>" class="btn rounded-pill btn-secondary">Kembali</a>
                                                 </div>
                                             </div>
@@ -100,4 +104,100 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="warningToast" class="bs-toast toast toast-placement-ex m-3 bg-warning top-0 end-0 fade hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                    <div class="toast-header">
+                        <i class="bx bxs-warning"></i>
+                        <div class="me-auto fw-semibold"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body"></div>
+                </div>
+                <div id="successAlertToast" class="bs-toast toast toast-placement-ex m-3 bg-success top-0 end-0 fade hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                    <div class="toast-header">
+                        <i class="bx bxs-success"></i>
+                        <div class="me-auto fw-semibold"><i class="fa-solid fa-thumbs-up"></i></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body"></div>
+                </div>
+                <div id="errorAlertToast" class="bs-toast toast toast-placement-ex m-3 bg-danger top-0 end-0 fade hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                    <div class="toast-header">
+                        <i class="bx bxs-danger"></i>
+                        <div class="me-auto fw-semibold"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body"></div>
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+                        tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+                            new bootstrap.Tooltip(tooltipTriggerEl);
+                        });
+                    });
+
+                    $(document).ready(function() {
+                        var errorToast = document.getElementById('errorToast');
+                        var successToast = document.getElementById('successToast');
+                        var warningToast = document.getElementById('warningToast');
+                        if (errorToast) {
+                            var toast = new bootstrap.Toast(errorToast);
+                            toast.show();
+                        }
+                        if (successToast) {
+                            var toast = new bootstrap.Toast(successToast);
+                            toast.show();
+                        }
+                        if (warningToast) {
+                            var toast = new bootstrap.Toast(warningToast);
+                        }
+
+                        $('#formEditBarang').on('submit', function(e) {
+                            e.preventDefault();
+
+                            $.ajax({
+                                url: '<?= base_url("barang/updateBarangBaru") ?>',
+                                type: 'POST',
+                                data: $(this).serialize(),
+                                dataType: 'json',
+                                success: function(response) {
+                                    if (response.status === true) {
+                                        showSuccessToast('Data berhasil diperbarui');
+                                    } else {
+                                        showErrorToast('Gagal memperbarui termin: ' + response.message);
+                                    }
+                                },
+                                error: function() {
+                                    showErrorToast('Terjadi kesalahan saat memproses data.');
+                                }
+                            });
+                        });
+                    });
+
+                    function showWarningToast(message) {
+                        if (!message) return;
+                        var warningToast = $('#warningToast');
+                        warningToast.find('.toast-body').text(message);
+                        var toast = new bootstrap.Toast(warningToast[0]);
+                        toast.show();
+                    }
+
+                    function showSuccessToast(message) {
+                        if (!message) return;
+                        var warningToast = $('#successAlertToast');
+                        warningToast.find('.toast-body').text(message);
+                        var toast = new bootstrap.Toast(warningToast[0]);
+                        toast.show();
+                    }
+
+                    function showErrorToast(message) {
+                        if (!message) return;
+                        var warningToast = $('#errorAlertToast');
+                        warningToast.find('.toast-body').text(message);
+                        var toast = new bootstrap.Toast(warningToast[0]);
+                        toast.show();
+                    }
+                </script>
                 <?php $this->load->view("template/footer.php") ?>

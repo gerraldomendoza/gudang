@@ -98,6 +98,7 @@ class Pengeluaranunit_model extends CI_Model
                                         , `tbl_trans_unit`.`jml_masuk`
                                         , `tbl_trans_unit`.`jml_pengeluaran`
                                         , `tbl_trans_unit`.`sisa`
+                                        , `tbl_trans_unit`.`ket`
                                         , `tbl_user`.`id_user`
                                         , `tbl_user`.`unit_asal`
                                         , `tbl_user`.`id_unit`
@@ -124,6 +125,7 @@ class Pengeluaranunit_model extends CI_Model
                                         , `tbl_trans_unit`.`jml_masuk`
                                         , `tbl_trans_unit`.`jml_pengeluaran`
                                         , `tbl_trans_unit`.`sisa`
+                                        , `tbl_trans_unit`.`ket`
                                         , `tbl_user`.`id_user`
                                         , `tbl_user`.`unit_asal`
                                     FROM
@@ -152,6 +154,7 @@ class Pengeluaranunit_model extends CI_Model
                                         , `tbl_trans_unit`.`jml_masuk`
                                         , `tbl_trans_unit`.`jml_pengeluaran`
                                         , `tbl_trans_unit`.`sisa`
+                                        , `tbl_trans_unit`.`ket`
                                         , `tbl_user`.`id_user`
                                         , `tbl_user`.`unit_asal`
                                     FROM
@@ -177,6 +180,7 @@ class Pengeluaranunit_model extends CI_Model
                                         , `tbl_trans_unit`.`jml_masuk`
                                         , `tbl_trans_unit`.`jml_pengeluaran`
                                         , `tbl_trans_unit`.`sisa`
+                                        , `tbl_trans_unit`.`ket`
                                         , `tbl_user`.`id_user`
                                         , `tbl_user`.`unit_asal`
                                     FROM
@@ -219,6 +223,12 @@ class Pengeluaranunit_model extends CI_Model
                 $stok_akhir = $record->sisa;
             }
 
+            if (empty($record->ket)) {
+                $inputKet = '-';
+            } else {
+                $inputKet = $record->ket;
+            }
+
 
 
             $data[] = array(
@@ -230,7 +240,8 @@ class Pengeluaranunit_model extends CI_Model
                 "jml_masuk" => $record->jml_masuk,
                 "jml_pengeluaran" => $record->jml_pengeluaran,
                 "sisa" => $record->sisa,
-                "keterangan" => $ket,
+                "jenis_transaksi" => $ket,
+                "keterangan" => $inputKet
             );
         }
 

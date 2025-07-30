@@ -253,7 +253,7 @@
                                 tgl_permintaan: tgl_permintaan,
                                 kode_barang: kode_barang,
                                 nama_barang: nama_barang,
-                                jumlah_permintaan: jumlah_permintaan
+                                jumlah_permintaan: jumlah_permintaan,
                             };
 
                             tampilkanKeranjang();

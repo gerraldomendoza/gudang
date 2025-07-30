@@ -22,13 +22,13 @@
         <div data-i18n="Analytics">Dashboard</div>
       </a>
     </li>
-    <!-- <li class="menu-header small text-uppercase"><span class="menu-header-text">Data Master</span></li>
+    <li class="menu-header small text-uppercase"><span class="menu-header-text">Data Stok Barang</span></li>
     <li class="menu-item">
-      <a href="<?php echo base_url('unit/barang') ?>" class="menu-link bx-fade-right-hover">
+      <a href="<?php echo base_url('unit/barang/stok_unit') ?>" class="menu-link bx-fade-right-hover">
         <i class="menu-icon tf-icons bx bx-box"></i>
         <div data-i18n="Basic">Barang</div>
       </a>
-    </li> -->
+    </li>
     <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
     <li class="menu-item">
       <a href="<?php echo base_url('permintaan_unit') ?>" class="menu-link">

@@ -21,6 +21,35 @@ class Barang extends CI_Controller
         $this->load->view('unit/barang/input', $data);
     }
 
+    public function stok_unit()
+    {
+        $this->load->view('unit/pengeluaran/stok_unit');
+    }
+
+    public function getStokUnit()
+    {
+        $list = $this->barang_model->getStokUnitDatatable();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $brg) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['kode_barang'] = $brg->kode_barang;
+            $row['nama_barang'] = $brg->nama_barang;
+            $row['stok_unit'] = $brg->stok_unit;
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->barang_model->countAllStokUnit(),
+            "recordsFiltered" => $this->barang_model->countFilteredStokUnit(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
     public function search_barang()
     {
         $term = $this->input->get('q');

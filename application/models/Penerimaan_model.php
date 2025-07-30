@@ -436,9 +436,8 @@ class Penerimaan_model extends CI_Model
     {
         $this->db->select('COUNT(*) AS badge_count')
             ->from('tbl_kontrak')
-            ->join('tbl_supplier', 'tbl_kontrak.id_supplier = tbl_supplier.id_supplier')
-            ->where('tbl_kontrak.st_kontrak', '2')
-            ->or_where('tbl_kontrak.st_kontrak', '3');
+            ->join('tbl_termin', 'tbl_kontrak.id_termin = tbl_termin.id_termin', 'left')
+            ->where('tbl_termin.status', 0);
 
         $query = $this->db->get();
         $result = $query->row();

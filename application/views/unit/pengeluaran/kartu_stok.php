@@ -52,28 +52,30 @@
                                             <button type="button" id="btn_search" class="btn btn-primary">Cari</button>
                                         </div>
                                     </div>
-                            </div>
-                            </form>
-                            <div class="table-responsive text-nowrap">
-                                <table class="table table-hover" style="width:100%" id="kontrakTable" name="kontrakTable">
-                                    <thead>
-                                        <tr>
-                                            <th>No</th>
-                                            <th>Kode Barang</th>
-                                            <th>Nama Barang</th>
-                                            <th>Tanggal</th>
-                                            <th>Stok Awal</th>
-                                            <th>Masuk</th>
-                                            <th>Keluar</th>
-                                            <th>Stok Akhir</th>
-                                            <th>Keterangan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                                </form>
+                                <div class="table-responsive text-nowrap">
+                                    <table class="table table-hover" style="width:100%" id="kontrakTable" name="kontrakTable">
+                                        <thead>
+                                            <tr>
+                                                <th>No</th>
+                                                <th>Kode Barang</th>
+                                                <th>Nama Barang</th>
+                                                <th>Tanggal</th>
+                                                <th>Stok Awal</th>
+                                                <th>Masuk</th>
+                                                <th>Keluar</th>
+                                                <th>Stok Akhir</th>
+                                                <th>Jenis Transaksi</th>
+                                                <th>Keterangan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
 
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -199,6 +201,9 @@
                                 },
                                 {
                                     data: 'sisa'
+                                },
+                                {
+                                    data: 'jenis_transaksi'
                                 },
                                 {
                                     data: 'keterangan'

@@ -252,6 +252,7 @@ class Pengeluaran extends CI_Controller
                     $kode_barang = $detail['kode_barang'];
                     $jml_pengeluaran = $detail['jml_pengeluaran'];
                     $jml_masuk = $detail['stok_unit'];
+                    $ket = $detail['ket'];
                     $sisa = $jml_masuk - $jml_pengeluaran;
 
 
@@ -265,6 +266,7 @@ class Pengeluaran extends CI_Controller
                         'kode_barang' => $detail['kode_barang'],
                         'jml_masuk' => 0,
                         'jml_pengeluaran' => $detail['jml_pengeluaran'],
+                        'ket' => $ket,
                         'sisa' => $sisa
                     );
 
@@ -276,6 +278,7 @@ class Pengeluaran extends CI_Controller
                         'jml_pengeluaran' => $detail['jml_pengeluaran'],
                         'id_user' => $user_id,
                         'id_unit' => $id_unit,
+                        'ket' => $ket
 
                     );
 

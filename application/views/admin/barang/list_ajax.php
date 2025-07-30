@@ -15,7 +15,7 @@
         ?>
             <tr>
                 <td><?php echo $no++; ?></td>
-                <td><a class="bx-flashing-hover" href="<?php echo base_url('barang/edit/' . $dp['kode_barang']); ?>"><strong><?php echo $dp['kode_barang']; ?></strong></a></td>
+                <td><a class="bx-flashing-hover" href="#" onclick="viewBarang('<?php echo $dp['id'] ?>')"><strong><?php echo $dp['kode_barang']; ?></strong></a></td>
                 <td><?php echo $dp['nama_barang']; ?></td>
                 <td>
                     <?php if ($dp['stok_global'] <= 0) { ?>

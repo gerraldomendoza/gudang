@@ -61,6 +61,12 @@
                                                     <input type="number" class="form-control" id="jml_pengeluaran" name="jml_pengeluaran" placeholder="Jumlah Pengeluaran" />
                                                 </div>
                                             </div>
+                                            <div class="row mb-3">
+                                                <label class="col-sm-2 col-form-label" for="ket">Keterangan</label>
+                                                <div class="col-sm-10">
+                                                    <textarea rows="2" class="form-control" id="ket" name="ket"></textarea>
+                                                </div>
+                                            </div>
                                             <!-- Keranjang Pengadaan -->
                                             <div class="row mb-3">
                                                 <label class="col-sm-2 col-form-label" for="keranjang_pengeluaran_unit">Pengeluaran Unit</label>
@@ -73,6 +79,7 @@
                                                                 <th>Kode Barang</th>
                                                                 <th>Nama Barang</th>
                                                                 <th>Jumlah Pengeluaran</th>
+                                                                <th>Ket</th>
                                                                 <th>Action</th>
                                                             </tr>
                                                         </thead>
@@ -178,6 +185,7 @@
                         var kode_barang = document.getElementById("kode_barang").value;
                         var nama_barang = document.getElementById("kode_barang").options[document.getElementById("kode_barang").selectedIndex].text;
                         var jml_pengeluaran = document.getElementById("jml_pengeluaran").value;
+                        var ket = document.getElementById("ket").value;
                         var tgl_pengeluaran = document.getElementById("tgl_pengeluaran").value;
                         var stok_unit = document.getElementById("stok_unit").value;
 
@@ -211,7 +219,8 @@
                             kode_barang: kode_barang,
                             nama_barang: nama_barang,
                             jml_pengeluaran: jml_pengeluaran,
-                            stok_unit: stok_unit
+                            stok_unit: stok_unit,
+                            ket: ket
                         };
 
                         console.log(barang);
@@ -222,6 +231,7 @@
                             "<td>" + kode_barang + "</td>" +
                             "<td>" + nama_barang + "</td>" +
                             "<td>" + jml_pengeluaran + "</td>" +
+                            "<td>" + ket + "</td>" +
                             "<td><button type='button' class='btn btn-danger' onclick='hapusBarang(this)' data-index='" + (keranjang.length - 1) + "'>Hapus</button></td>" +
                             "</tr>";
 
@@ -235,6 +245,7 @@
                         document.getElementById("kode_barang").selectedIndex = 0;
                         document.getElementById("stok_unit").value = '';
                         document.getElementById("jml_pengeluaran").value = '';
+                        document.getElementById("ket").value = '';
 
                         document.getElementById("kode_barang").focus();
 
@@ -275,6 +286,12 @@
                             inputStokUnit.name = "detail_pengeluaran_unit_[" + i + "][stok_unit]";
                             inputStokUnit.value = barang.stok_unit;
                             document.getElementById("form_pengeluaran_unit").appendChild(inputStokUnit);
+
+                            var inputKeterangan = document.createElement("input");
+                            inputKeterangan.type = "hidden";
+                            inputKeterangan.name = "detail_pengeluaran_unit_[" + i + "][ket]";
+                            inputKeterangan.value = barang.ket;
+                            document.getElementById("form_pengeluaran_unit").appendChild(inputKeterangan);
                         }
 
                         document.getElementById("form_pengeluaran_unit").submit();
@@ -312,11 +329,10 @@
                             var toast = new bootstrap.Toast(successToast);
                             toast.show();
                         }
+                        var today = new Date();
+                        var date = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
+                        document.getElementById("tgl_pengeluaran").value = date;
                     });
-
-                    var today = new Date();
-                    var date = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
-                    document.getElementById("tgl_pengeluaran").value = date;
                 </script>
 </body>
 <?php $this->load->view("template/footer.php") ?>
