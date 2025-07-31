@@ -587,7 +587,7 @@ class Opname extends CI_Controller
         $this->db->select('tbl_kontrak.no_kontrak, tbl_kontrak.no_faktur, tbl_kontrak.kode_anggaran, tbl_kontrak.tgl_kontrak_awal, tbl_kontrak.tgl_kontrak_akhir, tbl_kontrak.id_supplier, tbl_supplier.nama_supplier, tbl_kontrak.st_kontrak');
         $this->db->from('tbl_kontrak');
         $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_kontrak.id_supplier', 'left');
-        $this->db->where('tbl_kontrak.st_kontrak', '9');
+        $this->db->where('tbl_kontrak.st_kontrak', '10');
 
         if (!empty($term)) {
             $this->db->group_start();
