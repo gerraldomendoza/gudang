@@ -142,7 +142,6 @@ class Opname extends CI_Controller
     public function deleteBarangOpnameUnit($kode_barang, $id_unit)
     {
         $result = $this->Opname_model->deleteBarangUnit($kode_barang, $id_unit);
-
         if ($result) {
             echo json_encode(['status' => true, 'message' => 'Barang berhasil dihapus']);
         } else {

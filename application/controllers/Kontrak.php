@@ -244,13 +244,12 @@ class Kontrak extends CI_Controller
             $this->db->where('no_kontrak', $no_kontrak);
             $this->db->where('termin_ke', 1);
             $sample_details = $this->db->get('tbl_detail_termin')->result();
-            $new_id = $this->kontrak_model->generateNewIdTermin();
 
             for ($i = $current_count + 1; $i <= $jml_termin; $i++) {
                 // Tambahkan ke tbl_termin
 
                 $this->db->insert('tbl_termin', [
-                    'id_termin'   => $new_id,
+                    'id_termin'   => $id_termin,
                     'no_kontrak'  => $no_kontrak,
                     'id_kontrak'  => $id_kontrak,
                     'jml_termin'  => $jml_termin,
@@ -262,7 +261,7 @@ class Kontrak extends CI_Controller
                 // Tambahkan ke tbl_detail_termin
                 foreach ($sample_details as $detail) {
                     $this->db->insert('tbl_detail_termin', [
-                        'id_termin'        => $new_id,
+                        'id_termin'        => $id_termin,
                         'no_kontrak'       => $no_kontrak,
                         'no_faktur'        => $detail->no_faktur,
                         'kode_barang'      => $detail->kode_barang,

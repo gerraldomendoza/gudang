@@ -666,14 +666,14 @@
                                     $.each(data.data_barang, function(index, item) {
                                         var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
                                         var action = `
-                                        <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
-                                            <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}')">
-                                                <i class='bx bx-right-arrow-alt'></i>
-                                            </button>
-                                            <button type="button" title="Edit Termin" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangUnit('${kodeBarang}','${item.id_unit}')">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </div>`;
+                                                        <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                                            <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}')">
+                                                                <i class='bx bx-right-arrow-alt'></i>
+                                                            </button>
+                                                            <button type="button" title="Edit Termin" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangUnit('${kodeBarang}','${item.id_unit}')">
+                                                                <i class='bx bxs-trash'></i>
+                                                            </button>
+                                                        </div>`;
                                         table.row.add([
                                             index + 1,
                                             `<strong>${item.kode_barang}</strong><input type="hidden" name="id_ses_opname[]" value="${data.data_opname[0].id}">`,

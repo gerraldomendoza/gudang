@@ -657,6 +657,17 @@ class Opname extends CI_Controller
         echo json_encode($datafull);
     }
 
+    public function deleteBarangOpnamePending($kode_barang, $id_batch)
+    {
+        $result = $this->Opname_model->deleteBarangOpnamePending($kode_barang, $id_batch);
+
+        if ($result) {
+            echo json_encode(['status' => true, 'message' => 'Barang berhasil dihapus']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Barang tidak bisa dihapus karena bukan barang baru']);
+        }
+    }
+
     public function insertSesiOpname()
     {
         $id_user = $this->session->userdata('id_user');

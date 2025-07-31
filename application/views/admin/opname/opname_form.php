@@ -648,6 +648,8 @@
                                             <button class="btn btn-info btn-sm" onclick="printLapOpnameBySesi(${item.id})"><i class='bx bx-printer'></i></button>` :
                                                 '';
 
+
+
                                             rows += `
                                                             <tr>
                                                                 <td>${index + 1}</td>
@@ -753,7 +755,24 @@
 
                                         var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
                                         var idBatch = item.id_batch ? item.id_batch.trim() : '';
+                                        var noBatch = item.no_batch ? item.no_batch.trim() : '';
+                                        var noKontrak = item.no_kontrak;
+                                        var delAction = '';
+                                        if (noKontrak === 'Tanpa Nomor Kontrak') {
+                                            delAction = `<button type="button" title="Hapus Barang" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangOpname('${kodeBarang}','${idBatch}')">
+                                                                <i class="fa-solid fa-trash"></i>
+                                                            </button>`;
+                                        }
+
                                         var action = `<button type="button" title="Lihat barang" class="btn btn-primary btn-opname-action" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')"><i class='bx bx-right-arrow-alt'></i></button>`;
+                                        var action1 = `
+                                                        <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                                            <button type="button" title="Detail Barang" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')">
+                                                                <i class='bx bx-right-arrow-alt'></i>
+                                                            </button>
+                                                            ${delAction}
+                                                        </div>`;
+                                        $('#id_ses_opname_dari_modal_stok_opname').val(data.data_opname[0].id || '');
 
                                         table.row.add([
                                             index + 1,
@@ -767,7 +786,7 @@
                                             item.tgl_pengadaan,
                                             item.no_kontrak,
                                             item.harga,
-                                            action
+                                            action1
                                         ]);
                                     });
 
@@ -823,7 +842,23 @@
                                                 }) : '-';
                                                 var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
                                                 var idBatch = item.id_batch ? item.id_batch.trim() : '';
+                                                var noBatch = item.no_batch ? item.no_batch.trim() : '';
+                                                var noKontrak = item.no_kontrak;
+                                                var delAction = '';
+                                                if (noKontrak === 'Tanpa Nomor Kontrak') {
+                                                    delAction = `<button type="button" title="Hapus Barang" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangOpname('${item.kode_barang}','${idBatch}')">
+                                                                <i class="fa-solid fa-trash"></i>
+                                                            </button>`;
+                                                }
+
                                                 var action = `<button type="button" title="Lihat barang" class="btn btn-primary btn-opname-action" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')"><i class='bx bx-right-arrow-alt'></i></button>`;
+                                                var action1 = `
+                                                        <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                                            <button type="button" title="Detail barang" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')">
+                                                                <i class='bx bx-right-arrow-alt'></i>
+                                                            </button>
+                                                            ${delAction}
+                                                        </div>`;
 
                                                 $('#id_ses_opname_dari_modal_stok_opname').val(data.data_opname[0].id || '');
                                                 table.row.add([
@@ -838,7 +873,7 @@
                                                     item.tgl_pengadaan,
                                                     item.no_kontrak,
                                                     item.harga,
-                                                    action
+                                                    action1
                                                 ]).draw(false);
                                             });
                                             $('#modalStokOpname').modal('show');
@@ -883,6 +918,31 @@
                                 },
                                 error: function() {
                                     alert('Terjadi kesalahan saat mengambil data sesi opname.');
+                                }
+                            });
+                        }
+
+                        function hapusBarangOpname(kode_barang, id_batch) {
+                            if (!confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+                                return;
+                            }
+
+                            var url = '<?php echo base_url('opname/deleteBarangOpnamePending/'); ?>' + kode_barang + '/' + id_batch;
+
+                            $.ajax({
+                                url: url,
+                                type: 'GET',
+                                dataType: "json",
+                                success: function(response) {
+                                    if (response.status) {
+                                        showToast(response.message, 'success');
+                                        tampilkanDataStokOpname();
+                                    } else {
+                                        showToast(response.message, 'danger');
+                                    }
+                                },
+                                error: function(xhr) {
+                                    showToast('Terjadi kesalahan saat menghapus barang.', 'danger');
                                 }
                             });
                         }

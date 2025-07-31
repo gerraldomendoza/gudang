@@ -233,6 +233,67 @@ class Opname_model extends CI_Model
         return $this->db->delete('tbl_barang_unit');
     }
 
+    public function deleteBarangOpnamePending($kode_barang, $id_batch)
+    {
+        $this->db->trans_start(); // Memulai transaction
+
+        // Cek status opname_pending
+        $this->db->select('status');
+        $this->db->from('tbl_opname_pending');
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->where('id_batch', $id_batch);
+        $query = $this->db->get();
+
+        if ($query->num_rows() > 0) {
+            $row = $query->row();
+            if ($row->status == 2) {
+                $this->db->trans_complete();
+                return false; // Tidak bisa hapus jika status = 2 (bukan barang baru)
+            }
+        }
+
+        // Update status opname_pending jadi 3 (misalnya untuk menandai dihapus)
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->where('id_batch', $id_batch);
+        $this->db->delete('tbl_opname_pending');
+
+        // Ambil id_pengadaan dan no_batch dari tbl_batch
+        $this->db->select('id_pengadaan, no_batch');
+        $this->db->from('tbl_batch');
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->where('id_batch', $id_batch);
+        $batch = $this->db->get()->row_array();
+
+        if ($batch) {
+            $id_pengadaan = $batch['id_pengadaan'];
+            $no_batch = $batch['no_batch'];
+
+            // Hapus dari tbl_detail_pengadaan
+            $this->db->where('id_pengadaan', $id_pengadaan);
+            $this->db->where('kode_barang', $kode_barang);
+            $this->db->where('no_batch', $no_batch);
+            $this->db->delete('tbl_detail_pengadaan');
+
+            // Hapus dari tbl_pengadaan
+            $this->db->where('id_pengadaan', $id_pengadaan);
+            $this->db->delete('tbl_pengadaan');
+        }
+
+        // Hapus dari tbl_batch
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->where('id_batch', $id_batch);
+        $this->db->delete('tbl_batch');
+
+        $this->db->trans_complete(); // Selesai transaction
+
+        if ($this->db->trans_status() === FALSE) {
+            return false; // Gagal, rollback otomatis
+        } else {
+            return true; // Berhasil
+        }
+    }
+
+
     public function data_after_opname()
     {
         $query = $this->db->get('tbl_opname');
