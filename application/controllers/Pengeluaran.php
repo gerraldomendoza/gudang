@@ -94,13 +94,13 @@ class Pengeluaran extends CI_Controller
         return $query->result_array();
     }
 
-    public function proses($id_permintaan, $id_user)
+    public function proses($id_permintaan, $id_unit)
     {
         $data['permintaan'] = $this->pengeluaran_model->getPermintaanDetailById($id_permintaan);
         $data['barang_permintaan'] = $this->barang_model->get_all_barang();
         $data_permintaan = $this->pengeluaran_model->getPermintaanDetailById($id_permintaan);
         $data['id_permintaan'] = $id_permintaan;
-        $data['id_user'] = $id_user;
+        $id_user = $data_permintaan[0]['id_user'];
 
         $timestamp_part = substr(time(), 0, 5);
         $last_id = $this->pengeluaran_model->get_last_id();
@@ -216,12 +216,12 @@ class Pengeluaran extends CI_Controller
     public function tolakPermintaan()
     {
         $id_permintaan = $this->input->post('id_permintaan');
-        $id_user = $this->input->post('id_user');
+        $id_unit = $this->input->post('id_unit');
         $alsn_tolak = $this->input->post('alsn_tolak');
 
-        if ($id_permintaan && $id_user && $alsn_tolak) {
+        if ($id_permintaan && $id_unit && $alsn_tolak) {
             $tolak_permintaan = $this->pengeluaran_model->tolakPermintaanUnit($id_permintaan, $alsn_tolak);
-            $cek_unit = $this->pengeluaran_model->cekUnitAsal($id_user);
+            $cek_unit = $this->pengeluaran_model->cekUnitAsal($id_unit);
 
             $unit_asal = $cek_unit[0]['unit_asal'];
 

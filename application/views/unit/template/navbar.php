@@ -6,49 +6,49 @@
     </div>
 
     <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-    <?php if ($this->session->userdata('logged_in')) : ?>
-        <!-- Search -->
-        <div class="navbar-nav align-items-center">
-            <div class="nav-item d-flex align-items-center">  
+        <?php if ($this->session->userdata('logged_in')) : ?>
+            <!-- Search -->
+            <div class="navbar-nav align-items-center">
+                <div class="nav-item d-flex align-items-center">
                     <blockquote class="blockquote mt-3">
                         <p class="mb-0"> Gudang Rumah Tangga <strong>RSUP Dr. M. Djamil</strong> || Unit <strong><mark><?php echo $this->session->userdata('unit_asal'); ?></mark></strong></p>
-                    </blockquote>                             
+                    </blockquote>
+                </div>
             </div>
-        </div>
-        <!-- /Search -->
+            <!-- /Search -->
 
-        <ul class="navbar-nav flex-row align-items-center ms-auto">
-            <!-- Place this tag where you want the button to render. -->
-            <li class="nav-item lh-1 me-3">
-                
-            </li>
+            <ul class="navbar-nav flex-row align-items-center ms-auto">
+                <!-- Place this tag where you want the button to render. -->
+                <li class="nav-item lh-1 me-3">
 
-            <!-- User -->
-            <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <div class="avatar avatar-online">
-                        <img src="<?php echo base_url('/assets/img/avatars/1.png')?>" alt class="w-px-40 h-auto rounded-circle" />
-                    </div>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item" href="#">
-                            <div class="d-flex">
-                                <div class="flex-shrink-0 me-3">
-                                    <div class="avatar avatar-online">
-                                        <img src="<?php echo base_url('/assets/img/avatars/1.png')?>" alt class="w-px-40 h-auto rounded-circle" />
+                </li>
+
+                <!-- User -->
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                        <div class="avatar avatar-online">
+                            <img src="<?php echo base_url('/assets/img/avatars/1.png') ?>" alt class="w-px-40 h-auto rounded-circle" />
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-3">
+                                        <div class="avatar avatar-online">
+                                            <img src="<?php echo base_url('/assets/img/avatars/1.png') ?>" alt class="w-px-40 h-auto rounded-circle" />
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <span class="fw-semibold d-block"><?php echo $this->session->userdata('nama_pegawai'); ?></span>
+                                        <small class="text-muted"><?php echo $this->session->userdata('unit_asal'); ?></small>
                                     </div>
                                 </div>
-                                <div class="flex-grow-1">
-                                    <span class="fw-semibold d-block"><?php echo $this->session->userdata('nama_pegawai'); ?></span>
-                                    <small class="text-muted"><?php echo $this->session->userdata('unit_asal'); ?></small>
-                                </div>
-                            </div>
-                        </a>
-                    </li>
-                    <li>
-                        <div class="dropdown-divider"></div>
-                    </li>
+                            </a>
+                        </li>
+                        <li>
+                            <div class="dropdown-divider"></div>
+                        </li>
                     <?php endif; ?>
                     <li>
                         <a class="dropdown-item" href="<?php echo base_url('auth/logout'); ?>">
@@ -56,9 +56,9 @@
                             <span class="align-middle">Log Out</span>
                         </a>
                     </li>
-                </ul>
-            </li>
-            <!--/ User -->
-        </ul>
+                    </ul>
+                </li>
+                <!--/ User -->
+            </ul>
     </div>
 </nav>

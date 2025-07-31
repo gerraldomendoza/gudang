@@ -70,7 +70,7 @@ ORDER BY
 		</field>
 		<field name="total_harga" class="java.math.BigDecimal"/>
 	</subDataset>
-	<parameter name="id_user" class="java.lang.String"/>
+	<parameter name="id_unit" class="java.lang.String"/>
 	<parameter name="id_pengeluaran" class="java.lang.String"/>
 	<parameter name="tgl_pengeluaran" class="java.lang.String"/>
 	<parameter name="nama_asmen" class="java.lang.String"/>
@@ -87,6 +87,7 @@ ORDER BY
     ,  `tbl_pengeluaran`.tgl_pengeluaran
      ,  `tbl_pengeluaran`.id_pengeluaran
     , `tbl_user`.`unit_asal`
+    , `tbl_user`.`id_unit`
     , `tbl_user`.`nama_pegawai`
 FROM
     `tbl_detail_pengeluaran`
@@ -97,7 +98,7 @@ FROM
     INNER JOIN `tbl_user` 
         ON (`tbl_user`.`id_user` = `tbl_pengeluaran`.`id_user`)
 WHERE (`tbl_detail_pengeluaran`.`id_pengeluaran` = '$P{id_pengeluaran}'
-    AND `tbl_pengeluaran`.`id_user` = '$P{id_user}')
+    AND `tbl_user`.`id_unit` = '$P{id_unit}')
 GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pengeluaran`]]>
 	</queryString>
 	<field name="kode_barang" class="java.lang.String">

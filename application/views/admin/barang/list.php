@@ -196,7 +196,6 @@
         <div class="toast-body"></div>
       </div>
 
-      <script src="<?php echo base_url('/assets/vendor/js/bootstrap.bundle.min.js') ?>"></script>
       <script>
         $(document).ready(function() {
           function loadTable(pageUrl = null) {

@@ -1,24 +1,27 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Permintaan_model extends CI_Model {
+class Permintaan_model extends CI_Model
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_last_id() {
+    public function get_last_id()
+    {
         $last_id = $this->db->select('RIGHT(id_permintaan, 4) as last_id')
-                            ->order_by('id_permintaan', 'DESC')
-                            ->limit(1)
-                            ->get('tbl_detail_permintaan')
-                            ->row_array();
-        
+            ->order_by('id_permintaan', 'DESC')
+            ->limit(1)
+            ->get('tbl_detail_permintaan')
+            ->row_array();
+
         return isset($last_id['last_id']) ? (int)$last_id['last_id'] : 0;
     }
 
-        public function getDetailPermintaan($user_id, $limit, $offset, $search = '')
+    public function getDetailPermintaan($id_unit, $limit, $offset, $search = '')
     {
         $this->db->select('
             tbl_detail_permintaan.id_permintaan,
@@ -26,6 +29,7 @@ class Permintaan_model extends CI_Model {
             SUM(tbl_detail_permintaan.jumlah_permintaan) AS jumlah_permintaan,
             tbl_detail_permintaan.status,
             tbl_detail_permintaan.id_user,
+            tbl_detail_permintaan.id_unit,
             tbl_detail_permintaan.stat_permintaan,
             tbl_pengeluaran.tgl_pengeluaran,
             tbl_pengeluaran.id_pengeluaran
@@ -33,7 +37,7 @@ class Permintaan_model extends CI_Model {
         $this->db->from('tbl_detail_permintaan');
         $this->db->join('tbl_pengeluaran', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan', 'left');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_permintaan.kode_barang = tbl_detail_pengeluaran.kode_barang AND tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran', 'left');
-        $this->db->where('tbl_detail_permintaan.id_user', $user_id);
+        $this->db->where('tbl_detail_permintaan.id_unit', $id_unit);
         $this->db->group_by('tbl_detail_permintaan.id_permintaan, tbl_detail_permintaan.status, tbl_detail_permintaan.id_user, tbl_pengeluaran.tgl_pengeluaran');
         $this->db->order_by('tbl_detail_permintaan.stat_permintaan', 'ASC');
         $this->db->order_by('tbl_detail_permintaan.tgl_permintaan', 'DESC');
@@ -50,13 +54,13 @@ class Permintaan_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function countDetailPermintaan($user_id, $search = '')
+    public function countDetailPermintaan($id_unit, $search = '')
     {
         $this->db->select('tbl_detail_permintaan.id_permintaan')
-                 ->from('tbl_detail_permintaan')
-                 ->join('tbl_pengeluaran', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan', 'left');
-        
-        $this->db->where('tbl_detail_permintaan.id_user', $user_id);
+            ->from('tbl_detail_permintaan')
+            ->join('tbl_pengeluaran', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan', 'left');
+
+        $this->db->where('tbl_detail_permintaan.id_unit', $id_unit);
 
         if (!empty($search)) {
             $this->db->like('tbl_detail_permintaan.id_permintaan', $search);
@@ -68,11 +72,12 @@ class Permintaan_model extends CI_Model {
 
         $query = $this->db->query("SELECT COUNT(*) AS numrows FROM ($sql) AS subquery");
         $result = $query->row();
-        
+
         return $result->numrows;
     }
 
-    public function getDetailPermintaanByUser1($user_id) {
+    public function getDetailPermintaanByUser1($user_id)
+    {
         $sql = "
             SELECT
                 tbl_detail_permintaan.id_permintaan,
@@ -105,14 +110,16 @@ class Permintaan_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function getBelumDiprosesByUser($user_id) {
+    public function getBelumDiprosesByUser($id_unit)
+    {
         $this->db->where('stat_permintaan', '0');
-        $this->db->where('id_user', $user_id);
+        $this->db->where('id_unit', $id_unit);
         return $this->db->get('tbl_detail_permintaan')->num_rows() > 0;
     }
-    
-    
-    public function get_detail_permintaan($id_permintaan) {
+
+
+    public function get_detail_permintaan($id_permintaan)
+    {
         $this->db->select('tbl_detail_permintaan.kode_barang, tbl_barang.nama_barang, 
         tbl_detail_permintaan.jumlah_disetujui, tbl_detail_permintaan.jumlah_permintaan, 
         tbl_detail_permintaan.tgl_permintaan, tbl_detail_permintaan.id_permintaan, tbl_barang.stok_global');
@@ -123,58 +130,66 @@ class Permintaan_model extends CI_Model {
         return $query->result();
     }
 
-    public function get_permintaan_by_id($id_permintaan) {
+    public function get_permintaan_by_id($id_permintaan)
+    {
         return $this->db->get_where('tbl_detail_permintaan', array('id_permintaan' => $id_permintaan))->row_array();
     }
-    
-    public function cari_barang_permintaan($kode_barang) {
+
+    public function cari_barang_permintaan($kode_barang)
+    {
         $this->db->select('kode_barang, nama_barang, stok_global, satuan');
         $this->db->from('tbl_barang');
         $this->db->where('tbl_barang.kode_barang', $kode_barang);
         $query = $this->db->get();
         return $query->result_array();
     }
-    
-    public function insert_detail_permintaan($data) {
+
+    public function insert_detail_permintaan($data)
+    {
         $this->db->insert('tbl_detail_permintaan', $data);
     }
 
-    public function cekStokGlobalUpdate($kode_barang, $jumlah_permintaan) {
+    public function cekStokGlobalUpdate($kode_barang, $jumlah_permintaan)
+    {
         $this->db->select('stok_global');
         $this->db->from('tbl_barang');
         $this->db->where('kode_barang', $kode_barang);
         $query = $this->db->get();
-        
+
         if ($query->num_rows() > 0) {
             $stok_global = $query->row()->stok_global;
             return ($stok_global >= $jumlah_permintaan);
         }
-        
-        return FALSE; 
+
+        return FALSE;
     }
 
-    public function get_all_detail_by_id_permintaan($id_permintaan) {
+    public function get_all_detail_by_id_permintaan($id_permintaan)
+    {
         $this->db->where('id_permintaan', $id_permintaan);
-        $query = $this->db->get('tbl_detail_permintaan'); 
+        $query = $this->db->get('tbl_detail_permintaan');
 
         return $query->result_array();
     }
 
-    public function get_detail_by_kode_barang($id_permintaan, $kode_barang) {
+    public function get_detail_by_kode_barang($id_permintaan, $kode_barang)
+    {
         $this->db->where('id_permintaan', $id_permintaan);
         $this->db->where('kode_barang', $kode_barang);
         $query = $this->db->get('tbl_detail_permintaan');
 
-        return $query->row(); 
+        return $query->row();
     }
 
-    public function delete_detail_permintaan($id_permintaan, $kode_barang) {
+    public function delete_detail_permintaan($id_permintaan, $kode_barang)
+    {
         $this->db->where('id_permintaan', $id_permintaan);
         $this->db->where('kode_barang', $kode_barang);
         $this->db->delete('tbl_detail_permintaan');
     }
 
-    public function update_detail_permintaan($id_permintaan, $kode_barang, $jumlah_permintaan) {
+    public function update_detail_permintaan($id_permintaan, $kode_barang, $jumlah_permintaan)
+    {
         $data = array(
             'jumlah_permintaan' => $jumlah_permintaan
         );
@@ -187,11 +202,11 @@ class Permintaan_model extends CI_Model {
         // exit();
     }
 
-    public function delete_permintaan($id_permintaan) {
+    public function delete_permintaan($id_permintaan)
+    {
         $this->db->where('id_permintaan', $id_permintaan);
         $this->db->delete('tbl_detail_permintaan');
 
         return ($this->db->affected_rows() > 0) ? TRUE : FALSE;
     }
-
 }

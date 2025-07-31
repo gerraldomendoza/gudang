@@ -21,11 +21,12 @@ class Permintaan extends CI_Controller
     public function index_unit()
     {
         $user_id = $this->session->userdata('id_user');
+        $id_unit = $this->session->userdata('id_unit');
         $search = $this->input->get('search');
 
         $config = array();
         $config['base_url'] = base_url('permintaan/index_unit');
-        $config['total_rows'] = $this->permintaan_model->countDetailPermintaan($user_id, $search);
+        $config['total_rows'] = $this->permintaan_model->countDetailPermintaan($id_unit, $search);
         $config['per_page'] = 10;
         $config['uri_segment'] = 3;
         $config['reuse_query_string'] = TRUE;
@@ -55,8 +56,8 @@ class Permintaan extends CI_Controller
         $page = ($this->uri->segment(3)) ? $this->uri->segment(3) : 0;
 
         $data['links'] = $this->pagination->create_links();
-        $data['detail_permintaan'] = $this->permintaan_model->getDetailPermintaan($user_id, $config['per_page'], $page, $search);
-        $data['permintaan_belum_diproses'] = $this->permintaan_model->getBelumDiprosesByUser($user_id);
+        $data['detail_permintaan'] = $this->permintaan_model->getDetailPermintaan($id_unit, $config['per_page'], $page, $search);
+        $data['permintaan_belum_diproses'] = $this->permintaan_model->getBelumDiprosesByUser($id_unit);
         $data['search'] = $search;
         $data['page'] = $page;
 

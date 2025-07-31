@@ -120,7 +120,7 @@
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" id="id_permintaan_tolak" name="id_permintaan" value="<?php echo $id_permintaan; ?>">
-                                            <input type="hidden" id="id_user_tolak" name="id_user" value="<?php echo $id_user; ?>">
+                                            <input type="hidden" id="id_unit_tolak" name="id_unit" value="<?php echo $id_unit; ?>">
                                             <div class="mb-3">
                                                 <label for="alsn_tolak" class="form-label">Masukkan Alasan Penolakan</label>
                                                 <textarea class="form-control" id="alsn_tolak" name="alsn_tolak" rows="3" required></textarea>

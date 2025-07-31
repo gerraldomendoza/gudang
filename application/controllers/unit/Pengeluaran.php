@@ -51,10 +51,10 @@ class Pengeluaran extends CI_Controller
     {
         $user_id = $this->session->userdata('id_user');
         $data['id_unit'] = $this->session->userdata('id_unit');
-        $status = '1';
-        $data['stok_unit'] = $this->Pengeluaranunit_model->get_stok_unit_perBarang($user_id, $status);
-        $modeUnit = '2';
         $id_unit = $this->session->userdata('id_unit');
+        $status = '1';
+        $data['stok_unit'] = $this->Pengeluaranunit_model->get_stok_unit_perBarang($id_unit, $status);
+        $modeUnit = '2';
         $opnameUnitAktif = $this->opname_model->cekSesiAktifHariIni($id_unit, $modeUnit);
 
         if ($opnameUnitAktif) {

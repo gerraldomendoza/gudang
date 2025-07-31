@@ -292,20 +292,21 @@ class Pengeluaranunit_model extends CI_Model
     }
 
 
-    public function get_stok_unit_perBarang($id_user)
+    public function get_stok_unit_perBarang($id_unit)
     {
         $this->db->select('
         tbl_barang_unit.kode_barang,
         tbl_barang.nama_barang,
         tbl_barang_unit.stok_unit,
         tbl_barang_unit.id_user,
+        tbl_barang_unit.id_unit,
         tbl_user.unit_asal,
         tbl_barang.satuan
         ');
         $this->db->from('tbl_barang_unit');
         $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_user', 'tbl_user.id_user = tbl_barang_unit.id_user', 'left');
-        $this->db->where('tbl_barang_unit.id_user', $id_user);
+        $this->db->where('tbl_barang_unit.id_unit', $id_unit);
 
         $query = $this->db->get();
         return $query->result_array();

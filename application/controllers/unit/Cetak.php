@@ -63,7 +63,7 @@ class Cetak extends CI_Controller
         return $hari . ' ' . $bulan[$bulan_ke] . ' ' . $tahun;
     }
 
-    public function cetak_bukti_pengeluaran($set = null, $id_user = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
+    public function cetak_bukti_pengeluaran($set = null, $id_unit = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
     {
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
@@ -98,9 +98,9 @@ class Cetak extends CI_Controller
         $xml =  simplexml_load_file($path);
         //var_dump($xml);
         $PHPJasperXML = new PHPJasperXML();
-        // $PHPJasperXML->debugsql = true;        
+        // $PHPJasperXML->debugsql = true;
         $PHPJasperXML->arrayParameter = array(
-            "id_user" => $id_user,
+            "id_unit" => $id_unit,
             "id_pengeluaran" => $id_pengeluaran,
             "tgl_pengeluaran" => $tgl_pengeluaran,
             "BASE_URL" => $base_url,
@@ -109,7 +109,7 @@ class Cetak extends CI_Controller
         );
         $PHPJasperXML->xml_dismantle($xml);
         $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
-        $nama_file = 'Bukti_Pengeluaran_' . $id_permintaan . '.pdf';
+        $nama_file = 'Bukti_Pengeluaran_' . $id_pengeluaran . '.pdf';
         $PHPJasperXML->outpage("I", $nama_file);    //page output method I:standard output  D:Download file
     }
 }

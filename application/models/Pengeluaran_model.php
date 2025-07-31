@@ -84,6 +84,7 @@ class Pengeluaran_model extends CI_Model
         tbl_detail_permintaan.tgl_permintaan,
         tbl_user.unit_asal,
         tbl_user.id_user,
+        tbl_detail_permintaan.id_unit,
         tbl_detail_permintaan.status'
         );
         $this->db->from('tbl_detail_permintaan');
@@ -118,6 +119,7 @@ class Pengeluaran_model extends CI_Model
                         , `tbl_detail_permintaan`.`id_user`
                         , `tbl_detail_permintaan`.`stat_permintaan`
                         , `tbl_detail_permintaan`.`kode_barang`
+                        , `tbl_detail_permintaan`.`id_unit`
                         , `tbl_barang`.`nama_barang`
                         , `tbl_detail_permintaan`.`jumlah_permintaan`
                         , `tbl_detail_permintaan`.`alsn_tolak`
@@ -142,6 +144,7 @@ class Pengeluaran_model extends CI_Model
                         , `tbl_detail_permintaan`.`kode_barang`
                         , `tbl_barang`.`nama_barang`
                         , `tbl_detail_permintaan`.`jumlah_permintaan`
+                        , tbl_detail_permintaan.id_unit
                         , `tbl_detail_permintaan`.`alsn_tolak`
         ');
         $this->db->from('tbl_detail_permintaan');
@@ -211,7 +214,8 @@ class Pengeluaran_model extends CI_Model
             tbl_detail_permintaan.tgl_permintaan,
             tbl_detail_permintaan.status,
             tbl_user.unit_asal,
-            tbl_user.id_user
+            tbl_user.id_user,
+            tbl_user.id_unit
         ');
         $this->db->from('tbl_barang');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_barang.kode_barang = tbl_detail_pengeluaran.kode_barang');
@@ -239,7 +243,7 @@ class Pengeluaran_model extends CI_Model
                     tbl_detail_permintaan.id_user,  
                     tbl_barang.stok_global,
                     tbl_user.unit_asal,
-                    tbl_user.id_unit');
+                    tbl_detail_permintaan.id_unit');
         $this->db->from('tbl_detail_pengadaan');
         $this->db->join('tbl_barang', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_detail_permintaan', 'tbl_detail_permintaan.kode_barang = tbl_barang.kode_barang', 'left');
@@ -388,7 +392,7 @@ class Pengeluaran_model extends CI_Model
 
     public function cekUnitAsal($id_user)
     {
-        $this->db->where('id_user', $id_user);
+        $this->db->where('id_unit', $id_user);
         $query = $this->db->get('tbl_user');
         return $query->result_array();
     }

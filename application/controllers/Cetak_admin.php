@@ -15,7 +15,8 @@ class Cetak_admin extends CI_Controller
         $this->authmiddleware->check_login();
     }
 
-    private function format_tanggal_indonesia($tanggal) {
+    private function format_tanggal_indonesia($tanggal)
+    {
         $bulan = array(
             1 => 'Januari',
             'Februari',
@@ -30,18 +31,18 @@ class Cetak_admin extends CI_Controller
             'November',
             'Desember'
         );
-    
+
         $tanggal_array = explode('-', $tanggal);
-    
+
         $tahun = $tanggal_array[0];
-        $bulan_ke = (int)$tanggal_array[1]; 
+        $bulan_ke = (int)$tanggal_array[1];
         $hari = $tanggal_array[2];
-    
+
         return $hari . ' ' . $bulan[$bulan_ke] . ' ' . $tahun;
     }
 
     public function cetak_amprah_permintaan($id_permintaan = null, $id_user = null)
-    {                                  
+    {
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
         $nip = $asmenGudang->nip;
@@ -50,7 +51,7 @@ class Cetak_admin extends CI_Controller
         $nip = "-";
 
         if (!empty($asmenGudang) && is_array($asmenGudang)) {
-            $asmen = $asmenGudang[0]; 
+            $asmen = $asmenGudang[0];
 
             $nama_pegawai = $asmen->nama_pegawai ?? "-";
             $nip = $asmen->nip ?? "-";
@@ -60,7 +61,7 @@ class Cetak_admin extends CI_Controller
             }
         }
 
-        $path = "report/cetak_bukti_pengeluaran.jrxml";    
+        $path = "report/cetak_bukti_pengeluaran.jrxml";
         //echo $path;
         //echo htmlspecialchars($path);
         $this->load->helper('url');
@@ -81,17 +82,17 @@ class Cetak_admin extends CI_Controller
         $PHPJasperXML->outpage("D");    //page output method I:standard output  D:Download file
     }
 
-    public function cetak_bukti_pengeluaran_admin($id_user = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
-    {                       
+    public function cetak_bukti_pengeluaran_admin($id_unit = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
+    {
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
-        $nip = $asmenGudang->nip;  
-        
+        $nip = $asmenGudang->nip;
+
         $nama_pegawai = "-";
         $nip = "-";
 
         if (!empty($asmenGudang) && is_array($asmenGudang)) {
-            $asmen = $asmenGudang[0]; 
+            $asmen = $asmenGudang[0];
 
             $nama_pegawai = $asmen->nama_pegawai ?? "-";
             $nip = $asmen->nip ?? "-";
@@ -105,7 +106,7 @@ class Cetak_admin extends CI_Controller
             $tgl_pengeluaran = $this->format_tanggal_indonesia($tgl_pengeluaran);
         }
 
-        $path = "report/cetak_bukti_pengeluaran.jrxml";    
+        $path = "report/cetak_bukti_pengeluaran.jrxml";
         //echo $path;
         //echo htmlspecialchars($path);
         $this->load->helper('url');
@@ -115,10 +116,10 @@ class Cetak_admin extends CI_Controller
         $PHPJasperXML = new PHPJasperXML();
         // $PHPJasperXML->debugsql = true;        
         $PHPJasperXML->arrayParameter = array(
-            "id_user" => $id_user,
+            "id_unit" => $id_unit,
             "id_pengeluaran" => $id_pengeluaran,
             "tgl_pengeluaran" => $tgl_pengeluaran,
-            "BASE_URL" => $base_url,        
+            "BASE_URL" => $base_url,
             'nama_asmen' => $namaAsmen,
             'nip' => $nip
         );
@@ -128,19 +129,19 @@ class Cetak_admin extends CI_Controller
     }
 
     public function cetak_faktur_penerimaan($no_faktur = null)
-    {                       
+    {
         $dataStatusKontrak = $this->Cetakan_model->cetakan_get_kontrak_by_faktur($no_faktur);
         $st = $dataStatusKontrak->st_kontrak;
         $jbk = $dataStatusKontrak->jml_brg_kontrak;
         $jmt = $dataStatusKontrak->jml_brg_terima;
 
-        if ($st == 2){
+        if ($st == 2) {
             $st_kontrak = 'Belum Lengkap';
-        } else if ($st == 3){
+        } else if ($st == 3) {
             $st_kontrak = 'Lengkap';
-        } else if ($st == 4){
+        } else if ($st == 4) {
             $st_kontrak = 'Lengkap';
-        } else if ($st == 5){
+        } else if ($st == 5) {
             $st_kontrak = 'Lengkap';
         } else {
             $st_kontrak = 'Belum Lengkap';
@@ -148,13 +149,13 @@ class Cetak_admin extends CI_Controller
 
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
-        $nip = $asmenGudang->nip;  
-        
+        $nip = $asmenGudang->nip;
+
         $nama_pegawai = "-";
         $nip = "-";
 
         if (!empty($asmenGudang) && is_array($asmenGudang)) {
-            $asmen = $asmenGudang[0]; 
+            $asmen = $asmenGudang[0];
 
             $nama_pegawai = $asmen->nama_pegawai ?? "-";
             $nip = $asmen->nip ?? "-";
@@ -164,7 +165,7 @@ class Cetak_admin extends CI_Controller
             }
         }
 
-        $path = "report/cetak_faktur_penerimaan_gudang.jrxml";    
+        $path = "report/cetak_faktur_penerimaan_gudang.jrxml";
         //echo $path;
         //echo htmlspecialchars($path);
         $this->load->helper('url');
@@ -175,7 +176,7 @@ class Cetak_admin extends CI_Controller
         // $PHPJasperXML->debugsql = true;        
         $PHPJasperXML->arrayParameter = array(
             "no_faktur" => $no_faktur,
-            "BASE_URL" => $base_url,        
+            "BASE_URL" => $base_url,
             'nama_asmen' => $namaAsmen,
             'nip' => $nip,
             'st_kontrak' => $st_kontrak
@@ -186,15 +187,15 @@ class Cetak_admin extends CI_Controller
     }
 
     public function cetakFakturperBarang($id = null, $tgl_trans = null, $st = null)
-    {                               
+    {
 
-        if ($st == 2){
+        if ($st == 2) {
             $st_kontrak = 'Belum Lengkap';
-        } else if ($st == 3){
+        } else if ($st == 3) {
             $st_kontrak = 'Lengkap';
-        } else if ($st == 4){
+        } else if ($st == 4) {
             $st_kontrak = 'Lengkap';
-        } else if ($st == 5){
+        } else if ($st == 5) {
             $st_kontrak = 'Lengkap';
         } else {
             $st_kontrak = 'Belum Lengkap';
@@ -202,13 +203,13 @@ class Cetak_admin extends CI_Controller
 
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
-        $nip = $asmenGudang->nip;  
-        
+        $nip = $asmenGudang->nip;
+
         $nama_pegawai = "-";
         $nip = "-";
 
         if (!empty($asmenGudang) && is_array($asmenGudang)) {
-            $asmen = $asmenGudang[0]; 
+            $asmen = $asmenGudang[0];
 
             $nama_pegawai = $asmen->nama_pegawai ?? "-";
             $nip = $asmen->nip ?? "-";
@@ -218,18 +219,18 @@ class Cetak_admin extends CI_Controller
             }
         }
 
-        $path = "report/cetak_faktur_penerimaan_gudangPerBarang.jrxml";    
+        $path = "report/cetak_faktur_penerimaan_gudangPerBarang.jrxml";
         // echo $path;
         // echo htmlspecialchars($path);
         $this->load->helper('url');
         $base_url = base_url();
-        $xml =  simplexml_load_file($path);        
+        $xml =  simplexml_load_file($path);
         $PHPJasperXML = new PHPJasperXML();
         // $PHPJasperXML->debugsql = true;        
         $PHPJasperXML->arrayParameter = array(
             "id" => $id,
             "tgl_trans" => $tgl_trans,
-            "BASE_URL" => $base_url,        
+            "BASE_URL" => $base_url,
             'nama_asmen' => $namaAsmen,
             'nip' => $nip,
             'st_kontrak' => $st_kontrak
@@ -238,6 +239,4 @@ class Cetak_admin extends CI_Controller
         $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
         $PHPJasperXML->outpage("I");    //page output method I:standard output  D:Download file
     }
-
 }
-?>

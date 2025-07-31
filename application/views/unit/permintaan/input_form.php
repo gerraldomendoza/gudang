@@ -408,16 +408,11 @@
                             var toast = new bootstrap.Toast(successToast);
                             toast.show();
                         }
+
+                        var today = new Date();
+                        var date = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
+                        document.getElementById("tgl_permintaan").value = date;
                     });
-
-                    // Mendapatkan tanggal saat ini
-                    var today = new Date();
-
-                    // Mendapatkan tanggal dalam format YYYY-MM-DD
-                    var date = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
-
-                    // Menetapkan nilai tanggal ke elemen input
-                    document.getElementById("tgl_permintaan").value = date;
                 </script>
 </body>
 <?php $this->load->view("template/footer.php") ?>
