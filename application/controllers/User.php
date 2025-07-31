@@ -65,10 +65,29 @@ class User extends CI_Controller
 
     public function create()
     {
-
-
         $data['units'] = $this->User_model->get_allUnit();
         $this->load->view('admin/user/input_form', $data);
+    }
+
+    public function search_unit()
+    {
+        $term = $this->input->get('q');
+
+        $this->db->like('nama_unit', $term);
+        $this->db->or_like('id', $term);
+        $this->db->limit(20);
+
+        $barang = $this->db->get('tbl_unit_name')->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b->id,
+                'text' => $b->nama_unit
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
     }
 
     public function store()
@@ -110,11 +129,50 @@ class User extends CI_Controller
         }
     }
 
-    public function edit($id_user)
+    public function viewUser()
     {
-        $data['user'] = $this->User_model->get_user($id_user);
-        $this->load->view('admin/user/edit_form', $data);
+        $id_user = $this->input->post('id_user');
+        $dataUser = $this->User_model->get_user($id_user);
+        if ($dataUser) {
+            echo json_encode([
+                'status' => true,
+                'data' => $dataUser
+            ]);
+        } else {
+            echo json_encode([
+                'status' => false,
+                'message' => 'User tidak ditemukan'
+            ]);
+        }
     }
+
+    public function updateUser()
+    {
+        $post = $this->input->post();
+        $data = [
+            'nip'          => $post['nip'],
+            'nama_pegawai' => $post['nama_pegawai'],
+            'jabatan'      => $post['jabatan'],
+            'id_unit'      => $post['id_unit'],
+            'unit_asal'    => $post['unit_asal'],
+            'username'     => $post['username'],
+            'level'        => $post['level']
+        ];
+
+        if (!empty($post['password'])) {
+            $data['password'] = password_hash($post['password'], PASSWORD_DEFAULT);
+        }
+
+        $this->db->where('id_user', $post['id_user']);
+        $update = $this->db->update('tbl_user', $data);
+
+        if ($update) {
+            echo json_encode(['status' => true]);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal update user']);
+        }
+    }
+
 
     public function update($id_user)
     {

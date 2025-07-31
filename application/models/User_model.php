@@ -34,7 +34,7 @@ class User_model extends CI_Model
 
     public function get_users($limit, $offset, $search = '')
     {
-        $this->db->select('tbl_user.*, tbl_unit_name.nama_unit as unit_asal');
+        $this->db->select('tbl_user.*, tbl_unit_name.nama_unit');
         $this->db->from('tbl_user');
         $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_user.id_unit', 'left');
 
