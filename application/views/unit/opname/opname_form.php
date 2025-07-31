@@ -665,8 +665,15 @@
 
                                     $.each(data.data_barang, function(index, item) {
                                         var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
-                                        var action = `<button type="button" title="Lihat barang" class="btn btn-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}')"><i class='bx bx-right-arrow-alt'></i></button>`;
-
+                                        var action = `
+                                        <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                            <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}')">
+                                                <i class='bx bx-right-arrow-alt'></i>
+                                            </button>
+                                            <button type="button" title="Edit Termin" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangUnit('${kodeBarang}','${item.id_unit}')">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </div>`;
                                         table.row.add([
                                             index + 1,
                                             `<strong>${item.kode_barang}</strong><input type="hidden" name="id_ses_opname[]" value="${data.data_opname[0].id}">`,
@@ -723,7 +730,16 @@
 
                                             $.each(data.data_barang, function(index, item) {
                                                 var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
-                                                var action = `<button type="button" title="Lihat barang" class="btn btn-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}' )"><i class='bx bx-right-arrow-alt'></i></button>`;
+                                                var action = `
+                                                            <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                                                                <button type="button" title="Detail Barang" class="btn btn-icon btn-primary btn-outline-primary btn-opname-detail" onclick="viewBarangOpnameUnit('${kodeBarang}','${item.id_unit}')">
+                                                                    <i class='bx bx-right-arrow-alt'></i>
+                                                                </button>
+                                                                <button type="button" title="Delete Barang" class="btn btn-icon btn-danger btn-outline-danger btn-opname-delete" onclick="hapusBarangUnit('${kodeBarang}','${item.id_unit}')">
+                                                                    <i class='bx bxs-trash'></i>
+                                                                </button>
+                                                            </div>`;
+
 
                                                 table.row.add([
                                                     index + 1,
@@ -785,6 +801,31 @@
                         //         }
                         //     });
                         // }
+
+                        function hapusBarangUnit(kode_barang, id_unit) {
+                            if (!confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+                                return;
+                            }
+
+                            var url = '<?php echo base_url('unit/opname/deleteBarangOpnameUnit/'); ?>' + kode_barang + '/' + id_unit;
+
+                            $.ajax({
+                                url: url,
+                                type: 'GET',
+                                dataType: "json",
+                                success: function(response) {
+                                    if (response.status) {
+                                        showToast(response.message, 'success');
+                                        tampilkanDataStokOpname();
+                                    } else {
+                                        showToast(response.message, 'danger');
+                                    }
+                                },
+                                error: function(xhr) {
+                                    showToast('Terjadi kesalahan saat menghapus barang.', 'danger');
+                                }
+                            });
+                        }
 
 
                         function viewBarangOpnameUnit(kode_barang, id_unit) {

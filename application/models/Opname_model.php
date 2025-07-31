@@ -226,6 +226,13 @@ class Opname_model extends CI_Model
         return $query->row_array();
     }
 
+    public function deleteBarangUnit($kode_barang, $id_unit)
+    {
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->where('id_unit', $id_unit);
+        return $this->db->delete('tbl_barang_unit');
+    }
+
     public function data_after_opname()
     {
         $query = $this->db->get('tbl_opname');

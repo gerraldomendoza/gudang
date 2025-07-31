@@ -78,6 +78,8 @@ class Opname extends CI_Controller
         echo json_encode($datafull);
     }
 
+
+
     public function getSesiOpnameAjax()
     {
         $id_unit = $this->session->userdata('id_unit');
@@ -135,6 +137,17 @@ class Opname extends CI_Controller
             'data_barang' => $data
         ];
         echo json_encode($datafull);
+    }
+
+    public function deleteBarangOpnameUnit($kode_barang, $id_unit)
+    {
+        $result = $this->Opname_model->deleteBarangUnit($kode_barang, $id_unit);
+
+        if ($result) {
+            echo json_encode(['status' => true, 'message' => 'Barang berhasil dihapus']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menghapus barang']);
+        }
     }
 
     public function simpanStokOpname()
