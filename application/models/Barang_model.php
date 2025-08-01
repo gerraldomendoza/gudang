@@ -11,9 +11,10 @@ class Barang_model extends CI_Model
     }
 
     var $table = 'tbl_barang_unit';
-    var $column_order = ['kode_barang', 'nama_barang', null];
-    var $column_search = ['kode_barang', 'kode_barang'];
-    var $order = ['id' => 'desc'];
+    var $column_order = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang'];
+    var $column_search = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang'];
+    var $order = ['tbl_barang_unit.kode_barang' => 'asc'];
+
 
     private function _get_datatables_query_stok_unit()
     {
@@ -51,6 +52,28 @@ class Barang_model extends CI_Model
         } else if ($this->order) {
             $this->db->order_by(key($this->order), $this->order[key($this->order)]);
         }
+    }
+
+    public function getStokUnitDatatable()
+    {
+        $this->_get_datatables_query_stok_unit();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllStokUnit()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->from('tbl_barang_unit');
+        $this->db->where('id_unit', $id_unit);
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredStokUnit()
+    {
+        $this->_get_datatables_query_stok_unit();
+        return $this->db->get()->num_rows();
     }
 
     public function updateKodeBarangBaru($kode_barang, $kode_barang_baru)
@@ -127,33 +150,13 @@ class Barang_model extends CI_Model
         $this->db->join('tbl_detail_kontrak', 'tbl_kontrak.no_kontrak = tbl_detail_kontrak.no_kontrak AND tbl_kontrak.no_faktur = tbl_detail_kontrak.no_faktur', 'left');
         $this->db->join('tbl_barang', 'tbl_barang.kode_barang = tbl_detail_kontrak.kode_barang', 'left');
         $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_kontrak.id_supplier', 'left');
-        $this->db->where('tbl_kontrak.id', $id_kontrak);
+        $this->db->where('tbl_kontrak.id', $id);
         $query = $this->db->get();
         return $query->row_array();
     }
 
 
-    public function getStokUnitDatatable()
-    {
-        $this->_get_datatables_query_stok_unit();
-        if ($_POST['length'] != -1)
-            $this->db->limit($_POST['length'], $_POST['start']);
-        return $this->db->get()->result();
-    }
 
-    public function countAllStokUnit()
-    {
-        $id_unit = $this->session->userdata('id_unit');
-        $this->db->from('tbl_barang_unit');
-        $this->db->where('id_unit', $id_unit);
-        return $this->db->count_all_results();
-    }
-
-    public function countFilteredStokUnit()
-    {
-        $this->_get_datatables_query_stok_unit();
-        return $this->db->get()->num_rows();
-    }
 
     public function get_countBarang($search = '')
     {
