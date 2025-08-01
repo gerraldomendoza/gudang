@@ -94,9 +94,10 @@
                           <select class="form-select" id="level" name="level" required>
                             <option value="">Pilih Role</option>
                             <option value="Super Admin">Super Administrator</option>
-                            <option value="Admin">Administrator Gudang</option>
-                            <option value="TMHP">Administrator TPHP</option>
-                            <option value="Unit">Administrator Unit</option>
+                            <option value="TPHP">PPK</option>
+                            <option value="Admin">Admin Gudang</option>
+                            <option value="TPHP">TPHP</option>
+                            <option value="Unit">Admin Unit</option>
                           </select>
                         </div>
 
