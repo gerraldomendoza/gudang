@@ -45,8 +45,10 @@
                     </div> -->
 
                     <div class="demo-inline-spacing">
-                      <?php if ($permintaan_belum_diproses > 0 || $terkunci) { ?>
-                        <a id="tambah-permintaan1" href="#" onclick="showWarningToast('<?php echo ($terkunci) ? 'Tidak dapat melakukan permintaan! Anda memiliki permintaan yang belum diproses!!' : 'Tidak dapat melakukan permintaan! Anda memiliki permintaan yang belum diproses!!'; ?>');" class="btn btn-secondary">Tambah Permintaan</a>
+                      <?php if ($terkunci) { ?>
+                        <a id="tambah-permintaan1" href="#" onclick="showWarningToast('Tidak dapat melakukan permintaan! Anda memiliki permintaan yang belum diproses!!');" class="btn btn-secondary">Tambah Permintaan</a>
+                      <?php } elseif ($permintaan_belum_diproses > 0) { ?>
+                        <a id="tambah-permintaan2" href="#" onclick="showWarningToast('Tidak dapat melakukan permintaan! Anda memiliki permintaan yang belum diproses!!');" class="btn btn-secondary">Tambah Permintaan</a>
                       <?php } else { ?>
                         <a id="tambah-permintaan" href="<?php echo base_url('permintaan/create'); ?>" class="btn btn-primary">Tambah Permintaan</a>
                       <?php } ?>
@@ -97,10 +99,9 @@
               btn.classList.remove('btn-secondary');
               btn.classList.add('btn-dark');
               btn.setAttribute('onclick', "showWarningToast('Tidak dapat melakukan permintaan barang mulai tanggal 21 sampai akhir bulan.')");
-              btn.style.pointerEvents = 'auto'; // tetap bisa diklik untuk tampilkan warning
+              btn.style.pointerEvents = 'auto';
             } else {
-              // Diizinkan untuk tambah permintaan, arahkan ke link atau ubah onclick
-              btn.href = "link-untuk-tambah-permintaan1"; // ganti dengan URL sesuai kebutuhan
+              btn.href = "tambah-permintaan";
               btn.setAttribute('onclick', "");
               btn.classList.remove('btn-dark');
               btn.classList.add('btn-success');
