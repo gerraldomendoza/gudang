@@ -81,7 +81,7 @@
                         <label class="col-sm-2 col-form-label" for="level">Role Akun</label>
                         <div class="col-sm-10">
                           <select class="form-select" id="level" name="level" required>
-                            <option value="Pilih Role" selected>Pilih Role</option>
+                            <option value="Pilih Role">Pilih Role</option>
                             <option value="Super Admin">Super Admin</option>
                             <option value="Admin">Admin Gudang</option>
                             <option value="PPK">PPK</option>

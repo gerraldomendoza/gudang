@@ -81,8 +81,8 @@
                                                                         <td>0</td><?php } else { ?>
                                                                         <td><?php echo $item['stok_unit'];
                                                                                 } ?></td>
-                                                                        <td><input type="number" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" /> </td>
-                                                                        <td><?php echo $item['harga']; ?><input type="number" hidden class="form-control" id="harga_<?php echo $item['kode_barang']; ?>" name="harga" value="<?php echo $item['harga']; ?>" /></td>
+                                                                        <td><input type="text" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" /> </td>
+                                                                        <td><?php echo $item['harga']; ?><input type="text" hidden class="form-control" id="harga_<?php echo $item['kode_barang']; ?>" name="harga" value="<?php echo $item['harga']; ?>" /></td>
                                                                         <input type="text" hidden class="form-control" id="no_batch<?php echo $item['kode_barang']; ?>" name="no_batch<?php echo $item['kode_barang']; ?>" value="<?php echo $item['no_batch']; ?>" />
                                                                         <td><?php echo $item['harga'] * $item['jumlah_permintaan']; ?></td>
                                                                 </tr>
@@ -180,6 +180,14 @@
                                 }
                             });
 
+                            $(document).ready(function() {
+                                $('[id^="jumlah_pengeluaran_"]').on('input', function() {
+                                    this.value = this.value
+                                        .replace(',', '.')
+                                        .replace(/[^0-9.]/g, '');
+                                });
+                            });
+
                             var keranjangPengeluaran = [];
 
                             // function simpanDetailPengeluaran(kodeBarang) {
@@ -225,6 +233,7 @@
                                 var harga = document.getElementById('harga_' + kodeBarang).value;
                                 var no_batch = document.getElementById('no_batch' + kodeBarang).value;
                                 var id_user = document.getElementById('id_user_' + kodeBarang).value;
+                                jumlahPengeluaran = jumlahPengeluaran.replace(',', '.');
 
                                 if (jumlahPengeluaran === "") {
                                     document.querySelector('#validasi .toast-body').textContent = "Mohon isi jumlah pengeluaran terlebih dahulu!, jika tidak ada, isi dengan 0";

@@ -38,12 +38,12 @@
           <div data-i18n="Basic">Barang</div>
         </a>
       </li>
-      <li class="menu-item">
+      <!-- <li class="menu-item">
         <a href="<?php echo base_url('satuan') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon fa-solid fa-ruler-combined"></i>
           <div data-i18n="Basic"> Satuan</div>
         </a>
-      </li>
+      </li> -->
     <?php endif; ?>
     <?php if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : ?>
       <li class="menu-item">

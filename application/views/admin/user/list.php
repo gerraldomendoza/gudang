@@ -92,11 +92,11 @@
                         <div class="col-md-6">
                           <label for="level" class="form-label">Role Akun</label>
                           <select class="form-select" id="level" name="level" required>
-                            <option value="">Pilih Role</option>
-                            <option value="Super Admin">Super Administrator</option>
-                            <option value="TPHP">PPK</option>
+                            <option value="Pilih Role" selected>Pilih Role</option>
+                            <option value="Super Admin">Super Admin</option>
                             <option value="Admin">Admin Gudang</option>
-                            <option value="TPHP">TPHP</option>
+                            <option value="PPK">PPK</option>
+                            <option value="TPHP">Admin TPHP</option>
                             <option value="Unit">Admin Unit</option>
                           </select>
                         </div>
@@ -234,6 +234,7 @@
                 if (res.status) {
                   $('#modalEditUser').modal('hide');
                   showSuccessToast('User berhasil diupdate');
+                  loadTable();
                 } else {
                   showWarningToast(res.message || 'Gagal update user');
                 }

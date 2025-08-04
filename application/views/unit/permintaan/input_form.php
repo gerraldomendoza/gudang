@@ -47,13 +47,13 @@
                                             <!-- <div class="row mb-3"> -->
                                             <!-- <label class="col-sm-2 col-form-label" for="stok_global">Stok</label>
                                                 <div class="col-sm-10"> -->
-                                            <input hidden type="number" class="form-control" id="stok_global" name="stok_global" placeholder="Stok Tersedia" />
+                                            <input hidden type="text" class="form-control" id="stok_global" name="stok_global" placeholder="Stok Tersedia" />
                                             <!-- </div> -->
                                             <!-- </div> -->
                                             <div class="row mb-3">
                                                 <label class="col-sm-2 col-form-label" for="jumlah_permintaan">Jumlah</label>
                                                 <div class="col-sm-10">
-                                                    <input type="number" class="form-control" id="jumlah_permintaan" name="jumlah_permintaan" placeholder="Jumlah Permintaan" />
+                                                    <input type="text" class="form-control" id="jumlah_permintaan" name="jumlah_permintaan" placeholder="Jumlah Permintaan" />
                                                 </div>
                                             </div>
                                             <!-- Keranjang Pengadaan -->
@@ -206,6 +206,11 @@
                                 }
                             });
                         });
+                        $('#jumlah_permintaan').on('input', function() {
+                            this.value = this.value
+                                .replace(',', '.')
+                                .replace(/[^0-9.]/g, '');
+                        });
                     });
 
 
@@ -218,6 +223,7 @@
                         var nama_barang = document.getElementById("kode_barang").options[document.getElementById("kode_barang").selectedIndex].text;
                         var jumlah_permintaan = document.getElementById("jumlah_permintaan").value;
                         var tgl_permintaan = document.getElementById("tgl_permintaan").value;
+                        jumlah_permintaan = jumlah_permintaan.replace(',', '.');
 
                         if (!kode_barang || kode_barang.trim() === '') {
                             document.querySelector('#validasi .toast-body').textContent = "Mohon pilih barang terlebih dahulu!";

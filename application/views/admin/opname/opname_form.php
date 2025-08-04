@@ -327,20 +327,6 @@
                     </div>
                     <script src="<?php echo base_url('assets/js/select2.min.js'); ?>"></script>
                     <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            const hargaInput = document.getElementById('hargaAdd');
-                            const stokFisikInput = document.getElementById('stok_fisikAdd');
-
-                            hargaInput.addEventListener('input', function(e) {
-                                let value = e.target.value.replace(/\./g, '').replace(/\D/g, '');
-                                if (value) {
-                                    e.target.value = new Intl.NumberFormat('id-ID').format(value);
-                                } else {
-                                    e.target.value = '';
-                                }
-                            });
-                        });
-
                         $(document).ready(function() {
                             $('.js-example-responsive').select2({
                                 focusOnOpen: true
@@ -460,11 +446,14 @@
                             $('#formAddBarang').on('submit', function(e) {
                                 e.preventDefault();
 
-                                let harga = $('#hargaAdd').val();
-                                let stokFisik = $('#stok_fisikAdd').val();
+                                let harga = $('#hargaAdd').val().replace(',', '.');
+                                let stokFisik = $('#stok_fisikAdd').val().replace(',', '.');
                                 let kodeBarang = $('#kode_barang_sel').val();
                                 let tglMasukBarang = $('#tgl_pengadaanAdd').val();
                                 let noKontrak = $('#no_kontrak_sel').val();
+
+                                $('#hargaAdd').val(harga);
+                                $('#stok_fisikAdd').val(stokFisik);
 
                                 if (!kodeBarang) {
                                     showToast('Kode barang harus dipilih!', 'danger');

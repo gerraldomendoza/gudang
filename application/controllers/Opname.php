@@ -220,11 +220,11 @@ class Opname extends CI_Controller
         $no_kontrak    = $this->input->post('no_kontrak_sel');
         $no_faktur     = $this->input->post('no_fakturAdd');
         $id_supplier   = $this->input->post('id_supplierAdd');
-        $stok_fisik    = str_replace('.', '', $this->input->post('stok_fisikAdd'));
+        $stok_fisik    = str_replace(',', '.', $this->input->post('stok_fisikAdd'));
         $stok_sistem   = $this->input->post('stok_batchAdd');
         $no_batch      = $this->input->post('no_batchAdd');
         $selisih       = $this->input->post('selisihAdd');
-        $harga         = str_replace('.', '', $this->input->post('hargaAdd'));
+        $harga         = str_replace(',', '.', $this->input->post('hargaAdd'));
         $id_ses_opname = $this->input->post('id_ses_opnameAdd');
         $tgl_opname    = date('Y-m-d H:i:s');
         $tglMasukBarang = $this->input->post('tgl_pengadaanAdd');
