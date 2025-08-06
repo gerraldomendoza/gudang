@@ -161,6 +161,7 @@ class Opname_model extends CI_Model
             ->select('satuan')
             ->from('tbl_barang')
             ->where('kode_barang', $kode_barang)
+            ->where('active', 'Y')
             ->get()
             ->row();
     }
@@ -235,9 +236,8 @@ class Opname_model extends CI_Model
 
     public function deleteBarangOpnamePending($kode_barang, $id_batch)
     {
-        $this->db->trans_start(); // Memulai transaction
+        $this->db->trans_start();
 
-        // Cek status opname_pending
         $this->db->select('status');
         $this->db->from('tbl_opname_pending');
         $this->db->where('kode_barang', $kode_barang);
@@ -252,12 +252,10 @@ class Opname_model extends CI_Model
             }
         }
 
-        // Update status opname_pending jadi 3 (misalnya untuk menandai dihapus)
         $this->db->where('kode_barang', $kode_barang);
         $this->db->where('id_batch', $id_batch);
         $this->db->delete('tbl_opname_pending');
 
-        // Ambil id_pengadaan dan no_batch dari tbl_batch
         $this->db->select('id_pengadaan, no_batch');
         $this->db->from('tbl_batch');
         $this->db->where('kode_barang', $kode_barang);
@@ -268,23 +266,20 @@ class Opname_model extends CI_Model
             $id_pengadaan = $batch['id_pengadaan'];
             $no_batch = $batch['no_batch'];
 
-            // Hapus dari tbl_detail_pengadaan
             $this->db->where('id_pengadaan', $id_pengadaan);
             $this->db->where('kode_barang', $kode_barang);
             $this->db->where('no_batch', $no_batch);
             $this->db->delete('tbl_detail_pengadaan');
 
-            // Hapus dari tbl_pengadaan
             $this->db->where('id_pengadaan', $id_pengadaan);
             $this->db->delete('tbl_pengadaan');
         }
 
-        // Hapus dari tbl_batch
         $this->db->where('kode_barang', $kode_barang);
         $this->db->where('id_batch', $id_batch);
         $this->db->delete('tbl_batch');
 
-        $this->db->trans_complete(); // Selesai transaction
+        $this->db->trans_complete();
 
         if ($this->db->trans_status() === FALSE) {
             return false; // Gagal, rollback otomatis
@@ -664,6 +659,31 @@ class Opname_model extends CI_Model
         return $query->result();
     }
 
+    public function getSesiOpnameCetak($id_unit, $modeGudang)
+    {
+        $this->db->select('tbl_ses_opname.id, tbl_user.nama_pegawai, tbl_ses_opname.tgl_aktif, tbl_ses_opname.tgl_selesai, tbl_ses_opname.status');
+        $this->db->from('tbl_ses_opname');
+        $this->db->join('tbl_user', 'tbl_user.id_user = tbl_ses_opname.id_user', 'left');
+        $this->db->where('tbl_ses_opname.mode', $modeGudang);
+        $this->db->where('tbl_ses_opname.id_unit', $id_unit);
+        $this->db->order_by('tbl_ses_opname.tgl_aktif', 'DESC');
+        $query = $this->db->get();
+        return $query->row_array();
+    }
+
+    public function cekSesiDalamRentang($id_unit, $modeGudang, $tgl_awal, $tgl_akhir)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_ses_opname');
+        $this->db->where('id_unit', $id_unit);
+        $this->db->where('mode', $modeGudang);
+        $this->db->where('tgl_aktif <=', $tgl_akhir);
+        $this->db->where('tgl_selesai >=', $tgl_awal);
+        $this->db->order_by('tgl_aktif', 'DESC');
+        return $this->db->get()->row_array();
+    }
+
+
     public function getSesiOpnameUnit($id_unit, $modeUnit)
     {
         $this->db->select('tbl_ses_opname.id, tbl_user.nama_pegawai, tbl_ses_opname.tgl_aktif, tbl_ses_opname.tgl_selesai, tbl_ses_opname.status');
@@ -830,7 +850,6 @@ class Opname_model extends CI_Model
                     AND to_inner.id = latest_info.max_id_opname_for_date
                 WHERE to_inner.status = '1'
             ) AS latest_opname";
-        // 1 itu status undone
         $this->db->join($latest_opname_subquery, 'latest_opname.id_batch = tbl_batch.id_batch', 'left');
 
         $this->db->where('tb.stok_global !=', 0);
@@ -995,14 +1014,15 @@ class Opname_model extends CI_Model
         return $query->result_array();
     }
 
-    public function cetakOpnameBarang($tgl_awal, $tgl_akhir)
+    public function cetakOpnameBarang($tgl_awal, $tgl_akhir, $id_ses_opname)
     {
         $this->db->select('tbl_batch.kode_barang, tbl_barang.nama_barang, tbl_barang.satuan, tbl_batch.harga, tbl_opname.stok_batch, tbl_opname.stok_fisik, tbl_opname.selisih, tbl_barang.stok_global, tbl_opname.tgl_opname');
-        $this->db->from('tbl_barang');
-        $this->db->join('tbl_batch', 'tbl_barang.kode_barang = tbl_batch.kode_barang', 'left');
-        $this->db->join('tbl_opname', 'tbl_opname.kode_barang = tbl_batch.kode_barang AND tbl_opname.id_batch = tbl_batch.id_batch', 'left');
+        $this->db->from('tbl_opname');
+        $this->db->join('tbl_barang', 'tbl_barang.kode_barang = tbl_opname.kode_barang', 'left');
+        $this->db->join('tbl_batch', 'tbl_batch.id_batch = tbl_opname.id_batch', 'left');
         $this->db->where('tbl_opname.tgl_opname >=', $tgl_awal);
         $this->db->where('tbl_opname.tgl_opname <=', $tgl_akhir);
+        $this->db->where('tbl_opname.id_ses_opname', $id_ses_opname);
         $query = $this->db->get();
         return $query->result_array();
     }

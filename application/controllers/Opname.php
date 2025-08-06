@@ -26,7 +26,11 @@ class Opname extends CI_Controller
 
     public function index_cetakOpname()
     {
+        $id_unit = $this->session->userdata('id_unit');
+        $modeGudang = '1';
         $data['data_opname'] = $this->Opname_model->data_opname();
+        $getIdSesiOpname = $this->Opname_model->getSesiOpnameCetak($id_unit, $modeGudang);
+        $data['id_ses_opname'] = $getIdSesiOpname['id'];
         $data['currentYear'] = date("Y");
         $this->load->view('admin/opname/opname_cetak', $data);
     }
@@ -549,6 +553,7 @@ class Opname extends CI_Controller
     {
         $term = $this->input->get('q');
 
+        $this->db->where('active', 'Y');
         $this->db->like('nama_barang', $term);
         $this->db->or_like('kode_barang', $term);
         $this->db->limit(20);
@@ -725,6 +730,9 @@ class Opname extends CI_Controller
 
         $bulan = $this->input->post('bulan_opname');
         $tahun = $this->input->post('tahun_opname');
+        $id_unit = $this->session->userdata('id_unit');
+        $modeGudang = '1';
+
 
         if (empty($bulan) || empty($tahun)) {
             $this->session->set_flashdata('error', 'Silahkan pilih bulan dan tahun terlebih dahulu.');
@@ -748,8 +756,17 @@ class Opname extends CI_Controller
                 '12' => "Desember"
             );
 
-            $data['data_opname'] = $this->Opname_model->cetakOpnameBarang($tgl_awal, $tgl_akhir);
-            $opname = $this->Opname_model->cetakOpnameBarang($tgl_awal, $tgl_akhir);
+            $sesi = $this->Opname_model->cekSesiDalamRentang($id_unit, $modeGudang, $tgl_awal, $tgl_akhir);
+
+            if (!$sesi) {
+                $this->session->set_flashdata('error', 'Belum ada proses opname pada bulan ' . $nama_bulan_indonesia[$bulan] . ' ' . $tahun . '.');
+                redirect('opname/index_cetakOpname');
+            }
+
+            $id_ses_opname = $sesi['id'];
+
+            $data['data_opname'] = $this->Opname_model->cetakOpnameBarang($tgl_awal, $tgl_akhir, $id_ses_opname);
+            $opname = $this->Opname_model->cetakOpnameBarang($tgl_awal, $tgl_akhir, $id_ses_opname);
 
             if (empty($opname)) {
                 $this->session->set_flashdata('error', 'Silahkan lakukan opname barang pada bulan ' . $nama_bulan_indonesia[$bulan] . ' terlebih dahulu!.');
