@@ -26,7 +26,7 @@
                                         <!-- Formulir input permintaan -->
                                         <form id="form_permintaan" action="<?php echo base_url('permintaan/store'); ?>" method="post" onsubmit="kirimFormulir()">
                                             <div class="row mb-3">
-                                                <input type="text" class="form-control" id="id_permintaan" name="id_permintaan" hidden readonly value="<?php echo $id_permintaan ?>" />
+                                                <!-- <input type="text" class="form-control" id="id_permintaan" name="id_permintaan" hidden readonly value="<?php echo $id_permintaan ?>" /> -->
                                                 <input type="text" class="form-control" id="id_unit" name="id_unit" value="<?php echo $this->session->userdata('id_unit'); ?>" hidden />
                                                 <label class="col-sm-2 col-form-label" for="tgl_permintaan">Tanggal Permintaan</label>
                                                 <div class="col-sm-10">

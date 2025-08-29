@@ -109,12 +109,31 @@
 
                         $('#btnLihatData').on('click', function() {
                             $('#loadingSpinner').show();
+
                             if (!tableLoaded) {
-                                $('#tabelStokUnit').DataTable({
+                                const dt = $('#tabelStokUnit').DataTable({
                                     paging: true,
                                     pageLength: 25,
                                     responsive: true,
                                     lengthMenu: [10, 25, 50, 100],
+                                    dom: 'Blfrtip', // ⬅️ aktifkan Buttons
+                                    buttons: [{
+                                        extend: 'excelHtml5',
+                                        text: '<i class="fa-solid fa-file-excel"></i> Excel',
+                                        title: 'Laporan Stok per Unit',
+                                        filename: 'Laporan_Stok_Unit_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+                                        exportOptions: {
+                                            columns: function(idx, data, node) {
+                                                const $node = $(node);
+                                                return !$node.hasClass('no-export') && !$node.hasClass('dtr-control');
+                                            },
+                                            modifier: {
+                                                page: 'all',
+                                                search: 'applied',
+                                                order: 'applied'
+                                            }
+                                        }
+                                    }],
                                     ajax: {
                                         url: '<?= base_url('laporan/getDataStokUnit') ?>',
                                         type: 'POST',
@@ -151,18 +170,20 @@
                                             targets: 2,
                                             width: '5%'
                                         },
-                                        <?php
-                                        $i = 3;
+                                        <?php $i = 3;
                                         foreach ($unit_names as $unit) {
                                             echo "{ targets: {$i}, width: '6%' },\n";
                                             $i++;
-                                        }
-                                        ?> {
+                                        } ?> {
                                             targets: <?= $i ?>,
                                             width: '10%'
                                         }
+
+                                        // contoh kalau punya kolom aksi yang tidak ingin diekspor:
+                                        // { targets: [X], className: 'no-export' },
                                     ]
                                 });
+
                                 tableLoaded = true;
                             } else {
                                 $('#tabelStokUnit').DataTable().ajax.reload(null, false);

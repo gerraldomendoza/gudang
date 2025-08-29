@@ -90,6 +90,50 @@ class User extends CI_Controller
         echo json_encode(['results' => $results]);
     }
 
+    public function search_jabatan()
+    {
+        $term = $this->input->get('q');
+
+        $this->db->where('is_active', 'yes');
+        $this->db->like('nama_jabatan', $term);
+        $this->db->or_like('id', $term);
+        $this->db->limit(20);
+
+        $barang = $this->db->get('tbl_jabatan')->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b->id,
+                'text' => $b->nama_jabatan
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
+    public function search_akses()
+    {
+        $term = $this->input->get('q');
+
+        $this->db->where('is_active', 'yes');
+        $this->db->like('nama_akses', $term);
+        $this->db->or_like('id', $term);
+        $this->db->limit(20);
+
+        $barang = $this->db->get('tbl_akses')->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id' => $b->id,
+                'text' => $b->nama_akses
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
     public function store()
     {
         $this->form_validation->set_rules('username', 'Username', 'required');
@@ -119,7 +163,8 @@ class User extends CI_Controller
                 'nama_pegawai' => $this->input->post('nama_pegawai'),
                 'id_unit' => $this->input->post('unit_asal'),
                 'unit_asal' => $this->input->post('unit_asal_text'),
-                'jabatan' => $this->input->post('jabatan'),
+                'id_jabatan' => $this->input->post('jabatan'),
+                'jabatan' => $this->input->post('jabatan_text'),
                 'nip' => $this->input->post('nip')
             );
 
@@ -156,6 +201,9 @@ class User extends CI_Controller
             'id_unit'      => $post['id_unit'],
             'unit_asal'    => $post['unit_asal'],
             'username'     => $post['username'],
+            'id_jabatan'   => $post['jabatan'],
+            'id_akses'   => $post['id_akses'],
+            'jabatan'      => $post['jabatan_text'],
             'level'        => $post['level']
         ];
 
@@ -170,6 +218,61 @@ class User extends CI_Controller
             echo json_encode(['status' => true]);
         } else {
             echo json_encode(['status' => false, 'message' => 'Gagal update user']);
+        }
+    }
+
+    public function simpanUser()
+    {
+        $this->form_validation->set_rules(
+            'usernameAdd',
+            'Username',
+            'required|is_unique[tbl_user.username]',
+            [
+                'required'   => '%s tidak boleh kosong!',
+                'is_unique'  => '%s sudah digunakan, silakan pilih yang lain.'
+            ]
+        );
+        $this->form_validation->set_rules('passwordAdd', 'Password', 'required');
+        $this->form_validation->set_rules('id_aksesAdd', 'Role', 'required');
+        $this->form_validation->set_rules('nama_pegawaiAdd', 'Nama Pegawai', 'required');
+        $this->form_validation->set_rules('unit_asalAdd', 'Unit Asal', 'required');
+        $this->form_validation->set_rules('jabatanAdd', 'Jabatan', 'required');
+        $this->form_validation->set_error_delimiters('', '');
+
+        $date = date('Y');
+        $last_id = $this->User_model->get_last_id();
+
+        $next_id = $last_id + 1;
+        $id_userGet = $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
+
+        $id_user = $id_userGet;
+
+        if ($this->form_validation->run() == FALSE) {
+            echo json_encode(['status' => false, 'message' => validation_errors()]);
+            return;
+        } else {
+            $post = $this->input->post();
+            $data = [
+                'id_user'      => $id_user,
+                'nip'          => $post['nipAdd'],
+                'nama_pegawai' => $post['nama_pegawaiAdd'],
+                'jabatan'      => $post['jabatanAdd'],
+                'id_unit'      => $post['id_unitAdd'],
+                'unit_asal'    => $post['unit_asalAdd'],
+                'username'     => $post['usernameAdd'],
+                'password'     => password_hash($post['passwordAdd'], PASSWORD_DEFAULT),
+                'id_jabatan'   => $post['jabatanAdd'],
+                'jabatan'      => $post['jabatan_textAdd'],
+                'level'        => $post['levelAdd'],
+                'id_akses'     => $post['id_aksesAdd']
+            ];
+
+            $simpan = $this->User_model->insert_user($data);
+            if ($simpan) {
+                echo json_encode(['status' => true]);
+            } else {
+                echo json_encode(['status' => false, 'message' => 'Gagal membuat akun!']);
+            }
         }
     }
 

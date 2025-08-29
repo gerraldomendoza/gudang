@@ -44,20 +44,14 @@
                         <label class="col-sm-2 col-form-label" for="jabatan">Jabatan</label>
                         <div class="col-sm-10">
                           <select class="form-select" id="jabatan" name="jabatan" required>
-                            <option value="Pilih Role" selected>Pilih Jabatan</option>
-                            <option value="Asisten Manajer">Asisten Manajer</option>
-                            <option value="Staff">Staff</option>
                           </select>
+                          <input type="text" id="jabatan_text" class="form-control" name="jabatan_text" hidden />
                         </div>
                       </div>
                       <div class="row mb-3">
                         <label class="col-sm-2 col-form-label" for="unit_asal">Unit</label>
                         <div class="col-sm-10">
                           <select class="form-select" id="unit_asal" name="unit_asal" required>
-                            <option value="Pilih Role" selected>Pilih Unit</option>
-                            <?php foreach ($units as $unit) : ?>
-                              <option value="<?= $unit['id']; ?>"><?= $unit['nama_unit']; ?></option>
-                            <?php endforeach; ?>
                           </select>
                           <input type="text" id="unit_asal_text" class="form-control" name="unit_asal_text" hidden />
                         </div>
@@ -128,6 +122,73 @@
             $('#unit_asal').on('change', function() {
               var selectedText = $('#unit_asal option:selected').text();
               $('#unit_asal_text').val(selectedText);
+            });
+
+            $('#jabatan').on('change', function() {
+              var selectedText = $('#jabatan option:selected').text();
+              $('#jabatan_text').val(selectedText);
+            });
+
+            $('#unit_asal').select2({
+              placeholder: 'Ketik nama unit',
+              ajax: {
+                url: '<?php echo base_url('user/search_unit'); ?>',
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                  return {
+                    q: params.term
+                  };
+                },
+                processResults: function(data) {
+                  return {
+                    results: data.results
+                  };
+                },
+                cache: true
+              },
+              minimumInputLength: 2
+            });
+
+            $('#unit_asal').on('select2:open', function() {
+              setTimeout(function() {
+                document.querySelector('.select2-container--open .select2-search__field').focus();
+              }, 0);
+            });
+
+            $('#unit_asal').on('click', function() {
+              $(this).select2('open');
+            });
+
+            $('#jabatan').select2({
+              placeholder: 'Ketik nama jabatan',
+              ajax: {
+                url: '<?php echo base_url('user/search_jabatan'); ?>',
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                  return {
+                    q: params.term
+                  };
+                },
+                processResults: function(data) {
+                  return {
+                    results: data.results
+                  };
+                },
+                cache: true
+              },
+              minimumInputLength: 2
+            });
+
+            $('#jabatan').on('select2:open', function() {
+              setTimeout(function() {
+                document.querySelector('.select2-container--open .select2-search__field').focus();
+              }, 0);
+            });
+
+            $('#jabatan').on('click', function() {
+              $(this).select2('open');
             });
           });
           document.addEventListener("DOMContentLoaded", function() {

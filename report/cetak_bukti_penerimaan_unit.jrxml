@@ -75,6 +75,7 @@ ORDER BY
 	<parameter name="tgl_pengeluaran" class="java.lang.String"/>
 	<parameter name="nama_asmen" class="java.lang.String"/>
 	<parameter name="nip" class="java.lang.String"/>
+	<parameter name="kepala_unit" class="java.lang.String"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
     `tbl_detail_pengeluaran`.`kode_barang`
@@ -193,7 +194,7 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 				<text><![CDATA[Unit Penerima]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="132" y="100" width="100" height="16" uuid="6ca0879a-4617-43f1-8d62-a32a35689a8a"/>
+				<reportElement x="132" y="100" width="418" height="16" uuid="6ca0879a-4617-43f1-8d62-a32a35689a8a"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Verdana" size="10"/>
 				</textElement>
@@ -221,14 +222,14 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 				<text><![CDATA[: ]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="132" y="84" width="100" height="16" uuid="4ebd6666-7845-4780-b81a-dac57f4f14e1"/>
+				<reportElement x="132" y="84" width="418" height="16" uuid="4ebd6666-7845-4780-b81a-dac57f4f14e1"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Verdana"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tgl_pengeluaran}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="132" y="68" width="100" height="16" uuid="96a7452c-c0e3-42c8-812e-41011a8bf685"/>
+				<reportElement x="132" y="68" width="418" height="16" uuid="96a7452c-c0e3-42c8-812e-41011a8bf685"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Verdana"/>
 				</textElement>
@@ -485,8 +486,20 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 				<textElement verticalAlignment="Bottom">
 					<font fontName="verdana" size="11"/>
 				</textElement>
-				<text><![CDATA[Yang Menerima]]></text>
+				<text><![CDATA[Mengetahui,]]></text>
 			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement mode="Transparent" x="350" y="220" width="214" height="14" forecolor="#000000" backcolor="#FFFFFF" uuid="29871500-6c93-4762-b76c-b41f7c56c876">
+					<property name="local_mesure_unitwidth" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Bottom" rotation="None" markup="none">
+					<font fontName="Verdana" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{kepala_unit}]]></textFieldExpression>
+			</textField>
 		</band>
 	</summary>
 </jasperReport>

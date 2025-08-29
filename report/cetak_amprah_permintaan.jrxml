@@ -129,6 +129,10 @@ ORDER BY
 	</subDataset>
 	<parameter name="id_permintaan" class="java.lang.String"/>
 	<parameter name="id_unit" class="java.lang.String"/>
+	<parameter name="kepala_unit" class="java.lang.String"/>
+	<parameter name="status" class="java.lang.String"/>
+	<parameter name="alasan_tolak" class="java.lang.String"/>
+	<parameter name="header_tolak" class="java.lang.String"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
     `tbl_detail_permintaan`.`kode_barang`,
@@ -208,7 +212,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="141" splitType="Stretch">
+		<band height="160" splitType="Stretch">
 			<staticText>
 				<reportElement x="80" y="0" width="400" height="20" uuid="744fc3f6-84ce-4c05-8fb9-32b6adcfd382"/>
 				<textElement textAlignment="Center">
@@ -231,7 +235,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<imageExpression><![CDATA[$P{BASE_URL} + "/assets/img/gambar/logo-djamil-baru.png"]]></imageExpression>
 			</image>
 			<textField>
-				<reportElement x="116" y="77" width="100" height="16" uuid="4146ed51-4883-49b5-8b17-20cfc5ae1dd9">
+				<reportElement x="116" y="77" width="438" height="16" uuid="4146ed51-4883-49b5-8b17-20cfc5ae1dd9">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -251,7 +255,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<text><![CDATA[Tanggal Permintaan]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="116" y="94" width="100" height="16" uuid="44c68236-b332-4117-97d8-68c8b1118d48">
+				<reportElement x="116" y="94" width="438" height="16" uuid="44c68236-b332-4117-97d8-68c8b1118d48">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -306,7 +310,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="116" y="61" width="100" height="16" uuid="8c8d30dd-0b8c-43ba-ab9c-9844d415aec1">
+				<reportElement x="116" y="61" width="438" height="16" uuid="8c8d30dd-0b8c-43ba-ab9c-9844d415aec1">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -331,11 +335,28 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="false">
-				<reportElement mode="Transparent" x="116" y="110" width="100" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="00f74ca2-e7bc-447a-abfe-722be9415173"/>
+				<reportElement mode="Transparent" x="116" y="110" width="438" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="f851ba0d-ba7e-43c7-af12-6eabfefca9d1">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
 				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
 					<font fontName="Verdana" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{STATUS}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{status}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="116" y="128" width="438" height="32" uuid="aefbeb78-9070-4539-85fb-98174e550fb4">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$P{alasan_tolak}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="11" y="126" width="100" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="9b932161-2d1c-41df-834a-821241f3de75"/>
+				<textElement textAlignment="Left" verticalAlignment="Top" rotation="None" markup="none">
+					<font fontName="verdana" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{header_tolak}]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
@@ -547,9 +568,9 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 		<band splitType="Stretch"/>
 	</pageFooter>
 	<summary>
-		<band height="121" splitType="Stretch">
+		<band height="119" splitType="Stretch">
 			<staticText>
-				<reportElement x="375" y="34" width="180" height="35" uuid="cd092845-a9db-4747-9056-c66cb2b13314">
+				<reportElement x="375" y="34" width="185" height="34" uuid="cd092845-a9db-4747-9056-c66cb2b13314">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -559,21 +580,21 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<text><![CDATA[Ka. Instalasi/Ass. Manejer/Ket. Komite,]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="0" y="80" width="179" height="16" uuid="a97f6d5d-4b26-4d39-9c16-9a76e75b84e9"/>
+				<reportElement x="0" y="103" width="179" height="16" uuid="a97f6d5d-4b26-4d39-9c16-9a76e75b84e9"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Verdana" size="11" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nama_pegawai}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="375" y="20" width="180" height="14" uuid="17d184ad-d064-4483-9140-53c5da799514">
+				<reportElement x="375" y="20" width="185" height="14" uuid="17d184ad-d064-4483-9140-53c5da799514">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<textElement>
 					<font fontName="verdana" size="11"/>
 				</textElement>
-				<text><![CDATA[Mengetahui]]></text>
+				<text><![CDATA[Mengetahui,]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="-1" y="21" width="180" height="14" uuid="6b72e11d-7b9c-4de1-8ac8-30d91df4cb25">
@@ -595,6 +616,13 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				</textElement>
 				<text><![CDATA[Pemohon,]]></text>
 			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement mode="Transparent" x="375" y="103" width="180" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="a01cb83a-83c1-4cb0-9d06-457ec4c83203"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="Verdana" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{kepala_unit}]]></textFieldExpression>
+			</textField>
 		</band>
 	</summary>
 </jasperReport>

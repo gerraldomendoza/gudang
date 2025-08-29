@@ -1,14 +1,17 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Cetakan_model extends CI_Model {
+class Cetakan_model extends CI_Model
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_Cetak_Permintaan($id_permintaan, $id_user) {
+    public function get_Cetak_Permintaan($id_permintaan, $id_user)
+    {
         $this->db->select('
             tbl_detail_permintaan.kode_barang,
             tbl_barang.nama_barang,
@@ -30,7 +33,27 @@ class Cetakan_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function get_data_buktiPengeluaran($id_user, $status, $id_permintaan) {
+    public function getKepalaUnit($id_unit)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_user');
+        $this->db->where('id_akses', '6');
+        $this->db->where('id_unit', $id_unit);
+        return $this->db->get()->row_array();
+    }
+
+    public function get_permintaan_by_id($id_permintaan, $id_unit)
+    {
+        $this->db->select('id_permintaan, tgl_permintaan, id_unit, id_user, stat_permintaan, alsn_tolak');
+        $this->db->from('tbl_detail_permintaan');
+        $this->db->where('id_permintaan', $id_permintaan);
+        $this->db->where('id_unit', $id_unit);
+        $this->db->order_by('tgl_permintaan', 'DESC');
+        return $this->db->get()->row_array();
+    }
+
+    public function get_data_buktiPengeluaran($id_user, $status, $id_permintaan)
+    {
         $this->db->select('
             tbl_barang.kode_barang,
             tbl_barang.nama_barang,
@@ -53,9 +76,10 @@ class Cetakan_model extends CI_Model {
         $query = $this->db->get();
         return $query->result_array();
     }
-    
 
-    public function get_asisten_manajer() {
+
+    public function get_asisten_manajer()
+    {
         $this->db->select('*');
         $this->db->from('tbl_user');
         $this->db->where('jabatan', 'Asisten Manajer');
@@ -93,9 +117,8 @@ class Cetakan_model extends CI_Model {
         $this->db->join('tbl_user', 'tbl_user.id_user = tbl_kontrak.id_user');
         $this->db->where('tbl_kontrak.no_faktur', $no_faktur);
         $this->db->group_by('tbl_kontrak.no_faktur');
-        
+
         $query = $this->db->get();
         return $query->row();
     }
-
 }

@@ -18,6 +18,23 @@ class Cetak extends CI_Controller
     public function cetak_amprah_permintaan($id_permintaan = null, $id_unit = null)
     {
         $path = "report/cetak_amprah_permintaan.jrxml";
+        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        $status_permintaan = $this->Cetakan_model->get_permintaan_by_id($id_permintaan, $id_unit);
+        $header_tolak = null;
+        $alasan_tolak = null;
+        if ($status_permintaan['stat_permintaan'] == 3) {
+            $status = "Belum Verifikasi Kepala Unit";
+        } else if ($status_permintaan['stat_permintaan'] == 2) {
+            $status = "Di Tolak Gudang Rumah Tangga";
+            $header_tolak = "Alasan Tolak";
+            $alasan_tolak = $status_permintaan['alsn_tolak'];
+        } else if ($status_permintaan['stat_permintaan'] == 1) {
+            $status = "Sudah Proses";
+        } else if ($status_permintaan['stat_permintaan'] == 4) {
+            $status = "Sudah Proses";
+        } else {
+            $status = "";
+        }
         //echo $path;
         //echo htmlspecialchars($path);    
         $this->load->helper('url');
@@ -29,7 +46,10 @@ class Cetak extends CI_Controller
         $PHPJasperXML->arrayParameter = array(
             "id_permintaan" => $id_permintaan,
             "id_unit" => $id_unit,
-            "status" => 'Belum terverifikasi',
+            "status" => $status,
+            "header_tolak" => $header_tolak,
+            "alasan_tolak" => $alasan_tolak,
+            "kepala_unit" => $kepalaUnit['nama_pegawai'],
             "BASE_URL" => $base_url
         );
         $PHPJasperXML->xml_dismantle($xml);
@@ -68,6 +88,7 @@ class Cetak extends CI_Controller
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
         $nip = $asmenGudang->nip;
+        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
 
         $nama_pegawai = "-";
         $nip = "-";
@@ -104,6 +125,7 @@ class Cetak extends CI_Controller
             "id_pengeluaran" => $id_pengeluaran,
             "tgl_pengeluaran" => $tgl_pengeluaran,
             "BASE_URL" => $base_url,
+            "kepala_unit" => $kepalaUnit['nama_pegawai'],
             "nama_asmen" => $namaAsmen,
             "nip" => $nip
         );

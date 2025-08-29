@@ -244,7 +244,7 @@
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="tgl_pengadaanAdd" class="form-label">Tgl Barang Masuk</label>
-                                                <input type="date" class="form-control" id="tgl_pengadaanAdd" name="tgl_pengadaanAdd">
+                                                <input type="date" class="form-control" id="tgl_pengadaanAdd" name="tgl_pengadaanAdd" value="<?php echo date('Y-m-d'); ?>">
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="satuanAdd" class="form-label">Satuan</label>

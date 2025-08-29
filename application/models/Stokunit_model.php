@@ -1,15 +1,18 @@
 <?php
 
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Stokunit_model extends CI_Model {
+class Stokunit_model extends CI_Model
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_barang_masuk($tgl_awal, $tgl_akhir) {
+    public function get_barang_masuk($tgl_awal, $tgl_akhir)
+    {
         $sql = "
         SELECT
             'Masuk' AS keterangan,
@@ -31,7 +34,8 @@ class Stokunit_model extends CI_Model {
         return $this->db->query($sql, array($tgl_awal, $tgl_akhir))->result();
     }
 
-    public function pengadaan_report() {
+    public function pengadaan_report()
+    {
         $sql = "
         SELECT
             'Masuk' AS keterangan,
@@ -47,11 +51,12 @@ class Stokunit_model extends CI_Model {
             INNER JOIN tbl_barang ON tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang
         GROUP BY
             tbl_detail_pengadaan.no_batch, tbl_detail_pengadaan.kode_barang";
-    
+
         return $this->db->query($sql)->result();
     }
 
-    public function get_barang_keluar($tgl_awal, $tgl_akhir) {
+    public function get_barang_keluar($tgl_awal, $tgl_akhir)
+    {
         $sql = "
         SELECT
             'Keluar' AS keterangan,
@@ -75,7 +80,8 @@ class Stokunit_model extends CI_Model {
         return $this->db->query($sql, array($tgl_awal, $tgl_akhir))->result();
     }
 
-    public function pengeluaran_report() {
+    public function pengeluaran_report()
+    {
         $sql = "
         SELECT
             'Keluar' AS keterangan,
@@ -93,8 +99,74 @@ class Stokunit_model extends CI_Model {
             tbl_detail_pengeluaran.no_batch, tbl_detail_pengeluaran.kode_barang
         ORDER BY
             tbl_pengeluaran.tgl_pengeluaran ASC";
-    
+
         return $this->db->query($sql)->result();
     }
-    
+
+    var $table = 'tbl_barang_unit';
+    var $column_order = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang', 'tbl_barang_unit.stok_unit', null];
+    var $column_search = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang'];
+    var $order = ['tbl_barang_unit.kode_barang' => 'desc'];
+
+    private function _get_datatables_query_stok_unit()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->select('tbl_barang_unit.kode_barang,
+        tbl_barang.nama_barang,
+        SUM(tbl_barang_unit.stok_unit) AS stok_unit,
+        tbl_barang_unit.id_unit,
+        tbl_barang.satuan');
+        $this->db->from($this->table);
+        $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left');
+        $this->db->where('tbl_barang_unit.id_unit', $id_unit);
+        $this->db->group_by('tbl_barang_unit.kode_barang');
+
+        $i = 0;
+        foreach ($this->column_search as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_search) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_order[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->order) {
+            $this->db->order_by(key($this->order), $this->order[key($this->order)]);
+        }
+    }
+
+    public function getStokUnitDatatable()
+    {
+        $this->_get_datatables_query_stok_unit();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllStokUnit()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->select('SUM(stok_unit) AS stok_unit');
+        $this->db->from('tbl_barang_unit');
+        $this->db->where('id_unit', $id_unit);
+        $this->db->group_by('kode_barang');
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredStokUnit()
+    {
+        $this->_get_datatables_query_stok_unit();
+        return $this->db->get()->num_rows();
+    }
 }

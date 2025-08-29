@@ -1,5 +1,5 @@
     <?php $this->load->view("unit/template/head.php") ?>
-    <style>
+    <!-- <style>
         #modalStokOpname .modal-dialog {
             max-width: 100%;
             margin: 0;
@@ -18,7 +18,7 @@
             /* <-- Tidak wrap */
             width: 100% !important;
         }
-    </style>
+    </style> -->
 
     <body>
         <!-- Layout wrapper -->
@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <div class="modal fade" id="modalStokOpname" tabindex="-1" aria-labelledby="modalStokOpnameLabel" aria-hidden="true">
-                        <div class="modal-dialog modal-fullscreen">
+                        <div class="modal-dialog modal-xl">
                             <div class="modal-content">
                                 <form id="form_edit_retur" enctype="multipart/form-data" method="post">
                                     <div class="modal-header">
@@ -119,7 +119,7 @@
                                                 <button type="button" class="btn btn-primary" onclick="viewAddBarang()">Tambah Barang</button>
                                             </div>
                                             <div class="table-responsive text-nowarp">
-                                                <table id="tabelStokOpnameUnit" class="table table-striped">
+                                                <table width="100%" id="tabelStokOpnameUnit" class="table table-striped">
                                                     <thead>
                                                         <tr>
                                                             <th>No</th>
@@ -138,21 +138,16 @@
                                                 </table>
                                             </div>
                                         </div>
-                                        <div class="progress mt-3" id="progressBarContainer" style="display: none;">
-                                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success text-center" role="progressbar" style="width: 0%;" id="progressBar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                                                0%
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" onclick="selesaiOpname()" class="btn btn-warning">Selesai Opname</button>
-                                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal" onclick="loadSesiOpname();">Close</button>
-                                        </div>
                                     </div>
-
+                                    <div class="modal-footer">
+                                        <button type="button" onclick="selesaiOpname()" class="btn btn-warning">Selesai Opname</button>
+                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" onclick="loadSesiOpname();">Close</button>
+                                    </div>
                                 </form>
                             </div>
                         </div>
                     </div>
+
                     <div class="modal fade" id="modalViewBarang" tabindex="-1" aria-labelledby="modalViewBarangLabel" aria-hidden="true">
                         <div class="modal-dialog modal-xl">
                             <div class="modal-content">
@@ -218,7 +213,7 @@
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="tgl_pengadaanAdd" class="form-label">Tgl Barang Masuk</label>
-                                                <input type="date" class="form-control" id="tgl_pengadaanAdd" name="tgl_pengadaanAdd">
+                                                <input type="date" class="form-control" id="tgl_pengadaanAdd" name="tgl_pengadaanAdd" value="<?php echo date('Y-m-d'); ?>">
                                             </div>
                                             <div class="col-md-4">
                                                 <label for="satuanAdd" class="form-label">Satuan</label>

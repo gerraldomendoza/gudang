@@ -240,7 +240,7 @@ class Pengeluaran_model extends CI_Model
                     tbl_detail_pengadaan.no_batch, 
                     tbl_detail_pengadaan.harga, 
                     tbl_pengadaan.tgl_pengadaan, 
-                    tbl_detail_permintaan.id_user,  
+                    tbl_detail_permintaan.id_user,   
                     tbl_barang.stok_global,
                     tbl_user.unit_asal,
                     tbl_detail_permintaan.id_unit');
@@ -248,7 +248,7 @@ class Pengeluaran_model extends CI_Model
         $this->db->join('tbl_barang', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_detail_permintaan', 'tbl_detail_permintaan.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_pengadaan', 'tbl_detail_pengadaan.id_pengadaan = tbl_pengadaan.id_pengadaan', 'left');
-        $this->db->join('tbl_user', 'tbl_detail_permintaan.id_user = tbl_user.id_user', 'left');
+        $this->db->join('tbl_user', 'tbl_detail_permintaan.id_unit = tbl_user.id_unit', 'left');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_pengeluaran.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_pengeluaran', 'tbl_detail_pengeluaran.id_pengeluaran = tbl_pengeluaran.id_pengeluaran', 'left');
         $this->db->where('tbl_detail_permintaan.id_permintaan', $id_permintaan);
@@ -357,10 +357,10 @@ class Pengeluaran_model extends CI_Model
         return $query->result_array();
     }
 
-    public function get_barang_by_kode($kode_barang, $id_user)
+    public function get_barang_by_kode($kode_barang, $id_unit)
     {
         $this->db->where('kode_barang', $kode_barang);
-        $this->db->where('id_user', $id_user);
+        $this->db->where('id_unit', $id_unit);
         $query = $this->db->get('tbl_barang_unit');
         return $query->row_array();
     }
@@ -403,7 +403,7 @@ class Pengeluaran_model extends CI_Model
 
         foreach ($keranjang_pengeluaran as $item) {
             $kode_barang = $item['kode_barang'];
-            $jumlah_pengeluaran = $item['jumlah_pengeluaran'];
+            $jumlah_pengeluaran = $item['jumlahDisetujui'];
             $stok_sufficient = $this->cekStokBatch($kode_barang, $jumlah_pengeluaran);
             if (!$stok_sufficient) {
                 $this->db->trans_rollback();
@@ -412,6 +412,44 @@ class Pengeluaran_model extends CI_Model
         }
 
         $this->db->insert('tbl_pengeluaran', $data_pengeluaran);
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            return FALSE;
+        } else {
+            $this->db->trans_commit();
+            return TRUE;
+        }
+    }
+
+    public function getStatPermintaanBef($id_permintaan)
+    {
+        return $this->db->select('*')
+            ->from('tbl_detail_permintaan')
+            ->where('id_permintaan', $id_permintaan)
+            ->get()
+            ->row_array();
+    }
+
+    public function updateStatusPermintaanBef($id_permintaan, $kode_barang, $jumlah_pengeluaran)
+    {
+        $this->db->trans_start();
+        $stat = 'belum';
+        $stat_opname = 0;
+        $stat_permintaan = 4;
+        $data = array(
+            'status' => $stat,
+            'stat_permintaan' => $stat_permintaan,
+            'jumlah_disetujui' => $jumlah_pengeluaran,
+            'stat_opname' => $stat_opname
+        );
+
+        $this->db->set($data);
+        $this->db->where('id_permintaan', $id_permintaan);
+        $this->db->where('kode_barang', $kode_barang);
+        $this->db->update('tbl_detail_permintaan');
 
         $this->db->trans_complete();
 
@@ -482,31 +520,34 @@ class Pengeluaran_model extends CI_Model
         $kode_barang = $data_barang_unit['kode_barang'];
         $id_user = $data_barang_unit['id_user'];
         $jumlah_pengeluaran = $data_barang_unit['stok_unit'];
+        $no_batch = $data_barang_unit['no_batch'];
+        $id_unit = $data_barang_unit['id_unit'];
 
         $this->db->where('kode_barang', $kode_barang);
-        $this->db->where('id_user', $id_user);
+        $this->db->where('id_unit', $id_unit);
         $query = $this->db->get('tbl_barang_unit');
 
         if ($query->num_rows() > 0) {
-            $this->updateBarangUnit($kode_barang, $id_user, $jumlah_pengeluaran);
+            $this->updateBarangUnit($kode_barang, $id_user, $id_unit, $no_batch, $jumlah_pengeluaran);
         } else {
             $this->db->insert('tbl_barang_unit', $data_barang_unit);
         }
     }
 
 
-    public function updateBarangUnit($kode_barang, $id_user, $jumlah_pengeluaran)
+    public function updateBarangUnit($kode_barang, $id_user, $id_unit, $no_batch, $jumlah_pengeluaran)
     {
         $this->db->trans_start();
-        $barang = $this->get_barang_by_kode($kode_barang, $id_user);
+        $barang = $this->get_barang_by_kode($kode_barang, $id_unit);
 
         if ($barang) {
             $stok_unit = $barang['stok_unit'];
             $stok_unit += $jumlah_pengeluaran;
 
             $this->db->set('stok_unit', $stok_unit);
+            $this->db->set('no_batch', $no_batch);
             $this->db->where('kode_barang', $kode_barang);
-            $this->db->where('id_user', $id_user);
+            $this->db->where('id_unit', $id_unit);
             $this->db->update('tbl_barang_unit');
         }
 
@@ -544,7 +585,7 @@ class Pengeluaran_model extends CI_Model
         return $query->row();
     }
 
-    public function kurangiStokBatch($kode_barang, $jumlah_pengeluaran, $id_pengeluaran, $tgl_pengeluaran)
+    public function kurangiStokBatch($kode_barang, $jumlah_pengeluaran, $id_pengeluaran, $tgl_pengeluaran, $id_user, $id_unit)
     {
         $query = $this->db->select('no_batch, stok_batch')
             ->from('tbl_batch')
@@ -595,6 +636,15 @@ class Pengeluaran_model extends CI_Model
             );
             $this->db->insert('tbl_detail_pengeluaran', $data_detail_pengeluaran);
             $this->db->insert('tbl_trans_barang', $data_transaksi);
+
+            $this->insert_or_update_barang_unit([
+                'tgl_masuk_unit' => $tgl_pengeluaran,
+                'kode_barang'    => $kode_barang,
+                'no_batch'       => $batch->no_batch,
+                'stok_unit'      => $jumlah_pengeluaran,
+                'id_user'        => $id_user,
+                'id_unit'        => $id_unit
+            ]);
 
             $sisa_pengeluaran -= $pengeluaran;
 

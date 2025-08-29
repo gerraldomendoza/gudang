@@ -5,8 +5,7 @@
       <th for="smallInput" class="form-label">No Kontrak</th>
       <th for="smallInput" class="form-label">No Faktur</th>
       <th for="smallInput" class="form-label">Masa Kontrak</th>
-      <th for="smallInput" class="form-label">Brg Dikontrak</th>
-      <th for="smallInput" class="form-label">Brg Diterima</th>
+      <th for="smallInput" class="form-label">Jumlah Termin</th>
       <th for="smallInput" class="form-label">Created at</th>
       <th for="smallInput" class="form-label">Status</th>
       <th for="smallInput" class="form-label">Aksi</th>
@@ -20,11 +19,15 @@
     ?>
       <tr>
         <td for="smallInput" class="form-label"><?php echo $no++; ?></td>
-        <td for="smallInput" class="form-label"><a class="bx-flashing-hover" href="<?php echo base_url('kontrak/view/' . $dk['no_faktur']); ?>"><strong><?php echo $dk['no_kontrak']; ?></strong></a></td>
+
+        <?php if ($st_kontrak == 1) { ?>
+          <td for="smallInput" class="form-label"><a onclick="viewKontrak('<?php echo $dk['id']; ?>')" class="bx-flashing-hover" href="javascript:void(0)"><strong><?php echo $dk['no_kontrak']; ?></strong></a></td>
+        <?php } else { ?>
+          <td for="smallInput" class="form-label"><a onclick="viewKontrak('<?php echo $dk['id']; ?>')" class="bx-flashing-hover" href="javascript:void(0)"><strong><?php echo $dk['no_kontrak']; ?></strong></a></td>
+        <?php } ?>
         <td for="smallInput" class="form-label"><?php echo $dk['no_faktur']; ?></td>
         <td for="smallInput" class="form-label"><?php echo $dk['tgl_kontrak_awal']; ?> s/d <?php echo $dk['tgl_kontrak_akhir']; ?></td>
-        <td for="smallInput" class="form-label"><?php echo $dk['total_jml_brg_kontrak']; ?></td>
-        <td for="smallInput" class="form-label"><?php echo $dk['total_jml_brg_terima']; ?></td>
+        <td for="smallInput" class="form-label"><?php echo $dk['jml_termin']; ?></td>
         <td for="smallInput" class="form-label"><?php echo $dk['tgl_faktur']; ?></td>
         <?php
         if ($st_kontrak == 0) { ?>
@@ -33,19 +36,26 @@
                 <i class='bx bxs-check-circle bx-tada-hover'></i>
               </a>
             </span>
+
           </td>
         <?php } ?>
         <?php if ($st_kontrak == 1) { ?>
           <td><span class="btn rounded-pill btn-icon btn-primary " onclick="showWarningToast('Belum Input Termin');">
               <a data-bs-toggle="tooltip" data-bs-placement="top" onclick="showWarningToast('Belum Input Termin');" title="Belum Input Termin">
-                <i class='bx bx-time bx-tada-hover'></i>
+                <i class="fa-solid fa-clock-rotate-left"></i>
               </a>
             </span>
           </td>
           <td for="smallInput" class="form-label">
             <div class="btn-group" role="group" aria-label="Third group" bis_skin_checked="1">
-              <button type="button" title="Tambah Termin" class="btn btn-icon btn-primary btn-outline-primary" onclick="addTermin('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
+              <button type="button" title="Tambah Termin" class="btn btn-icon btn-success " onclick="addTermin('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
                 <i class='bx bx-plus-medical'></i>
+              </button>
+              <button type="button" title="Edit Kontrak" class="btn btn-icon btn-primary " onclick="editKontrak('<?php echo $dk['id']; ?>')">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button type="button" title="Hapus Kontrak" class="btn btn-icon btn-danger " onclick="hapusKontrak('<?= htmlspecialchars($dk['id'], ENT_QUOTES, 'UTF-8'); ?>','<?= htmlspecialchars($dk['no_kontrak'], ENT_QUOTES, 'UTF-8'); ?>')">
+                <i class="fa-solid fa-trash"></i>
               </button>
             </div>
           </td>
@@ -59,17 +69,17 @@
           </td>
           <td for="smallInput" class="form-label">
             <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
-              <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-success btn-outline-success" onclick="sendToTPHP('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
+              <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-success " onclick="sendToTPHP('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
                 <i class="fa-solid fa-paper-plane"></i>
               </button>
-              <button type="button" title="Edit Termin" class="btn btn-icon btn-primary btn-outline-primary" onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
+              <button type="button" title="Edit Termin" class="btn btn-icon btn-primary " onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
             </div>
           </td>
         <?php } ?>
         <?php if ($st_kontrak == 8) { ?>
-          <td><span class="btn rounded-pill btn-icon btn-primary " onclick="showWarningToast('Menunggu barang masuk di TPHP!!');">
+          <td><span class="btn rounded-pill btn-icon btn-secondary " onclick="showWarningToast('Menunggu barang masuk di TPHP!!');">
               <a data-bs-toggle="tooltip" data-bs-placement="top" onclick="showWarningToast('Menunggu barang masuk di TPHP!!');" title="Menunggu barang masuk di TPHP!!">
                 <i class='bx bx-time bx-tada-hover'></i>
               </a>
@@ -128,6 +138,67 @@
     });
   }
 
+  // function editKontrak(no_faktur, no_kontrak, id) {
+  //   $.ajax({
+  //     url: '<?= base_url("kontrak/editKontrak") ?>',
+  //     type: 'POST',
+  //     data: {
+  //       no_faktur: no_faktur,
+  //       no_kontrak: no_kontrak,
+  //       id: id
+  //     },
+  //     dataType: 'json',
+  //     success: function(response) {
+  //       $('#modalEditKontrak').modal('show');
+  //       $('#formEditKontrak')[0].reset();
+
+  //       $('#no_kontrak').val(response.no_kontrak);
+  //       $('#no_faktur').val(response.no_faktur);
+  //       $('#id_kontrak').val(response.id_kontrak);
+  //       $('#tblBarangKontrak tbody').empty();
+
+  //       $.each(response.detail, function(index, value) {
+  //         var row = `
+  //                     <tr>
+  //                       <td class="kode_barang">${value.kode_barang}</td>
+  //                       <td class="jml_kontrak">${value.jml_brg_kontrak}</td>
+  //                       <td class="harga">${value.harga}</td>
+  //                     </tr>
+  //                   `;
+  //         $('#tblBarangKontrak tbody').append(row);
+  //       });
+  //     }
+  //   });
+  // }
+
+  function hapusKontrak(id, no_kontrak, el) {
+    if (!confirm(`Yakin hapus kontrak ${no_kontrak}?`)) return;
+
+    $.ajax({
+        url: '<?= base_url("kontrak/hapus_kontrak") ?>',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+          id: id,
+          no_kontrak: no_kontrak
+        }
+      })
+      .done(function(res) {
+        if (res && res.status) {
+          if (typeof showSuccessToast === 'function') showSuccessToast('Data kontrak berhasil dihapus!');
+          if (el) {
+            $(el).closest('tr').remove();
+          } // opsional: hapus baris tabel
+        } else {
+          if (typeof showErrorToast === 'function') showErrorToast(res && res.message ? res.message : 'Gagal menghapus kontrak.');
+        }
+      })
+      .fail(function() {
+        if (typeof showErrorToast === 'function') showErrorToast('Koneksi gagal. Coba lagi.');
+      });
+  }
+
+
   function editTermin(id_termin) {
     $.ajax({
       url: '<?= base_url("kontrak/get_detail_kontrak_termin_edit") ?>',
@@ -171,5 +242,33 @@
         $('#no_kontrak_span').text(response.no_kontrak);
       }
     });
+  }
+
+  function showWarningToast(message) {
+    if (!message) return;
+    var warningToast = $('#warningToast');
+    warningToast.find('.toast-body').text(message);
+    var toast = new bootstrap.Toast(warningToast[0]);
+    toast.show();
+  }
+
+  function showSuccessToast(message) {
+    if (!message) return;
+    var warningToast = $('#successAlertToast');
+    warningToast.find('.toast-body').text(message);
+    var toast = new bootstrap.Toast(warningToast[0]);
+    toast.show();
+  }
+
+  function showErrorToast(messages) {
+    if (!messages || messages.length === 0) return;
+
+    var warningToast = $('#errorAlertToast');
+
+    var htmlMessage = Array.isArray(messages) ? messages.join('<br>') : messages;
+
+    warningToast.find('.toast-body').html(htmlMessage); // pakai .html agar <br> diproses
+    var toast = new bootstrap.Toast(warningToast[0]);
+    toast.show();
   }
 </script>

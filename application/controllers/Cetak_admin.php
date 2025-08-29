@@ -87,6 +87,7 @@ class Cetak_admin extends CI_Controller
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
         $nip = $asmenGudang->nip;
+        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
 
         $nama_pegawai = "-";
         $nip = "-";
@@ -114,13 +115,14 @@ class Cetak_admin extends CI_Controller
         $xml =  simplexml_load_file($path);
         // var_dump($xml);
         $PHPJasperXML = new PHPJasperXML();
-        // $PHPJasperXML->debugsql = true;        
+        // $PHPJasperXML->debugsql = true;
         $PHPJasperXML->arrayParameter = array(
             "id_unit" => $id_unit,
             "id_pengeluaran" => $id_pengeluaran,
             "tgl_pengeluaran" => $tgl_pengeluaran,
             "BASE_URL" => $base_url,
             'nama_asmen' => $namaAsmen,
+            "kepala_unit" => $kepalaUnit['nama_pegawai'],
             'nip' => $nip
         );
         $PHPJasperXML->xml_dismantle($xml);

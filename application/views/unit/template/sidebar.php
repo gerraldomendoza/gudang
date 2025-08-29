@@ -30,18 +30,50 @@
       </a>
     </li>
     <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
-    <li class="menu-item">
-      <a href="<?php echo base_url('permintaan_unit') ?>" class="menu-link">
-        <i class="menu-icon tf-icons bx bx-archive-in"></i>
-        <div data-i18n="Basic">Permintaan Barang</div>
-      </a>
-    </li>
-    <li class="menu-item">
-      <a href="<?php echo base_url('unit/pengeluaran') ?>" class="menu-link">
-        <i class="menu-icon tf-icons bx bxs-archive-out"></i>
-        <div data-i18n="Basic">Pengeluaran Barang</div>
-      </a>
-    </li>
+    <?php
+    $id_akses = $this->session->userdata('id_akses');
+    $level = $this->session->userdata('level');
+    if ($id_akses == '6') : ?>
+      <li class="menu-item">
+        <a href="<?php echo base_url('permintaan_unit') ?>" class="menu-link">
+          <i class="menu-icon tf-icons bx bx-archive-in"></i>
+          <div data-i18n="Basic">Verifikasi Permintaan Barang</div>
+        </a>
+      </li>
+
+      <li class="menu-item">
+        <a href="<?php echo base_url('unit/retur/verifikasi') ?>" class="menu-link">
+          <i class="menu-icon tf-icons fa-solid fa-arrow-rotate-left"></i>
+          <div data-i18n="Basic">Verifikasi Retur Barang</div>
+        </a>
+      </li>
+    <?php endif;
+    if ($id_akses == '3' || $level == 'Unit') : ?>
+      <li class="menu-item">
+        <a href="<?php echo base_url('permintaan/penerimaanUnit') ?>" class="menu-link">
+          <i class="menu-icon fa-solid fa-box-open"></i>
+          <div data-i18n="Basic">Penerimaan Barang</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('permintaan_unit') ?>" class="menu-link">
+          <i class="menu-icon tf-icons bx bx-archive-in"></i>
+          <div data-i18n="Basic">Permintaan Barang</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('unit/pengeluaran') ?>" class="menu-link">
+          <i class="menu-icon tf-icons bx bxs-archive-out"></i>
+          <div data-i18n="Basic">Pengeluaran Barang</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('unit/retur') ?>" class="menu-link">
+          <i class="menu-icon tf-icons fa-solid fa-arrow-rotate-left"></i>
+          <div data-i18n="Basic">Pengembalian/Retur Barang</div>
+        </a>
+      </li>
+    <?php endif; ?>
     <!-- <li class="menu-item">
               <a href="<?php echo base_url('supplier') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-collection"></i>

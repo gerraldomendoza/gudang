@@ -73,7 +73,12 @@
                                                             foreach ($grouped_tabel as $item) { ?>
                                                                 <tr>
                                                                     <td><?php echo $no++; ?></td>
-                                                                    <td><input hidden type="text" class="form-control" id="id_user_<?php echo $item['kode_barang']; ?>" name="id_user_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['id_user']; ?>" /><strong><?php echo $item['kode_barang']; ?></strong></td>
+                                                                    <td>
+                                                                        <input type="hidden" id="id_user_<?php echo $item['kode_barang']; ?>" name="id_user_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['id_user']; ?>" />
+                                                                        <input type="hidden" id="id_unit_<?php echo $item['kode_barang']; ?>" name="id_unit_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['id_unit']; ?>" />
+                                                                        <input type="hidden" id="no_batch<?php echo $item['kode_barang']; ?>" name="no_batch<?php echo $item['kode_barang']; ?>" value="<?php echo $item['no_batch']; ?>" />
+                                                                        <strong><?php echo $item['kode_barang']; ?></strong>
+                                                                    </td>
                                                                     <td><?php echo $item['nama_barang']; ?></td>
                                                                     <td><?php echo $item['jumlah_permintaan']; ?></td>
                                                                     <td><?php echo $item['stok_gudang']; ?></td>
@@ -81,10 +86,15 @@
                                                                         <td>0</td><?php } else { ?>
                                                                         <td><?php echo $item['stok_unit'];
                                                                                 } ?></td>
-                                                                        <td><input type="text" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" /> </td>
-                                                                        <td><?php echo $item['harga']; ?><input type="text" hidden class="form-control" id="harga_<?php echo $item['kode_barang']; ?>" name="harga" value="<?php echo $item['harga']; ?>" /></td>
-                                                                        <input type="text" hidden class="form-control" id="no_batch<?php echo $item['kode_barang']; ?>" name="no_batch<?php echo $item['kode_barang']; ?>" value="<?php echo $item['no_batch']; ?>" />
-                                                                        <td><?php echo $item['harga'] * $item['jumlah_permintaan']; ?></td>
+                                                                        <td>
+                                                                            <input type="text" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" />
+                                                                        </td>
+                                                                        <td>
+                                                                            <?php echo $item['harga']; ?><input type="text" hidden class="form-control" id="harga_<?php echo $item['kode_barang']; ?>" name="harga" value="<?php echo $item['harga']; ?>" />
+                                                                        </td>
+                                                                        <td>
+                                                                            <?php echo $item['harga'] * $item['jumlah_permintaan']; ?>
+                                                                        </td>
                                                                 </tr>
                                                             <?php } ?>
                                                         </tbody>
@@ -251,13 +261,15 @@
                                         jumlah_pengeluaran: jumlahPengeluaran,
                                         harga: harga,
                                         no_batch: no_batch,
-                                        id_user: id_user
+                                        id_user: id_user,
+                                        id_unit: id_unit
                                     });
                                 } else {
                                     keranjangPengeluaran[itemIndex].jumlah_pengeluaran = jumlahPengeluaran;
                                     keranjangPengeluaran[itemIndex].harga = harga;
                                     keranjangPengeluaran[itemIndex].no_batch = no_batch;
                                     keranjangPengeluaran[itemIndex].id_user = id_user;
+                                    keranjangPengeluaran[itemIndex].id_unit = id_unit;
                                 }
 
                                 console.log(keranjangPengeluaran);

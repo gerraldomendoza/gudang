@@ -32,7 +32,7 @@
     <meta name="description" content="" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="<?php echo base_url('/assets/img/icons/unicons/box.svg')?>" />
+    <link rel="icon" type="image/x-icon" href="<?php echo base_url('/assets/img/icons/unicons/box.svg') ?>" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,25 +43,25 @@
     />
 
     <!-- Icons. Uncomment required icon fonts -->
-    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/fonts/boxicons.css')?>" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/fonts/boxicons.css') ?>" />
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/core.css')?>" class="template-customizer-core-css" />
-    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/theme-default.css')?>" class="template-customizer-theme-css" />
-    <link rel="stylesheet" href="<?php echo base_url('/assets/css/demo.css')?>" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/core.css') ?>" class="template-customizer-core-css" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/theme-default.css') ?>" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/css/demo.css') ?>" />
 
     <!-- Vendors CSS -->
-    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')?>" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') ?>" />
 
     <!-- Page CSS -->
     <!-- Page -->
-    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/pages/page-misc.css')?>" />
+    <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/pages/page-misc.css') ?>" />
     <!-- Helpers -->
-    <script src="<?php echo base_url('/assets/vendor/js/helpers.js')?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/js/helpers.js') ?>"></script>
 
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-    <script src="<?php echo base_url('/assets/js/config.js')?>"></script>
+    <script src="<?php echo base_url('/assets/js/config.js') ?>"></script>
   </head>
 
   <body>
@@ -72,10 +72,16 @@
       <div class="misc-wrapper">
         <h2 class="mb-2 mx-2">Page Not Found :(</h2>
         <p class="mb-4 mx-2">Oops! 😖 The requested URL was not found on this server.</p>
-        <a href="<?php echo base_url('home')?>" class="btn btn-primary">Back to home</a>
+        <?php if ($this->session->userdata('level') == 'Admin' || $this->session->userdata('level') == 'Admin Gudang' || $this->session->userdata('id_akses') == '2') { ?>
+        <a href="<?php echo base_url('home') ?>" class="btn btn-primary">Back to home</a>
+        <?php } elseif ($this->session->userdata('level') == 'Unit' || $this->session->userdata('id_akses') == '3') { ?>
+        <a href="<?php echo base_url('unit/home') ?>" class="btn btn-primary">Back to home</a>
+        <?php } else { ?>
+          <a href="<?php echo base_url('home') ?>" class="btn btn-primary">Back to home</a>
+        <?php } ?>
         <div class="mt-3">
           <img
-            src="<?php echo base_url('/assets/img/illustrations/page-misc-error-light.png')?>"
+            src="<?php echo base_url('/assets/img/illustrations/page-misc-error-light.png') ?>"
             alt="page-misc-error-light"
             width="500"
             class="img-fluid"
@@ -87,18 +93,18 @@
     </div>
 
     <!-- build:js assets/vendor/js/core.js -->
-    <script src="<?php echo base_url('/assets/vendor/libs/jquery/jquery.js')?>"></script>
-    <script src="<?php echo base_url('/assets/vendor/libs/popper/popper.js')?>"></script>
-    <script src="<?php echo base_url('/assets/vendor/js/bootstrap.js')?>"></script>
-    <script src="<?php echo base_url('/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js')?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/libs/jquery/jquery.js') ?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/libs/popper/popper.js') ?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/js/bootstrap.js') ?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script>
 
-    <script src="<?php echo base_url('/assets/vendor/js/menu.js')?>"></script>
+    <script src="<?php echo base_url('/assets/vendor/js/menu.js') ?>"></script>
     <!-- endbuild -->
 
     <!-- Vendors JS -->
 
     <!-- Main JS -->
-    <script src="<?php echo base_url('/assets/js/main.js')?>"></script>
+    <script src="<?php echo base_url('/assets/js/main.js') ?>"></script>
 
     <!-- Page JS -->
 

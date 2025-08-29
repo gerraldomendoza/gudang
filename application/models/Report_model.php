@@ -1,15 +1,18 @@
 <?php
 
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Report_model extends CI_Model {
+class Report_model extends CI_Model
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_barang_masuk($tgl_awal, $tgl_akhir) {
+    public function get_barang_masuk($tgl_awal, $tgl_akhir)
+    {
         $sql = "
         SELECT
             'Masuk' AS keterangan,
@@ -31,7 +34,8 @@ class Report_model extends CI_Model {
         return $this->db->query($sql, array($tgl_awal, $tgl_akhir))->result();
     }
 
-    public function pengadaan_report() {
+    public function pengadaan_report()
+    {
         $sql = "
         SELECT
             'Masuk' AS keterangan,
@@ -47,11 +51,12 @@ class Report_model extends CI_Model {
             INNER JOIN tbl_barang ON tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang
         GROUP BY
             tbl_detail_pengadaan.no_batch, tbl_detail_pengadaan.kode_barang";
-    
+
         return $this->db->query($sql)->result();
     }
 
-    public function get_barang_keluar($tgl_awal, $tgl_akhir) {
+    public function get_barang_keluar($tgl_awal, $tgl_akhir)
+    {
         $sql = "
         SELECT
             'Keluar' AS keterangan,
@@ -75,7 +80,8 @@ class Report_model extends CI_Model {
         return $this->db->query($sql, array($tgl_awal, $tgl_akhir))->result();
     }
 
-    public function pengeluaran_report() {
+    public function pengeluaran_report()
+    {
         $sql = "
         SELECT
             'Keluar' AS keterangan,
@@ -94,11 +100,12 @@ class Report_model extends CI_Model {
             tbl_detail_pengeluaran.no_batch, tbl_pengeluaran.id_pengeluaran, tbl_detail_pengeluaran.kode_barang
         ORDER BY
             tbl_pengeluaran.tgl_pengeluaran ASC";
-    
+
         return $this->db->query($sql)->result();
     }
 
-    public function report_stok() {
+    public function report_stok()
+    {
         $this->db->select('
             tbl_barang.kode_barang,
             tbl_barang.nama_barang,
@@ -108,23 +115,25 @@ class Report_model extends CI_Model {
             tbl_batch.harga,
             tbl_pengadaan.tgl_pengadaan
         ');
-    
+
         $this->db->from('tbl_batch');
         $this->db->join('tbl_barang', 'tbl_batch.kode_barang = tbl_barang.kode_barang');
         $this->db->join('tbl_detail_pengadaan', 'tbl_detail_pengadaan.kode_barang = tbl_batch.kode_barang AND tbl_detail_pengadaan.id_pengadaan = tbl_batch.id_pengadaan');
-        $this->db->join('tbl_pengadaan', 'tbl_pengadaan.id_pengadaan = tbl_detail_pengadaan.id_pengadaan');        
-    
+        $this->db->join('tbl_pengadaan', 'tbl_pengadaan.id_pengadaan = tbl_detail_pengadaan.id_pengadaan');
+
         $this->db->group_by('tbl_barang.kode_barang, tbl_batch.no_batch');
         $this->db->order_by('tbl_pengadaan.tgl_pengadaan', 'ASC');
-    
+
         $query = $this->db->get();
         return $query->result();
     }
 
-    public function data_barang($kat_barang) {
+    public function data_barang($kat_barang)
+    {
         $sql = "SELECT
                     `tbl_barang`.`kode_barang`
                     , `tbl_barang`.`nama_barang`
+                    , `tbl_barang`.`jenis_barang`
                     , `tbl_batch`.`tgl_pengadaan`
                     , `tbl_batch`.`stok_batch`
                     , `tbl_detail_pengadaan`.`jml_pengadaan`
@@ -139,57 +148,59 @@ class Report_model extends CI_Model {
                         ON (`tbl_detail_pengadaan`.`id_pengadaan` = `tbl_batch`.`id_pengadaan`)
                 WHERE tbl_barang.kategori_barang = '$kat_barang'
                 GROUP BY `tbl_barang`.`kode_barang`, `tbl_batch`.`no_batch`";
-                
-        return $this->db->query($sql)->result_array();    
+
+        return $this->db->query($sql)->result_array();
     }
-    
-    public function cek_sisa_akhir($kode_barang, $tgl_awal_output, $tgl_akhir_output) {
+
+    public function cek_sisa_akhir($kode_barang, $tgl_awal_output, $tgl_akhir_output)
+    {
         $current_end_date = new DateTime($tgl_akhir_output);
         $limit_start_date = new DateTime($tgl_awal_output);
         $limit_date = (clone $limit_start_date)->modify('-1 year');
-    
+
         do {
             $start_of_month = $current_end_date->format('Y-m-01');
             $end_of_month = $current_end_date->format('Y-m-t');
-    
+
             $this->db->select('tgl_trans, no_batch, kode_barang, stok_batch, jml_pengeluaran, harga, (stok_batch - jml_pengeluaran) AS sisa_akhir');
             $this->db->from('tbl_trans_barang');
             $this->db->where('kode_barang', $kode_barang);
             $this->db->where('tgl_trans >=', $start_of_month);
             $this->db->where('tgl_trans <=', $end_of_month);
             $this->db->order_by('tgl_trans', 'DESC');
-            $this->db->limit(1);  
+            $this->db->limit(1);
             $query = $this->db->get();
             $result = $query->result_array();
-    
+
             if (!empty($result)) {
                 break;
             }
-    
+
             $current_end_date->modify('-1 month');
         } while ($current_end_date >= $limit_date);
-    
+
         if (empty($result)) {
             $result = [['sisa_akhir' => 0, 'message' => 'No data found within the last year']];
         }
-    
+
         // $query_str = $this->db->last_query();
         // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
-    
+
         return $result;
     }
-    
-    public function get_sisa_akhir_bulk($kode_barang_list, $tgl_awal_output, $tgl_akhir_output) {
+
+    public function get_sisa_akhir_bulk($kode_barang_list, $tgl_awal_output, $tgl_akhir_output)
+    {
         $current_end_date = new DateTime($tgl_akhir_output);
         $limit_start_date = new DateTime($tgl_awal_output);
         $limit_date = (clone $limit_start_date)->modify('-1 year');
-    
+
         $sisa_akhir_data = [];
-    
+
         do {
             $start_of_month = $current_end_date->format('Y-m-01');
             $end_of_month = $current_end_date->format('Y-m-t');
-    
+
             $this->db->select('kode_barang, tgl_trans, no_batch, stok_batch, jml_pengeluaran, harga, (stok_batch - jml_pengeluaran) AS sisa_akhir');
             $this->db->from('tbl_trans_barang');
             $this->db->where_in('kode_barang', $kode_barang_list);
@@ -198,14 +209,14 @@ class Report_model extends CI_Model {
             $this->db->order_by('tgl_trans', 'DESC');
             $query = $this->db->get();
             $result = $query->result_array();
-    
+
             foreach ($result as $row) {
                 $sisa_akhir_data[$row['kode_barang']] = $row;
             }
-    
+
             $current_end_date->modify('-1 month');
         } while ($current_end_date >= $limit_date && count($sisa_akhir_data) < count($kode_barang_list));
-    
+
         $not_found_kode_barang_list = array_diff($kode_barang_list, array_keys($sisa_akhir_data));
         if (!empty($not_found_kode_barang_list)) {
             foreach ($not_found_kode_barang_list as $kode_barang) {
@@ -214,7 +225,7 @@ class Report_model extends CI_Model {
                 $this->db->where('kode_barang', $kode_barang);
                 $query = $this->db->get();
                 $additional_results = $query->result_array();
-    
+
                 foreach ($additional_results as $row) {
                     $sisa_akhir_data[$row['kode_barang']] = [
                         'kode_barang' => $row['kode_barang'],
@@ -228,11 +239,12 @@ class Report_model extends CI_Model {
                 }
             }
         }
-    
-        return $sisa_akhir_data;
-    }    
 
-    public function cek_sisa_akhir1($kode_barang, $no_batch, $tgl_awal_output, $tgl_akhir_output) {
+        return $sisa_akhir_data;
+    }
+
+    public function cek_sisa_akhir1($kode_barang, $no_batch, $tgl_awal_output, $tgl_akhir_output)
+    {
 
         $this->db->select('tbl_barang.kode_barang, tbl_barang.nama_barang, tbl_batch.tgl_pengadaan, tbl_batch.harga, tbl_batch.stok_batch as sisa_akhir, tbl_detail_pengadaan.jml_pengadaan, tbl_batch.no_batch, tbl_barang.satuan, tbl_pengadaan.tgl_pengadaan AS tgl_pengadaan_pengadaan');
         $this->db->from('tbl_barang');
@@ -243,15 +255,15 @@ class Report_model extends CI_Model {
         if (!empty($kode_barang)) {
             $this->db->where('tbl_barang.kode_barang', $kode_barang);
         }
-            
+
         $query = $this->db->get();
         // $query_str = $this->db->last_query();
         // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
         return $query->result_array();
-
     }
 
-    public function cek_sisa_awal($kode_barang, $no_batch, $tgl_awal, $tgl_akhir) {
+    public function cek_sisa_awal($kode_barang, $no_batch, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('tbl_pengadaan.tgl_pengadaan, tbl_detail_pengadaan.kode_barang, tbl_barang.satuan, tbl_barang.nama_barang, tbl_detail_pengadaan.no_batch, tbl_detail_pengadaan.jml_pengadaan, tbl_detail_pengadaan.harga');
         $this->db->from('tbl_detail_pengadaan');
         $this->db->join('tbl_barang', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'left');
@@ -272,7 +284,8 @@ class Report_model extends CI_Model {
         }
     }
 
-    public function cek_barang_masuk( $kode_barang, $no_batch, $tgl_awal, $tgl_akhir) {
+    public function cek_barang_masuk($kode_barang, $no_batch, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('tbl_pengadaan.tgl_pengadaan, tbl_detail_pengadaan.kode_barang, tbl_barang.satuan, tbl_barang.nama_barang, tbl_detail_pengadaan.no_batch, tbl_detail_pengadaan.jml_pengadaan, tbl_detail_pengadaan.harga');
         $this->db->from('tbl_detail_pengadaan');
         $this->db->join('tbl_barang', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'left');
@@ -290,24 +303,26 @@ class Report_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function cek_data_batch($kode_barang,  $no_batch, $tgl_awal, $tgl_akhir) {
+    public function cek_data_batch($kode_barang,  $no_batch, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('*, tbl_trans_barang.stok_batch AS stok_sebelum');
         $this->db->from('tbl_trans_barang');
         $this->db->join('tbl_barang', 'tbl_trans_barang.kode_barang = tbl_barang.kode_barang', 'left');
-        $this->db->where('tbl_trans_barang.kode_barang', $kode_barang);    
+        $this->db->where('tbl_trans_barang.kode_barang', $kode_barang);
         $this->db->where('`tbl_trans_barang`.`no_batch`', $no_batch);
         $this->db->where('tbl_trans_barang.tgl_trans >=', $tgl_awal);
         $this->db->where('tbl_trans_barang.tgl_trans <=', $tgl_akhir);
         $this->db->group_by(array('tbl_trans_barang.kode_barang', 'tbl_trans_barang.no_batch'));
         $this->db->order_by('tbl_trans_barang.tgl_trans', 'ASC');
-        
+
         $query = $this->db->get();
         // $query_str = $this->db->last_query();
         // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
         return $query->result_array();
     }
 
-    public function cek_data_keluar($kode_barang, $no_batch, $tgl_awal, $tgl_akhir) {
+    public function cek_data_keluar($kode_barang, $no_batch, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('`tbl_pengeluaran`.`tgl_pengeluaran`
                             , `tbl_detail_pengeluaran`.`kode_barang`
                             , SUM(`tbl_detail_pengeluaran`.`jumlah_pengeluaran`) AS `jml_keluar`');
@@ -326,7 +341,8 @@ class Report_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function cetak_report_stok() {
+    public function cetak_report_stok()
+    {
         $sql = "SELECT
                     tbl_pengadaan.tgl_pengadaan,
                     tbl_batch.no_batch,
@@ -355,10 +371,10 @@ class Report_model extends CI_Model {
         } else {
             return array();
         }
-    
     }
-    
-    public function report_pengeluaran1($kode_barang, $tgl_awal, $tgl_akhir) {
+
+    public function report_pengeluaran1($kode_barang, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('tbl_pengeluaran.tgl_pengeluaran,
                            tbl_detail_pengeluaran.kode_barang,
                            tbl_barang.nama_barang,
@@ -379,13 +395,14 @@ class Report_model extends CI_Model {
         $this->db->where('tbl_pengeluaran.tgl_pengeluaran <=', $tgl_akhir);
         $this->db->where('tbl_detail_pengeluaran.kode_barang', $kode_barang);
         $this->db->group_by('tbl_detail_pengeluaran.kode_barang');
-        
+
         $query = $this->db->get();
         return $query->result_array();
-    }                
+    }
 
-    public function report_pengeluaran($kode_barang, $tgl_awal, $tgl_akhir) {
-                $sql = "SELECT
+    public function report_pengeluaran($kode_barang, $tgl_awal, $tgl_akhir)
+    {
+        $sql = "SELECT
                 tbl_trans_barang.tgl_trans,
                 tbl_trans_barang.kode_barang,
                 tbl_barang.nama_barang,
@@ -403,9 +420,7 @@ class Report_model extends CI_Model {
             ORDER BY
                 tbl_trans_barang.tgl_trans ASC";
 
-            $query = $this->db->query($sql, array($tgl_awal, $tgl_akhir, $kode_barang));
-            return $query->result();
-
+        $query = $this->db->query($sql, array($tgl_awal, $tgl_akhir, $kode_barang));
+        return $query->result();
     }
-
 }

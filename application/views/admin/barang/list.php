@@ -134,7 +134,6 @@
                   <div class="col-md-6">
                     <label for="jenis_barang" class="form-label">Jenis Barang</label>
                     <select class="form-select" id="jenis_barang" name="jenis_barang">
-                      <!-- Opsi akan diisi melalui JavaScript -->
                     </select>
                   </div>
                 </div>
@@ -360,117 +359,57 @@
               $('#active').val(response.dataBarang.active);
               $('#kategori_barang').val(response.dataBarang.kategori_barang);
 
+              const idJenis = response.dataBarang.id_jenis;
+              const labelJenis = response.dataBarang.nama_jenis;
+
               const $select = $('#jenis_barang');
 
-              if (!$select.hasClass("select2-hidden-accessible")) {
-                $select.select2({
-                  placeholder: 'Ketik nama jenis',
-                  allowClear: true,
-                  width: '100%',
-                  tags: true,
-                  dropdownParent: $('#modalEditBarang'),
-                  ajax: {
-                    url: '<?= base_url('barang/search_jenis'); ?>',
-                    dataType: 'json',
-                    delay: 250,
-                    data: function(params) {
-                      return {
-                        q: params.term
-                      };
-                    },
-                    processResults: function(data) {
-                      return {
-                        results: data.results
-                      };
-                    },
-                    cache: true
-                  },
-                  minimumInputLength: 2,
-                  createTag: function(params) {
-                    const term = $.trim(params.term);
-                    if (term === '') return null;
-                    return {
-                      id: term,
-                      text: '+ Tambah "' + term + '"',
-                      newOption: true
-                    };
-                  },
-                  templateResult: function(data) {
-                    if (data.newOption) {
-                      return $('<span class="text-success fw-bold">' + data.text + '</span>');
-                    }
-                    return data.text;
-                  },
-                  templateSelection: function(data) {
-                    return data.text || data.nama_jenis || data.id;
-                  }
-                });
-
-                // Event hanya didaftarkan sekali
-                $select.on('select2:select', function(e) {
-                  const val = e.params.data.id;
-                  const isNew = e.params.data.newOption;
-
-                  if (isNew) {
-                    $.ajax({
-                      url: '<?= base_url('barang/tambah') ?>',
-                      type: 'POST',
-                      dataType: 'json',
-                      data: {
-                        nama_jenis: val
-                      },
-                      success: function(res) {
-                        let toastElement, toastBody;
-                        if (res.status === 'success') {
-                          toastElement = document.getElementById('successToast1');
-                          toastBody = toastElement.querySelector('.toast-body');
-                          toastBody.textContent = 'Jenis barang "' + val + '" berhasil ditambahkan.';
-
-                          const newOption = new Option(val, val, true, true);
-                          $select.append(newOption).trigger('change');
-                        } else if (res.status === 'exists') {
-                          toastElement = document.getElementById('errorToast1');
-                          toastBody = toastElement.querySelector('.toast-body');
-                          toastBody.textContent = 'Jenis barang "' + val + '" sudah tersedia.';
-                          $select.val(val).trigger('change');
-                        } else {
-                          toastElement = document.getElementById('errorToast1');
-                          toastBody = toastElement.querySelector('.toast-body');
-                          toastBody.textContent = 'Terjadi kesalahan saat menambahkan.';
-                        }
-
-                        if (toastElement) {
-                          const toast = new bootstrap.Toast(toastElement);
-                          toast.show();
-                        }
-                      },
-                      error: function() {
-                        const toastElement = document.getElementById('errorToast1');
-                        const toastBody = toastElement.querySelector('.toast-body');
-                        toastBody.textContent = 'Tidak dapat terhubung ke server.';
-                        const toast = new bootstrap.Toast(toastElement);
-                        toast.show();
-                      }
-                    });
-                  }
-                });
+              if ($select.data('select2')) {
+                $select.off('select2:open');
+                $select.select2('destroy');
               }
-
-              // Set nilai jenis_barang dari response
-              const jenis = response.dataBarang.jenis_barang;
-              if (jenis) {
-                if ($select.find("option[value='" + jenis + "']").length === 0) {
-                  const newOption = new Option(jenis, jenis, true, true);
-                  $select.append(newOption).trigger('change');
-                } else {
-                  $select.val(jenis).trigger('change');
-                }
-              }
-
-              // Auto-focus saat select dibuka
-              $('#jenis_barang').on('select2:open', () => {
-                document.querySelector('.select2-container--open .select2-search__field').focus();
+              $select.select2({
+                placeholder: 'Pilih / ketik nama jenis',
+                allowClear: true,
+                width: '100%',
+                tags: false,
+                dropdownParent: $('#modalEditBarang'),
+                minimumInputLength: 2,
+                ajax: {
+                  url: '<?= base_url('barang/search_jenis'); ?>',
+                  dataType: 'json',
+                  delay: 250,
+                  data: params => ({
+                    q: params.term
+                  }),
+                  processResults: data => ({
+                    results: (data && data.results) ? data.results : []
+                  }),
+                  cache: true
+                },
+                templateResult: d => d.text || d.nama_jenis || d.id,
+                templateSelection: d => d.text || d.nama_jenis || d.id,
+                escapeMarkup: m => m
               });
+
+              if (idJenis) {
+                if ($select.find('option[value="' + idJenis + '"]').length === 0) {
+                  const opt = new Option(labelJenis || idJenis, idJenis, true, true);
+                  $select.append(opt).trigger('change');
+                } else {
+                  $select.val(idJenis).trigger('change');
+                }
+              } else {
+                $select.val(null).trigger('change');
+              }
+
+              $select.on('select2:open', () => {
+                const el = document.querySelector('.select2-container--open .select2-search__field');
+                if (el) el.focus();
+              });
+            },
+            error: function() {
+              showErrorToast('Terjadi kesalahan saat memuat data.');
             }
           });
         }

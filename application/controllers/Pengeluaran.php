@@ -26,7 +26,8 @@ class Pengeluaran extends CI_Controller
 
     private function updateBadgeCount()
     {
-        $this->cache->save('badge_count', $badgeCount, 300);
+        $count = $this->pengeluaran_model->getPermintaanUnitBelumCount();
+        $this->cache->save('badge_count', $count, 300);
     }
 
     public function getBadgeCountPengeluaran()
@@ -40,21 +41,30 @@ class Pengeluaran extends CI_Controller
         $tab_id = $this->input->post('tab_id');
 
         switch ($tab_id) {
-            case '#navs-pills-top-home':
+            case 'belum':
+            case '#navs-pills-top-home': // biar kompatibel juga kalau ada sisa kode lama
                 $data = $this->pengeluaran_model->getPermintaanUnitBelum();
                 break;
+
+            case 'sudah':
             case '#navs-pills-top-profile':
                 $data = $this->pengeluaran_model->getPermintaanUnitSudah();
                 break;
+
+            case 'tolak':
             case '#navs-pills-top-tolak':
                 $data = $this->pengeluaran_model->getPermintaanUnitTolak();
                 break;
+
             default:
                 $data = [];
                 break;
         }
 
-        echo json_encode(['data' => $data]);
+        // lebih rapi: set header JSON
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode(['data' => $data]));
     }
 
 
@@ -78,7 +88,7 @@ class Pengeluaran extends CI_Controller
 
     public function create()
     {
-        $data['permintaan'] = $this->pengeluaran_model->getPermintaanDetailById($id_permintaan);
+        $data['permintaan'] = $this->pengeluaran_model->getPermintaanDetailById();
 
         $this->load->view('admin/pengeluaran/proses_form', $data);
     }
@@ -113,9 +123,11 @@ class Pengeluaran extends CI_Controller
 
         $modeGudang = '1';
         $modeUnit = '2';
-        $id_unit = $this->session->userdata('id_unit');
+        $data['id_unit'] = $id_unit;
+        $id_unitgudang = $this->session->userdata('id_unit');
         $opname_aktif = $this->opname_model->cekSesiAktifHariIniGudang($modeGudang);
-        $opnameUnitAktif = $this->opname_model->cekSesiAktifHariIni($id_unit, $modeUnit);
+        $opnameUnitGudangAktif = $this->opname_model->cekSesiAktifHariIni($id_unitgudang, $modeUnit);
+        $opnameUnitAktif = $this->opname_model->cekSesiAktifHariIni($data['id_unit'], $modeUnit);
 
 
         $grouped_tabel = [];
@@ -129,6 +141,7 @@ class Pengeluaran extends CI_Controller
             $harga = $cd['harga'];
             $tgl_pengadaan = $cd['tgl_pengadaan'];
             $id_user = $cd['id_user'];
+            $id_unit = $cd['id_unit'];
             $unit_asal = $cd['unit_asal'];
             $id_pengeluaran = $cd['id_pengeluaran'];
 
@@ -136,7 +149,7 @@ class Pengeluaran extends CI_Controller
 
             // $query_str = $this->db->last_query();
             // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
-            // exit();                             
+            // exit();
             if (!empty($data_stok_unit)) {
                 foreach ($data_stok_unit as $ds) {
                     $stok_unit = $ds['stok_unit'];
@@ -151,6 +164,7 @@ class Pengeluaran extends CI_Controller
                         'harga' => $harga,
                         'tgl_pengadaan' => $tgl_pengadaan,
                         'id_user' => $id_user,
+                        'id_unit' => $id_unit,
                         'unit_asal' => $unit_asal,
                         'status' => $status,
                         'id_pengeluaran' => $id_pengeluaran
@@ -167,6 +181,7 @@ class Pengeluaran extends CI_Controller
                     'harga' => $harga,
                     'tgl_pengadaan' => $tgl_pengadaan,
                     'id_user' => $id_user,
+                    'id_unit' => $id_unit,
                     'unit_asal' => $cd['unit_asal'],
                     'status' => NULL,
                     'id_pengeluaran' => NULL
@@ -178,13 +193,19 @@ class Pengeluaran extends CI_Controller
         // var_dump($data);
 
         if ($opname_aktif) {
-            $this->session->set_flashdata('error', 'Tidak dapat melakukan permintaan. Gudang RT sedang melakukan Stok Opname.');
+            $this->session->set_flashdata('error', 'Tidak dapat melakukan pengeluaran. Gudang RT sedang melakukan Stok Opname.');
+            $this->load->view('admin/pengeluaran/proses_form', $data);
+            return;
+        }
+
+        if ($opnameUnitGudangAktif) {
+            $this->session->set_flashdata('error', 'Tidak dapat melakukan pengeluaran. Unit anda sedang melakukan Stok Opname.');
             $this->load->view('admin/pengeluaran/proses_form', $data);
             return;
         }
 
         if ($opnameUnitAktif) {
-            $this->session->set_flashdata('error', 'Tidak dapat melakukan permintaan. Unit anda sedang melakukan Stok Opname.');
+            $this->session->set_flashdata('error', 'Tidak dapat melakukan pengeluaran. Unit yang bersangkutan sedang melakukan Stok Opname.');
             $this->load->view('admin/pengeluaran/proses_form', $data);
             return;
         }
@@ -236,23 +257,168 @@ class Pengeluaran extends CI_Controller
         redirect('pengeluaran/index');
     }
 
+    public function konfirmPermintaanUnit()
+    {
+        $respond = function (array $payload, int $httpCode = 200) {
+            $this->output->set_content_type('application/json')
+                ->set_status_header($httpCode)
+                ->set_output(json_encode($payload));
+            return;
+        };
+
+        $id_permintaan  = $this->input->post('id_permintaan');
+        $tgl_konfirmasi = $this->input->post('tgl_konfirmasi') ?: $this->input->post('tgl_verifikasi');
+        $id_user        = $this->input->post('id_user') ?: $this->session->userdata('id_user');
+        $id_unit        = $this->input->post('id_unit') ?: $this->session->userdata('id_unit');
+
+        $keranjang_json = $this->input->post('keranjang_pengeluaran');
+        $keranjang      = is_string($keranjang_json) ? json_decode($keranjang_json, true) : $keranjang_json;
+
+        if (empty($id_permintaan) || empty($tgl_konfirmasi) || empty($keranjang) || !is_array($keranjang)) {
+            return $respond(['status' => false, 'message' => 'Data kurang (id_permintaan, tgl_konfirmasi, item).'], 400);
+        }
+
+        $modeGudang = '1';
+        $modeUnit = '2';
+        $id_unit_gudang = $this->session->userdata('id_unit');
+        if ($this->opname_model->cekSesiAktifHariIniGudang($modeGudang)) {
+            return $respond(['status' => false, 'message' => 'Tidak dapat memproses. Gudang sedang Stok Opname.'], 409);
+        }
+        if ($this->opname_model->cekSesiAktifHariIni($id_unit_gudang, $modeUnit)) {
+            return $respond(['status' => false, 'message' => 'Tidak dapat memproses. Unit sedang Stok Opname.'], 409);
+        }
+
+        $ts = substr(time(), 0, 5);
+        $id_pengeluaran = 'IPL' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id()) + 1, 5, '0', STR_PAD_LEFT);
+        $id_pn_unit     = 'IPM' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id_penerimaan_unit()) + 1, 5, '0', STR_PAD_LEFT);
+        $id_trans_unit  = 'TRU' . $ts . str_pad(((int)$this->Pengeluaranunit_model->get_last_id_trans_unit()) + 1, 5, '0', STR_PAD_LEFT);
+
+        // Header pengeluaran
+        $data_pengeluaran = [
+            'id_pengeluaran'  => $id_pengeluaran,
+            'id_permintaan'   => $id_permintaan,
+            'tgl_pengeluaran' => $tgl_konfirmasi,
+            'id_user'         => $id_user,
+            'id_unit'        => $id_unit
+        ];
+
+        // Transaksi DB
+        $this->db->trans_begin();
+
+        $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran);
+
+        // Header penerimaan unit
+        $this->pengeluaran_model->insert_penerimaan_unit([
+            'id_pn_unit' => $id_pn_unit,
+            'tgl_masuk'  => $tgl_konfirmasi,
+            'id_user'    => $id_user,
+            'id_unit'    => $id_unit
+        ]);
+
+        if ($ok) {
+            foreach ($keranjang as $it) {
+                $kode = $it['kode_barang'] ?? null;
+                $jml  = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : null;
+                if (!$kode || !is_int($jml)) {
+                    $ok = false;
+                    break;
+                }
+
+                // Stok awal unit & transaksi masuk
+                $stok_awal = (int)$this->Pengeluaranunit_model->viewStokUnit($kode, $id_user);
+                $sisa = $stok_awal + $jml;
+
+                $this->Pengeluaranunit_model->insert_trans_unit([
+                    'id_trans'        => $id_trans_unit,
+                    'id_pn_unit'      => $id_pn_unit,
+                    'tgl_trans'       => $tgl_konfirmasi,
+                    'id_user'         => $id_user,
+                    'id_unit'         => $id_unit,
+                    'stok_awal'       => $stok_awal,
+                    'kode_barang'     => $kode,
+                    'jml_masuk'       => $jml,
+                    'jml_pengeluaran' => 0,
+                    'sisa'            => $sisa
+                ]);
+
+                // Mutasi gudang
+                $this->pengeluaran_model->kurangiStokBatch($kode, $jml, $id_pengeluaran, $tgl_konfirmasi, $id_user, $id_unit);
+                $this->pengeluaran_model->kurangiStokGlobal($kode, $jml);
+
+                // Update status detail permintaan
+                $this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml);
+
+                // Upsert stok unit
+                // $this->pengeluaran_model->insert_or_update_barang_unit([
+                //     'tgl_masuk_unit' => $tgl_konfirmasi,
+                //     'kode_barang'    => $kode,
+                //     'stok_unit'      => $jml,
+                //     'id_user'        => $id_user,
+                //     'id_unit'        => $id_unit
+                // ]);
+
+                // Detail penerimaan unit
+                $this->pengeluaran_model->insert_detail_penerimaan_unit([
+                    'id_pn_unit'  => $id_pn_unit,
+                    'id_user'     => $id_user,
+                    'kode_barang' => $kode,
+                    'jml_masuk'   => $jml,
+                ]);
+            }
+        }
+
+        if (!$ok || !$this->db->trans_status()) {
+            $this->db->trans_rollback();
+            return $respond(['status' => false, 'message' => 'Gagal menyimpan pengeluaran. Periksa stok/validasi.'], 500);
+        }
+
+        $this->db->trans_commit();
+        return $respond([
+            'status' => true,
+            'message' => 'Pengeluaran berhasil diproses.',
+            'data' => [
+                'id_pengeluaran' => $id_pengeluaran,
+                'id_pn_unit' => $id_pn_unit,
+                'tgl' => $tgl_konfirmasi
+            ]
+        ]);
+    }
+
+
     public function proses_pengeluaran()
     {
         $id_permintaan = $this->input->post('id_permintaan');
-        $id_pn_unit = $this->input->post('id_pn_unit');
-        $id_pengeluaran = $this->input->post('id_pengeluaran');
+        // $id_pn_unit = $this->input->post('id_pn_unit');
+        // $id_pengeluaran = $this->input->post('id_pengeluaran');
         $id_trans = $this->input->post('id_trans');
         $tgl_pengeluaran = $this->input->post('tgl_pengeluaran');
         $id_user = $this->input->post('id_user');
         $tgl_trans = $this->input->post('tgl_pengeluaran');
+
         $id_unit = $this->input->post('id_unit');
         $keranjang_pengeluaran = json_decode($this->input->post('keranjang_pengeluaran'), true);
+        $tgl_konfirmasi = $this->input->post('tgl_konfirmasi');
+        $kode_barang = $this->input->post('kode_barang');
+        $jumlah_permintaan = $this->input->post('jumlahPermintaan');
+        $jumlah_disetujui = $this->input->post('jumlahDisetujui');
+
+        $timestamp_part = substr(time(), 0, 5);
+        $last_id = $this->pengeluaran_model->get_last_id();
+        $last_id_penerimaan = $this->pengeluaran_model->get_last_id_penerimaan_unit();
+
+        $next_id = $last_id + 1;
+        $next_id_penerimaan = $last_id_penerimaan + 1;
+        $id_pengeluaran = 'IPL' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
+        $id_pn_unit = 'IPM' . $timestamp_part . str_pad($next_id_penerimaan, 5, '0', STR_PAD_LEFT);
+
         $user_id = $this->session->userdata('id_user');
         $modeGudang = '1';
         $modeUnit = '2';
         $id_unit_gudang = $this->session->userdata('id_unit');
         $opname_aktif = $this->opname_model->cekSesiAktifHariIniGudang($modeGudang);
         $opnameUnitAktif = $this->opname_model->cekSesiAktifHariIni($id_unit_gudang, $modeUnit);
+        $getStatPermintaanBef = $this->pengeluaran_model->getStatPermintaanBef($id_permintaan);
+        $statPermintaan = $getStatPermintaanBef['stat_permintaan'];
 
         if ($opname_aktif) {
             $this->session->set_flashdata('error', 'Tidak dapat memproses pengeluaran. Sedang melakukan Stok Opname.');
@@ -266,76 +432,90 @@ class Pengeluaran extends CI_Controller
             return;
         }
 
-        if (empty($keranjang_pengeluaran)) {
-            $this->session->set_flashdata('error', 'Harap lengkapi semua data pengeluaran.');
-            redirect('pengeluaran/proses/' . $id_permintaan . '/' . $user_id);
-        }
+        if ($statPermintaan == '0') {
+            foreach ($keranjang_pengeluaran as $itemBef) {
+                $kirimKeUnit = $this->pengeluaran_model->updateStatusPermintaanBef($itemBef['id_permintaan'], $itemBef['kode_barang'], $itemBef['jumlah_pengeluaran']);
+            }
+            if ($kirimKeUnit) {
+                $this->session->set_flashdata('success', 'Permintaan disetujui!, berhasil dikirim ke unit!');
+            } else {
+                $this->session->set_flashdata('error', 'Gagal mengirim mengirim data ke unit');
+            }
+            redirect('pengeluaran/index');
+        } else {
 
-        $data_pengeluaran = array(
-            'id_pengeluaran' => $id_pengeluaran,
-            'id_permintaan' => $id_permintaan,
-            'tgl_pengeluaran' => $tgl_pengeluaran,
-            'id_user' => $id_user,
-        );
 
-        $result = $this->pengeluaran_model->simpanDataPengeluaran($keranjang_pengeluaran, $data_pengeluaran);
+            if (empty($keranjang_pengeluaran)) {
+                $this->session->set_flashdata('error', 'Harap lengkapi semua data pengeluaran.');
+                redirect('pengeluaran/proses/' . $id_permintaan . '/' . $user_id);
+            }
 
-        $data_penerimaan_unit = array(
-            'id_pn_unit' => $id_pn_unit,
-            'tgl_masuk' => $tgl_pengeluaran,
-            'id_user' => $id_user
-        );
+            $data_pengeluaran = array(
+                'id_pengeluaran' => $id_pengeluaran,
+                'id_permintaan' => $id_permintaan,
+                'tgl_pengeluaran' => $tgl_konfirmasi,
+                'id_user' => $id_user,
+                'id_unit' => $id_unit
+            );
 
-        $this->pengeluaran_model->insert_penerimaan_unit($data_penerimaan_unit);
+            $result = $this->pengeluaran_model->simpanDataPengeluaran($keranjang_pengeluaran, $data_pengeluaran);
 
-        $timestamp_part = substr(time(), 0, 5);
-        $last_id = $this->Pengeluaranunit_model->get_last_id_trans_unit();
-        $next_id = $last_id + 1;
-        $id_trans_unit = 'TRU' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
+            $data_penerimaan_unit = array(
+                'id_pn_unit' => $id_pn_unit,
+                'tgl_masuk' => $tgl_konfirmasi,
+                'id_user' => $id_user
+            );
 
-        if ($result) {
-            foreach ($keranjang_pengeluaran as $item) {
-                $stok_awal = $this->Pengeluaranunit_model->viewStokUnit($item['kode_barang'], $id_user);
-                $sisa_gabung = $stok_awal + $item['jumlah_pengeluaran'];
+            $this->pengeluaran_model->insert_penerimaan_unit($data_penerimaan_unit);
 
-                $data_trans_unit = array(
-                    'id_trans' => $id_trans_unit,
-                    'id_pn_unit' => $id_pn_unit,
-                    'tgl_trans' => $tgl_pengeluaran,
-                    'id_user' => $id_user,
-                    'id_unit' => $id_unit,
-                    'stok_awal' => $stok_awal,
-                    'kode_barang' => $item['kode_barang'],
-                    'jml_masuk' => $item['jumlah_pengeluaran'],
-                    'jml_pengeluaran' => 0,
-                    'sisa' => $sisa_gabung
-                );
-                $this->Pengeluaranunit_model->insert_trans_unit($data_trans_unit);
+            $timestamp_part = substr(time(), 0, 5);
+            $last_id = $this->Pengeluaranunit_model->get_last_id_trans_unit();
+            $next_id = $last_id + 1;
+            $id_trans_unit = 'TRU' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
 
-                $this->pengeluaran_model->kurangiStokBatch($item['kode_barang'], $item['jumlah_pengeluaran'], $id_pengeluaran, $tgl_pengeluaran);
-                $this->pengeluaran_model->kurangiStokGlobal($item['kode_barang'], $item['jumlah_pengeluaran']);
-                $this->pengeluaran_model->updateStatusPermintaan($item['id_permintaan'], $item['kode_barang'], $item['jumlah_pengeluaran']);
-                $data_barang_unit = array(
-                    'tgl_masuk_unit' => $tgl_pengeluaran,
-                    'kode_barang'  => $item['kode_barang'],
-                    'stok_unit' => $item['jumlah_pengeluaran'],
-                    'id_user' => $item['id_user'],
-                    'id_unit' => $id_unit,
-                );
+            if ($result) {
+                foreach ($keranjang_pengeluaran as $item) {
+                    $stok_awal = $this->Pengeluaranunit_model->viewStokUnit($item['kode_barang'], $id_user);
+                    $sisa_gabung = $stok_awal + $item['jumlahDisetujui'];
 
-                $this->pengeluaran_model->insert_or_update_barang_unit($data_barang_unit);
+                    $data_trans_unit = array(
+                        'id_trans' => $id_trans_unit,
+                        'id_pn_unit' => $id_pn_unit,
+                        'tgl_trans' => $tgl_konfirmasi,
+                        'id_user' => $id_user,
+                        'id_unit' => $id_unit,
+                        'stok_awal' => $stok_awal,
+                        'kode_barang' => $item['kode_barang'],
+                        'jml_masuk' => $item['jumlahDisetujui'],
+                        'jml_pengeluaran' => 0,
+                        'sisa' => $sisa_gabung
+                    );
+                    $this->Pengeluaranunit_model->insert_trans_unit($data_trans_unit);
 
-                $data_detail_penerimaan_unit = array(
-                    'id_pn_unit' => $id_pn_unit,
-                    'id_user' => $id_user,
-                    'kode_barang' => $item['kode_barang'],
-                    'jml_masuk' => $item['jumlah_pengeluaran'],
-                );
+                    $this->pengeluaran_model->kurangiStokBatch($item['kode_barang'], $item['jumlahDisetujui'], $id_pengeluaran, $tgl_konfirmasi);
+                    $this->pengeluaran_model->kurangiStokGlobal($item['kode_barang'], $item['jumlahDisetujui']);
+                    $this->pengeluaran_model->updateStatusPermintaan($item['id_permintaan'], $item['kode_barang'], $item['jumlahDisetujui']);
+                    $data_barang_unit = array(
+                        'tgl_masuk_unit' => $tgl_konfirmasi,
+                        'kode_barang'  => $item['kode_barang'],
+                        'stok_unit' => $item['jumlahDisetujui'],
+                        'id_user' => $item['id_user'],
+                        'id_unit' => $id_unit,
+                    );
 
-                $this->pengeluaran_model->insert_detail_penerimaan_unit($data_detail_penerimaan_unit);
+                    $this->pengeluaran_model->insert_or_update_barang_unit($data_barang_unit);
+
+                    $data_detail_penerimaan_unit = array(
+                        'id_pn_unit' => $id_pn_unit,
+                        'id_user' => $id_user,
+                        'kode_barang' => $item['kode_barang'],
+                        'jml_masuk' => $item['jumlahDisetujui'],
+                    );
+
+                    $this->pengeluaran_model->insert_detail_penerimaan_unit($data_detail_penerimaan_unit);
+                }
             }
         }
-
         if ($result) {
             $this->session->set_flashdata('success', 'Data pengeluaran berhasil disimpan.');
         } else {

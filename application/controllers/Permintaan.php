@@ -18,7 +18,7 @@ class Permintaan extends CI_Controller
     }
 
     // PERMINTAAN UNIT
-    public function index_unit()
+    public function index_unit1()
     {
         $user_id = $this->session->userdata('id_user');
         $id_unit = $this->session->userdata('id_unit');
@@ -68,6 +68,24 @@ class Permintaan extends CI_Controller
         }
     }
 
+    public function index_unit()
+    {
+        $id_akses = $this->session->userdata('id_akses');
+        $level = $this->session->userdata('level');
+        if ($id_akses == '6') {
+            $this->load->view('unit/permintaan/list_verif');
+        } elseif ($level == 'Unit' || $id_akses == '3') {
+            $this->index_unit1();
+        } else {
+            $this->index_unit1();
+        }
+    }
+
+    public function penerimaanUnit()
+    {
+        $this->load->view('unit/permintaan/list_penerimaan');
+    }
+
 
     public function create()
     {
@@ -105,6 +123,7 @@ class Permintaan extends CI_Controller
     {
         $term = $this->input->get('q');
 
+        $this->db->where('active', 'Y');
         $this->db->where('stok_global >', 0);
         $this->db->like('nama_barang', $term);
         $this->db->or_like('kode_barang', $term);
@@ -130,16 +149,112 @@ class Permintaan extends CI_Controller
         echo json_encode($data);
     }
 
-    public function store()
+    public function search_barang_permintaanSukuCadang()
     {
-        $data['barang_permintaan'] = $this->barang_model->get_all_barang();
-        $data['user'] = $this->session->userdata('id_user');
-        $user_id = $this->session->userdata('id_user');
+        $term = $this->input->get('q', true);
+
+        $this->db->from('tbl_barang');
+        $this->db->where('active', 'Y');
+        $this->db->where('stok_global >', 0);
+
+        $this->db->where('LOWER(jenis_barang) =', 'suku cadang');
+
+        if (!empty($term)) {
+            $this->db->group_start()
+                ->like('nama_barang', $term)
+                ->or_like('kode_barang', $term)
+                ->group_end();
+        }
+
+        $this->db->order_by('nama_barang', 'ASC');
+        $this->db->limit(20);
+
+        $barang = $this->db->get()->result();
+
+        $results = [];
+        foreach ($barang as $b) {
+            $results[] = [
+                'id'   => $b->kode_barang,
+                'text' => $b->nama_barang . ' (' . $b->satuan . ')'
+            ];
+        }
+
+        echo json_encode(['results' => $results]);
+    }
+
+
+    public function simpanPermintaanSukuCadang()
+    {
+        $unit    = $this->input->post('unit', true);
+        $tgl     = $this->input->post('tgl_permintaanSK', true); // format d-m-Y dari view
+        $kodes   = $this->input->post('kode_barang');            // array
+        $jumlahs = $this->input->post('jumlah_permintaan');      // array
+
+        if (!is_array($kodes) || !is_array($jumlahs) || count($kodes) === 0) {
+            echo json_encode(['status' => false, 'message' => 'Data kosong']);
+            return;
+        }
+
         $timestamp_part = substr(time(), 0, 5);
         $last_id = $this->permintaan_model->get_last_id();
 
         $next_id = $last_id + 1;
-        $data['id_permintaan'] = 'IPR' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
+        $id_permintaan = 'IPR' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
+
+        // convert tgl ke Y-m-d
+        $tgl_sql = date('Y-m-d', strtotime(str_replace('/', '-', $tgl)));
+
+        $this->db->trans_start();
+
+        // 1) buat header permintaan baru (kategori suku cadang)
+        // $header = [
+        //     'id_permintaan'  => uniqid('SK'),     // atau pakai sequence
+        //     'tgl_permintaan' => $tgl_sql,
+        //     'id_unit'        => $this->session->userdata('id_unit'),
+        //     'id_user'        => $this->session->userdata('id_user'),
+        //     'jenis'          => 'Suku Cadang',
+        //     'stat_permintaan' => 3, // mis. 3 = belum verif
+        // ];
+        // $this->db->insert('tbl_detail_permintaan', $header);
+        // $id_permintaan = $header['id_permintaan'];
+
+        // 2) insert detail
+        foreach ($kodes as $i => $kode) {
+            $qty = isset($jumlahs[$i]) ? (int)$jumlahs[$i] : 0;
+            if ($qty <= 0) continue;
+            $this->db->insert('tbl_detail_permintaan', [
+                'id_permintaan'     => $id_permintaan,
+                'kode_barang'       => $kode,
+                'jumlah_permintaan' => $qty,
+                'tgl_permintaan'    => $tgl_sql,
+                'id_unit'           => $this->session->userdata('id_unit'),
+                'id_user'           => $this->session->userdata('id_user'),
+                'status'            => 'belum',
+                'stat_opname'       => 0,
+                'stat_permintaan'   => 3
+            ]);
+        }
+
+        $this->db->trans_complete();
+        $ok = $this->db->trans_status();
+
+        echo json_encode([
+            'status' => $ok,
+        ]);
+    }
+
+
+
+    public function store()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $permintaan_belum_diproses = $this->permintaan_model->getBelumDiprosesByUser($id_unit);
+
+        $data['barang_permintaan'] = $this->barang_model->get_all_barang();
+        $data['user'] = $this->session->userdata('id_user');
+
+        $user_id = $this->session->userdata('id_user');
+
 
         $tanggal_permintaan = $this->input->post('tgl_permintaan');
         $today = date('Y-m-d');
@@ -149,6 +264,12 @@ class Permintaan extends CI_Controller
         $id_unit = $this->session->userdata('id_unit');
         $opname_aktif = $this->opname_model->cekSesiAktifHariIniGudang($modeGudang);
         $opnameUnitAktif = $this->opname_model->cekSesiAktifHariIni($id_unit, $modeUnit);
+
+        if ($permintaan_belum_diproses > 0) {
+            $this->session->set_flashdata('error', 'Tidak dapat melakukan permintaan! Anda memiliki permintaan yang belum diproses!!');
+            $this->load->view('unit/permintaan/input_form', $data);
+            return;
+        }
 
         if ($opname_aktif) {
             $this->session->set_flashdata('error', 'Tidak dapat melakukan permintaan. Gudang RT sedang melakukan Stok Opname.');
@@ -168,11 +289,16 @@ class Permintaan extends CI_Controller
             return;
         } else {
             $detail_permintaan = $this->input->post('detail_permintaan');
-            $id_permintaan = $this->input->post('id_permintaan');
+            $timestamp_part = substr(time(), 0, 5);
+            $last_id = $this->permintaan_model->get_last_id();
+
+            $next_id = $last_id + 1;
+            $id_permintaan = 'IPR' . $timestamp_part . str_pad($next_id, 5, '0', STR_PAD_LEFT);
             $id_unit = $this->input->post('id_unit');
             $status = 'belum';
+            $status_verif = '1'; //1 tu belum verifikasi kepala unit
             $stat_opname = '0';
-            $stat_permintaan = '0';
+            $stat_permintaan = '3';
 
             if (empty($detail_permintaan)) {
                 $this->session->set_flashdata('error', 'Tambah barang terlebih dahulu!.');
@@ -188,14 +314,330 @@ class Permintaan extends CI_Controller
                         'id_user' => $user_id,
                         'id_unit' => $id_unit,
                         'status' => $status,
+                        'status_verif' => $status_verif,
                         'stat_opname' => $stat_opname,
                         'stat_permintaan' => $stat_permintaan
                     );
                     $this->permintaan_model->insert_detail_permintaan($data_permintaan);
                 }
             }
-            $this->session->set_flashdata('success', 'Data permintaan berhasil disimpan!.');
+            $this->session->set_flashdata('success', 'Data permintaan berhasil disimpan!. Menunggu konfirmasi kepala unit!');
             redirect('permintaan/index_unit');
+        }
+    }
+
+    public function getDataPermintaanUnitVerif()
+    {
+        $list = $this->permintaan_model->getPermintaanVerifDatatable();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $permintaanverif) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            if ($permintaanverif->stat_permintaan == '3') {
+                $row['view'] = '
+                                <a href="javascript:void(0)"  onclick="viewPermintaanVerif(\'' . $permintaanverif->id_permintaan . '\')">
+                                    <strong>' . $permintaanverif->id_permintaan . '</strong>
+                                </a>
+                            ';
+            } else {
+                $row['view'] = '
+                                <a href="javascript:void(0)"  onclick="viewPermintaan(\'' . $permintaanverif->id_permintaan . '\')">
+                                    <strong>' . $permintaanverif->id_permintaan . '</strong>
+                                </a>
+                            ';
+            }
+            $row['tgl_permintaan'] = date('d-m-Y', strtotime($permintaanverif->tgl_permintaan));
+            $row['jumlah_permintaan'] = $permintaanverif->jumlah_permintaan;
+
+            if ($permintaanverif->status == 'sudah') {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_bukti_pengeluaran/1/' . $permintaanverif->id_unit . '/' . $permintaanverif->id_pengeluaran . '/' . $permintaanverif->tgl_pengeluaran) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+
+                                ';
+            } else {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_permintaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+            }
+            if ($permintaanverif->stat_permintaan == '1') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda sudah diproses!!\');"><i class="bx bxs-check-shield bx-flashing-hover"></i>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '2') {
+
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda tidak disetujui oleh gudang rumah tangga!!\');">
+                                    <i class="bx bxs-shield-x bx-flashing-hover"></i>
+                                    </span>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '3') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '4') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan sudah disetujui, menunggu Konfirmasi Penerimaan Unit\');"><i class="fa-solid fa-hourglass-start"></i></span>
+                                ';
+            } else {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Mohon Tunggu! Permintaan anda sedang diproses oleh gudang rumah tangga!!\');">
+                                        <i class="bx bxs-up-arrow-circle bx-fade-up"></i>
+                                    </span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            }
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->permintaan_model->countAllPermintaanVerif(),
+            "recordsFiltered" => $this->permintaan_model->countFilteredPermintaanVerif(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+    public function getDataPermintaanUnitKonfirm()
+    {
+        $list = $this->permintaan_model->getPermintaanKonfirmDatatable();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $permintaanverif) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            if ($permintaanverif->stat_permintaan == '4') {
+                $row['view'] = '
+                                <a href="javascript:void(0)"  onclick="viewPermintaanVerif(\'' . $permintaanverif->id_permintaan . '\')">
+                                    <strong>' . $permintaanverif->id_permintaan . '</strong>
+                                </a>
+                            ';
+            } else {
+                $row['view'] = '<strong>' . $permintaanverif->id_permintaan . '</strong>';
+            }
+            $row['tgl_permintaan'] = date('d-m-Y', strtotime($permintaanverif->tgl_permintaan));
+            $row['jumlah_permintaan'] = $permintaanverif->jumlah_permintaan;
+
+            if ($permintaanverif->status == 'sudah') {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_bukti_pengeluaran/1/' . $permintaanverif->id_unit . '/' . $permintaanverif->id_pengeluaran . '/' . $permintaanverif->tgl_pengeluaran) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+
+                                ';
+            } else {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_permintaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+            }
+            if ($permintaanverif->stat_permintaan == '1') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda sudah diproses!!\');"><i class="bx bxs-check-shield bx-flashing-hover"></i>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '2') {
+
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda tidak disetujui oleh gudang rumah tangga!!\');">
+                                    <i class="bx bxs-shield-x bx-flashing-hover"></i>
+                                    </span>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '3') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '4') {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan disetujui, mohon konfirmasi penerimaan barang\');"><i class="fa-solid fa-hourglass-start"></i></span>
+                                ';
+            } else {
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Mohon Tunggu! Permintaan anda sedang diproses oleh gudang rumah tangga!!\');">
+                                        <i class="bx bxs-up-arrow-circle bx-fade-up"></i>
+                                    </span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            }
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->permintaan_model->countAllPermintaanVerif(),
+            "recordsFiltered" => $this->permintaan_model->countFilteredPermintaanVerif(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+    public function viewVerifPermintaan()
+    {
+        $id_permintaan = $this->input->post('id_permintaan');
+        $detail_permintaan = $this->permintaan_model->get_detail_permintaanVerif($id_permintaan);
+        $barang_permintaan = $this->permintaan_model->get_detail_permintaan_with_stok($id_permintaan);
+
+        echo json_encode([
+            'detail_permintaan' => $detail_permintaan,
+            'barang_permintaan' => $barang_permintaan
+        ]);
+    }
+
+    public function getEditPermintaan()
+    {
+        $id_permintaan = $this->input->post('id_permintaan');
+        $detail_permintaan = $this->permintaan_model->get_detail_permintaan($id_permintaan);
+        $permintaan = $this->permintaan_model->get_permintaan_by_id($id_permintaan);
+        echo json_encode([
+            'detail_permintaan' => $detail_permintaan,
+            'permintaan' => $permintaan
+        ]);
+    }
+
+    public function simpanEditPermintaan()
+    {
+        $id_permintaan = $this->input->post('id_permintaan');
+
+        // Existing rows
+        $ids  = $this->input->post('id_detail');            // array
+        $qtys = $this->input->post('jumlah_permintaan');    // array
+
+        // Staged delete
+        $hapus = $this->input->post('hapus_detail');        // array
+
+        // New rows
+        $new_kodes = $this->input->post('new_kode_barang');        // array
+        $new_qtys  = $this->input->post('new_jumlah_permintaan');  // array
+
+        if (!$id_permintaan) {
+            echo json_encode(['status' => false, 'message' => 'id_permintaan wajib']);
+            return;
+        }
+
+        // Header (untuk id_user, id_unit saat insert baru)
+        $header = $this->permintaan_model->get_permintaan_by_id($id_permintaan);
+        if (!$header) {
+            echo json_encode(['status' => false, 'message' => 'Permintaan tidak ditemukan']);
+            return;
+        }
+
+        $hapusSet = [];
+        if (is_array($hapus)) foreach ($hapus as $h) $hapusSet[(int)$h] = true;
+
+        $this->db->trans_start();
+
+        // 1) HAPUS yang ditandai
+        if (!empty($hapusSet)) {
+            $this->permintaan_model->delete_detail_by_ids(array_keys($hapusSet));
+        }
+
+        // 2) UPDATE jumlah untuk existing (skip yang dihapus)
+        if (is_array($ids) && is_array($qtys)) {
+            foreach ($ids as $i => $id_detail) {
+                $id_detail = (int)$id_detail;
+                if (isset($hapusSet[$id_detail])) continue;
+                $jml = isset($qtys[$i]) ? (int)$qtys[$i] : 0;
+                $this->permintaan_model->update_jumlah_by_id($id_detail, $jml);
+            }
+        }
+
+        // 3) INSERT/UPSERT baris BARU
+        if (is_array($new_kodes) && is_array($new_qtys)) {
+            foreach ($new_kodes as $i => $kode) {
+                $kode = trim($kode);
+                if ($kode === '') continue;
+                $jml = isset($new_qtys[$i]) ? (int)$new_qtys[$i] : 0;
+                if ($jml <= 0) continue;
+                // upsert: jika sudah ada kombinasi (id_permintaan, kode_barang) → replace jumlah
+                $this->permintaan_model->upsert_detail(
+                    $id_permintaan,
+                    $kode,
+                    $jml,
+                    $header['id_user'],
+                    $header['id_unit']
+                );
+            }
+        }
+
+        $this->db->trans_complete();
+        $ok = $this->db->trans_status();
+
+        // Ambil ulang list terbaru untuk refresh tabel
+        $detail = $this->permintaan_model->get_detail_permintaan($id_permintaan);
+
+        echo json_encode(['status' => $ok, 'detail_permintaan' => $detail]);
+    }
+
+    public function viewKonfirmPermintaan()
+    {
+        $id_permintaan = $this->input->post('id_permintaan');
+        $detail_permintaan = $this->permintaan_model->get_detail_permintaanKonfirm($id_permintaan);
+        $barang_permintaan = $this->permintaan_model->get_detail_permintaan_with_stok_konfirm($id_permintaan);
+
+        echo json_encode([
+            'detail_permintaan' => $detail_permintaan,
+            'barang_permintaan' => $barang_permintaan
+        ]);
+    }
+
+    public function updateVerifPermintaan()
+    {
+        $id_user = $this->session->userdata('id_user');
+        $id_permintaan     = $this->input->post('id_permintaan');
+        $jumlahPermintaan  = $this->input->post('jumlahPermintaan');
+        $kode_barang       = $this->input->post('kode_barang');
+        $id_detail         = $this->input->post('id');
+        $hapus             = $this->input->post('hapus') ?? [];
+
+        $tgl_verifikasi = date('Y-m-d H:i:s');
+
+        $this->db->trans_start();
+
+        if (!empty($hapus)) {
+            $this->db->where_in('id', $hapus);
+            $this->db->delete('tbl_detail_permintaan');
+        }
+
+        if (!empty($id_detail)) {
+            foreach ($id_detail as $key => $id) {
+                $this->db->where('id', $id);
+                $this->db->update('tbl_detail_permintaan', [
+                    'jumlah_permintaan' => $jumlahPermintaan[$key],
+                    'verif_at'   => $tgl_verifikasi,
+                    'id_user_verif' => $id_user,
+                    'stat_permintaan' => '0',
+                    'status_verif' => '0'
+                ]);
+            }
+        }
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status()) {
+            echo json_encode(['status' => true]);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal verifikasi']);
         }
     }
 
@@ -212,6 +654,8 @@ class Permintaan extends CI_Controller
         $data['permintaan'] = $this->permintaan_model->get_permintaan_by_id($id_permintaan);
         $this->load->view('unit/permintaan/detail_form', $data);
     }
+
+
 
     public function update()
     {

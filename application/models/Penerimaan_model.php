@@ -185,205 +185,128 @@ class Penerimaan_model extends CI_Model
         return $data;
     }
 
-    public function getDatatablePenerimaan($postData = null)
+    public function getDatatablePenerimaan($postData)
     {
+        $draw           = (int)($postData['draw'] ?? 1);
+        $start          = (int)($postData['start'] ?? 0);
+        $length         = (int)($postData['length'] ?? 10);
+        $orderColIdx    = (int)($postData['order'][0]['column'] ?? 0);
+        $orderDir       = (($postData['order'][0]['dir'] ?? 'desc') === 'asc') ? 'ASC' : 'DESC';
+        $searchValue    = trim($postData['search']['value'] ?? '');
+        $fromDate       = $postData['startDate'] ?? null;
+        $toDate         = $postData['endDate'] ?? null;
+        $kodeBarang     = trim($postData['kode_barang'] ?? '');
 
+        // Map kolom DataTables -> kolom DB
+        $columnsMap = [
+            'nomor'            => 't.id_trans',
+            'kode_barang'      => 't.kode_barang',
+            'nama_barang'      => 'b.nama_barang',
+            'tgl_trans'        => 't.tgl_trans',
+            'stok_awal'        => 't.stok_batch',
+            'jml_masuk'        => 't.jml_masuk',
+            'jml_pengeluaran'  => 't.jml_pengeluaran',
+            'sisa'             => 't.sisa',
+            'no_batch'         => 't.no_batch',
+            'keterangan'       => 't.jenis_trans',
+        ];
+        $columnName = $postData['columns'][$orderColIdx]['data'] ?? 'tgl_trans';
+        $orderByCol = $columnsMap[$columnName] ?? 't.tgl_trans';
 
-        $response = array();
+        // ===== Base builder (DARI tbl_trans_barang sebagai sumber utama) =====
+        $base = $this->db->from('tbl_trans_barang t')
+            ->join('tbl_barang b', 'b.kode_barang = t.kode_barang', 'left');
 
-        $draw = $postData['draw'];
-        $start = $postData['start'];
-        $rowperpage = $postData['length'];
-        $columnIndex = $postData['order'][0]['column'];
-        $columnName = $postData['columns'][$columnIndex]['data'];
-        $columnSortOrder = $postData['order'][0]['dir'];
-        $searchValue = $postData['search']['value'];
-        $searchByFromdate = $postData['startDate'];
-        $searchByTodate = $postData['endDate'];
-        $searchByKodeBarang = $postData['kode_barang'];
+        // ===== recordsTotal (tanpa filter cari/tanggal/kode) =====
+        $totalRecords = (clone $base)->count_all_results();
 
-        $searchQuery = "1=1";
-        if ($searchValue != '') {
-            $searchQuery = " (tbl_barang.kode_barang LIKE '%" . $searchValue . "%' OR  
-                            tbl_barang.nama_barang LIKE '%" . $searchValue . "%' OR
-                            tbl_trans_barang.no_batch LIKE '%" . $searchValue . "%') ";
+        // ===== Terapkan filter (tanggal, kode_barang, global search) =====
+        $filtered = clone $base;
+
+        if (!empty($fromDate)) {
+            $filtered->where('t.tgl_trans >=', $fromDate);
+        }
+        if (!empty($toDate)) {
+            // kalau tgl_trans DATETIME, pakai end-of-day
+            $filtered->where('t.tgl_trans <=', $toDate . ' 23:59:59');
+        }
+        if ($kodeBarang !== '') {
+            $filtered->where('t.kode_barang', $kodeBarang);
+        }
+        if ($searchValue !== '') {
+            $filtered->group_start()
+                ->like('b.kode_barang', $searchValue)
+                ->or_like('b.nama_barang', $searchValue)
+                ->or_like('t.no_batch', $searchValue)
+                ->group_end();
         }
 
+        // ===== recordsFiltered (semua filter diterapkan) =====
+        $recordsFiltered = (clone $filtered)->count_all_results();
 
-        $searchQueryDate = "";
-        if (!empty($searchByFromdate) && !empty($searchByTodate)) {
-            $searchQueryDate = " AND tbl_trans_barang.tgl_trans BETWEEN '$searchByFromdate' AND '$searchByTodate'";
-        }
+        // ===== Data query (select kolom + order + limit/offset) =====
+        $select = 't.kode_barang, b.nama_barang, t.tgl_trans, t.jenis_trans,
+               t.stok_batch AS stok_awal, t.jml_masuk, t.jml_pengeluaran, t.sisa,
+               t.no_batch, t.id_trans AS id';
 
-        $searchQueryKodeBarang = "";
-        if (!empty($searchByKodeBarang)) {
-            $searchQueryKodeBarang = " AND tbl_barang.kode_barang = '$searchByKodeBarang'";
-        }
+        $dataQuery = (clone $filtered)->select($select)
+            ->order_by($orderByCol, $orderDir);
 
-        ## Total number of records without filtering
-        $query1 = $this->db->query("SELECT
-                                        `tbl_barang`.`kode_barang`
-                                        , `tbl_barang`.`nama_barang`
-                                        , `tbl_trans_barang`.`tgl_trans`  
-                                        , `tbl_trans_barang`.`jenis_trans`
-                                        , `tbl_trans_barang`.`stok_batch` AS `stok_awal`
-                                        , `tbl_trans_barang`.`jml_masuk`
-                                        , `tbl_trans_barang`.`jml_pengeluaran`
-                                        , `tbl_trans_barang`.`sisa`
-                                        , `tbl_trans_barang`.`no_batch`
-                                        , `tbl_trans_barang`.`id`
-                                    FROM
-                                        `tbl_batch`
-                                        LEFT JOIN `tbl_barang` 
-                                            ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
-                                        LEFT JOIN `tbl_trans_barang` 
-                                            ON (`tbl_trans_barang`.`kode_barang` = `tbl_barang`.`kode_barang`) AND (`tbl_trans_barang`.`no_batch` = `tbl_batch`.`no_batch`)
-                                        LEFT JOIN `tbl_pengeluaran` 
-                                            ON (`tbl_pengeluaran`.`id_pengeluaran` = `tbl_trans_barang`.`id_pengeluaran`)
-                                        LEFT JOIN `tbl_detail_pengeluaran` 
-                                            ON (`tbl_detail_pengeluaran`.`id_pengeluaran` = `tbl_pengeluaran`.`id_pengeluaran`)
-                                    GROUP BY `tbl_trans_barang`.`id`
-                                    ORDER BY tbl_trans_barang.tgl_trans DESC");
-        $result1 = $query1->result_array();
-        $totalRecords = count($result1);
-
-        ## Total number of record with filtering
-        $query2 = $this->db->query("SELECT
-                                        `tbl_barang`.`kode_barang`
-                                        , `tbl_barang`.`nama_barang`
-                                        , `tbl_trans_barang`.`tgl_trans`  
-                                        , `tbl_trans_barang`.`jenis_trans`  
-                                        , `tbl_trans_barang`.`stok_batch` AS `stok_awal`
-                                        , `tbl_trans_barang`.`jml_masuk`
-                                        , `tbl_trans_barang`.`jml_pengeluaran`
-                                        , `tbl_trans_barang`.`sisa`
-                                        , `tbl_trans_barang`.`no_batch`
-                                        , `tbl_trans_barang`.`id`
-                                    FROM
-                                        `tbl_batch`
-                                        LEFT JOIN `tbl_barang` 
-                                            ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
-                                        LEFT JOIN `tbl_trans_barang` 
-                                            ON (`tbl_trans_barang`.`kode_barang` = `tbl_barang`.`kode_barang`) AND (`tbl_trans_barang`.`no_batch` = `tbl_batch`.`no_batch`)
-                                        LEFT JOIN `tbl_pengeluaran` 
-                                            ON (`tbl_pengeluaran`.`id_pengeluaran` = `tbl_trans_barang`.`id_pengeluaran`)
-                                        LEFT JOIN `tbl_detail_pengeluaran` 
-                                            ON (`tbl_detail_pengeluaran`.`id_pengeluaran` = `tbl_pengeluaran`.`id_pengeluaran`)
-                                     WHERE $searchQuery
-                                    GROUP BY `tbl_trans_barang`.`id`
-                                    ORDER BY tbl_trans_barang.tgl_trans DESC");
-        $result2 = $query2->result_array();
-        $totalRecordwithFilter = count($result2);
-
-
-        ## Fetch records
-        if ($searchQuery != '') {
-            $records = $this->db->query("SELECT
-                                            `tbl_barang`.`kode_barang`
-                                            , `tbl_barang`.`nama_barang`
-                                            , `tbl_trans_barang`.`tgl_trans`    
-                                            , `tbl_trans_barang`.`jenis_trans`
-                                            , `tbl_trans_barang`.`stok_batch` AS `stok_awal`
-                                            , `tbl_trans_barang`.`jml_masuk`
-                                            , `tbl_trans_barang`.`jml_pengeluaran`
-                                            , `tbl_trans_barang`.`sisa`
-                                            , `tbl_trans_barang`.`no_batch`
-                                            , `tbl_trans_barang`.`id`
-                                        FROM
-                                            `tbl_batch`
-                                            LEFT JOIN `tbl_barang` 
-                                                ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
-                                            LEFT JOIN `tbl_trans_barang` 
-                                                ON (`tbl_trans_barang`.`kode_barang` = `tbl_barang`.`kode_barang`) AND (`tbl_trans_barang`.`no_batch` = `tbl_batch`.`no_batch`)
-                                            LEFT JOIN `tbl_pengeluaran` 
-                                                ON (`tbl_pengeluaran`.`id_pengeluaran` = `tbl_trans_barang`.`id_pengeluaran`)
-                                            LEFT JOIN `tbl_detail_pengeluaran` 
-                                                ON (`tbl_detail_pengeluaran`.`id_pengeluaran` = `tbl_pengeluaran`.`id_pengeluaran`)
-                                        WHERE $searchQuery $searchQueryDate $searchQueryKodeBarang
-                                        GROUP BY `tbl_trans_barang`.`id`
-                                        ORDER BY tbl_trans_barang.tgl_trans DESC
-                                        LIMIT $rowperpage OFFSET $start");
-            $records = $records->result();
+        // Hanya pasang LIMIT/OFFSET jika length != -1
+        if ($length !== -1) {
+            $dataQuery->limit($length, $start);
         } else {
-            $records = $this->db->query("SELECT
-                                            `tbl_barang`.`kode_barang`
-                                            , `tbl_barang`.`nama_barang`
-                                            , `tbl_trans_barang`.`tgl_trans`  
-                                            , `tbl_trans_barang`.`jenis_trans`  
-                                            , `tbl_trans_barang`.`stok_batch` AS `stok_awal`
-                                            , `tbl_trans_barang`.`jml_masuk`
-                                            , `tbl_trans_barang`.`jml_pengeluaran`
-                                            , `tbl_trans_barang`.`sisa`
-                                            , `tbl_trans_barang`.`no_batch`
-                                            , `tbl_trans_barang`.`id`
-                                        FROM
-                                            `tbl_batch`
-                                            LEFT JOIN `tbl_barang` 
-                                                ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
-                                            LEFT JOIN `tbl_trans_barang` 
-                                                ON (`tbl_trans_barang`.`kode_barang` = `tbl_barang`.`kode_barang`) AND (`tbl_trans_barang`.`no_batch` = `tbl_batch`.`no_batch`)
-                                            LEFT JOIN `tbl_pengeluaran` 
-                                                ON (`tbl_pengeluaran`.`id_pengeluaran` = `tbl_trans_barang`.`id_pengeluaran`)
-                                            LEFT JOIN `tbl_detail_pengeluaran` 
-                                                ON (`tbl_detail_pengeluaran`.`id_pengeluaran` = `tbl_pengeluaran`.`id_pengeluaran`)
-                                        WHERE $searchQuery $searchQueryDate $searchQueryKodeBarang
-                                        GROUP BY `tbl_trans_barang`.`id`
-                                        ORDER BY tbl_trans_barang.tgl_trans DESC
-                                        LIMIT $rowperpage OFFSET $start");
-            $records = $records->result();
+            // untuk keamanan performa, kamu bisa set batas maksimum di sini jika perlu
+            // $dataQuery->limit(50000);
         }
 
-        $nomor = 0;
-        $data = array();
-        foreach ($records as $record) {
+        $rows = $dataQuery->get()->result();
+
+        // ===== Transformasi baris -> data DataTables =====
+        $data   = [];
+        $nomor  = $start; // nomor urut per halaman
+        foreach ($rows as $r) {
             $nomor++;
-            $delete = '';
-            $ket = '';
-            if ($record->jenis_trans == 1) {
-                $ket = 'Barang Masuk';
-            } elseif ($record->jenis_trans == 2) {
-                $ket = 'Barang Keluar';
-            } elseif ($record->jenis_trans == 3) {
-                $ket = 'Stok Opname';
-            }
 
-            $stok_awal = '';
-            $stok_akhir = '';
-            if ($record->jml_masuk > 0) {
-                $stok_awal = '0';
-                $stok_akhir = $stok_awal + $record->jml_masuk - $record->jml_pengeluaran;
+            // Keterangan jenis_trans
+            if ($r->jenis_trans == 1)       $ket = 'Barang Masuk';
+            else if ($r->jenis_trans == 2)  $ket = 'Barang Keluar';
+            else if ($r->jenis_trans == 3)  $ket = 'Stok Opname';
+            else if ($r->jenis_trans == 4)  $ket = 'Barang Retur';
+            else                            $ket = '';
+
+            // Stok awal/akhir (logika seperti kodenya)
+            if ((int)$r->jml_masuk > 0) {
+                $stok_awal  = 0;
+                $stok_akhir = $stok_awal + (int)$r->jml_masuk - (int)$r->jml_pengeluaran;
             } else {
-                $stok_awal = $record->stok_awal;
-                $stok_akhir = $record->sisa;
+                $stok_awal  = (int)$r->stok_awal;
+                $stok_akhir = (int)$r->sisa;
             }
 
-
-
-            $data[] = array(
-                "nomor" => $nomor,
-                "kode_barang" => $record->kode_barang,
-                "nama_barang" => $record->nama_barang,
-                "tgl_trans" => $record->tgl_trans,
-                "stok_awal" => $stok_awal,
-                "jml_masuk" => $record->jml_masuk,
-                "jml_pengeluaran" => $record->jml_pengeluaran,
-                "sisa" => $stok_akhir,
-                "no_batch" => $record->no_batch,
-                "keterangan" => $ket,
-            );
+            $data[] = [
+                'nomor'           => $nomor,
+                'kode_barang'     => $r->kode_barang,
+                'nama_barang'     => $r->nama_barang,
+                'tgl_trans'       => $r->tgl_trans,
+                'stok_awal'       => $stok_awal,
+                'jml_masuk'       => (int)$r->jml_masuk,
+                'jml_pengeluaran' => (int)$r->jml_pengeluaran,
+                'sisa'            => $stok_akhir,
+                'no_batch'        => $r->no_batch,
+                'keterangan'      => $ket,
+            ];
         }
 
-
-        ## Response
-        $response = array(
-            "draw" => intval($draw),
-            "iTotalRecords" => $totalRecords,
-            "iTotalDisplayRecords" => $totalRecordwithFilter,
-            "aaData" => $data
-        );
-
-        return $response;
+        // ===== Response standar DataTables v1.10+ =====
+        return [
+            'draw'            => $draw,
+            'recordsTotal'    => $totalRecords,
+            'recordsFiltered' => $recordsFiltered,
+            'data'            => $data,
+        ];
     }
+
 
     public function get_idTrans()
     {

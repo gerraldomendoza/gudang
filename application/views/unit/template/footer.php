@@ -45,33 +45,14 @@
 <!-- build:js assets/vendor/js/core.js -->
 <!-- jQuery HARUS sebelum bootstrap.js -->
 <!-- jQuery -->
-<script src="<?php echo base_url('/assets/vendor/libs/jquery/jquery-3.6.0.min.js') ?>"></script>
-
-<!-- Popper (jika pakai Bootstrap 4) -->
 <script src="<?php echo base_url('/assets/vendor/libs/popper/popper.js') ?>"></script>
-
-<!-- Bootstrap Bundle -->
 <script src="<?php echo base_url('/assets/vendor/js/bootstrap.bundle.min.js') ?>"></script>
-
-<!-- Plugins -->
 <script src="<?php echo base_url('/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script>
 <script src="<?php echo base_url('/assets/vendor/js/menu.js') ?>"></script>
 <script src="<?php echo base_url('/assets/vendor/libs/apex-charts/apexcharts.js') ?>"></script>
 
-<!-- DataTables Core -->
-<script src="<?php echo base_url('/assets/vendor/js/jquery.dataTables.min.js') ?>"></script>
-<script src="<?php echo base_url('/assets/vendor/js/dataTables.bootstrap5.min.js') ?>"></script>
-<script src="<?php echo base_url('/assets/vendor/js/dataTables.responsive.min.js') ?>"></script> <!-- ✅ Tambahan penting -->
-
-<!-- DataTables CSS (jika belum di head) -->
-<link rel="stylesheet" type="text/css" href="<?php echo base_url('/assets/vendor/css/jquery.dataTables.min.css') ?>">
-<link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/responsive.dataTables.min.css') ?>"> <!-- ✅ Tambahan CSS Responsive -->
-
-<!-- Select2 dan lainnya -->
 <script src="<?php echo base_url('/assets/js/select2.min.js') ?>"></script>
 <script src="<?php echo base_url('/assets/js/main.js') ?>"></script>
-<script src="<?php echo base_url('/assets/js/dashboards-analytics.js') ?>"></script>
-
 
 </body>
 

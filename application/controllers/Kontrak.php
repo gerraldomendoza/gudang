@@ -143,6 +143,151 @@ class Kontrak extends CI_Controller
     }
 
 
+    public function getDataKontrakTerminRiwayat()
+    {
+        $list = $this->kontrak_model->getKontrakTerminDatatableRiwayat();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $kontrak) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['no_kontrak'] = '
+                                <a href="javascript:void(0)"  onclick="viewKontrak(\'' . $kontrak->id . '\')">
+                                    <strong>' . $kontrak->no_kontrak . '</strong>
+                                </a>
+                            ';
+            $row['tgl_kontrak_awal'] = date('d-m-Y', strtotime($kontrak->tgl_kontrak_awal));
+            $row['nama_supplier'] = $kontrak->nama_supplier;
+            $row['status'] = '
+                                <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Kontrak Barang Sudah Selesai!\');">
+                                <i class="fa-solid fa-circle-check"></i>
+                                </span>
+                            ';
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->kontrak_model->countAllTerminRiwayat(),
+            "recordsFiltered" => $this->kontrak_model->countAllTerminRiwayat(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+    public function getEditKontrak()
+    {
+        $id = (int)$this->input->post('id');
+        $header = $this->kontrak_model->get_kontrak_by_Id($id);
+        if (!$header) {
+            echo json_encode(['status' => false]);
+            return;
+        }
+
+        $details = $this->kontrak_model->get_detail_by_no_kontrak($header['no_kontrak']);
+        echo json_encode(['status' => true, 'header' => $header, 'details' => $details]);
+    }
+
+    public function updateKontrak()
+    {
+        $id               = (int)$this->input->post('idEditKontrak');
+        $no_kontrak_old   = $this->input->post('no_kontrak_old', true);
+        $no_kontrak_new   = $this->input->post('no_kontrakEditKontrak', true);
+        $no_faktur        = $this->input->post('no_fakturEditKontrak', true);
+        $kode_anggaran    = $this->input->post('kode_anggaranEditKontrak', true);
+        $tgl_awal         = $this->input->post('tgl_awal_kontrakEditKontrak', true);
+        $tgl_akhir        = $this->input->post('tgl_akhir_kontrakEditKontrak', true);
+        $id_supplier      = $this->input->post('id_supplierEditKontrak', true);
+
+        // existing arrays
+        $id_detail        = $this->input->post('id_detail');        // []
+        $harga            = $this->input->post('harga');            // []
+        $qty              = $this->input->post('qty');              // []
+        $jml_terima       = $this->input->post('jml_terima');       // []
+
+        // new arrays
+        $new_kode         = $this->input->post('new_kode_barang');  // []
+        $new_harga        = $this->input->post('new_harga');        // []
+        $new_qty          = $this->input->post('new_qty');          // []
+
+        // deletions
+        $delete_detail    = $this->input->post('delete_detail');    // []
+
+        if (!$id || !$no_kontrak_new) {
+            echo json_encode(['status' => false, 'message' => 'Data header tidak lengkap']);
+            return;
+        }
+
+        $this->db->trans_start();
+
+        // 1) Update header
+        $this->kontrak_model->update_kontrak_header($id, [
+            'no_kontrak'       => $no_kontrak_new,
+            'no_faktur'        => $no_faktur,
+            'kode_anggaran'    => $kode_anggaran,
+            'tgl_kontrak_awal' => $tgl_awal ?: null,
+            'tgl_kontrak_akhir' => $tgl_akhir ?: null,
+            'id_supplier'      => $id_supplier ?: null,
+        ]);
+
+        // Jika nomor kontrak berubah → migrasi detail ke nomor baru
+        if ($no_kontrak_old && $no_kontrak_old !== $no_kontrak_new) {
+            $this->kontrak_model->reassign_detail_no_kontrak($no_kontrak_old, $no_kontrak_new);
+        }
+
+        // 2) Hapus detail yang ditandai
+        if (is_array($delete_detail) && !empty($delete_detail)) {
+            $this->kontrak_model->delete_detail_by_ids($delete_detail);
+        }
+
+        // 3) Update existing detail (harga + qty, dan sisa_brg = max(qty - jml_terima, 0))
+        if (is_array($id_detail) && is_array($harga) && is_array($qty)) {
+            foreach ($id_detail as $i => $idd) {
+                $idd = (int)$idd;
+                $h   = isset($harga[$i]) ? (float)$harga[$i] : 0;
+                $q   = isset($qty[$i]) ? (int)$qty[$i] : 0;
+                $jt  = isset($jml_terima[$i]) ? (int)$jml_terima[$i] : 0;
+                $sisa = max($q - $jt, 0);
+                $this->kontrak_model->update_detail($idd, [
+                    'harga'            => $h,
+                    'jml_brg_kontrak'  => $q,
+                    'sisa_brg'         => $sisa,
+                ]);
+            }
+        }
+
+        // 4) Insert new detail
+        if (is_array($new_kode) && is_array($new_harga) && is_array($new_qty)) {
+            foreach ($new_kode as $i => $kb) {
+                $kb = trim($kb);
+                if ($kb === '') continue;
+                $h  = isset($new_harga[$i]) ? (float)$new_harga[$i] : 0;
+                $q  = isset($new_qty[$i]) ? (int)$new_qty[$i] : 0;
+                if ($q <= 0) continue;
+
+                $this->kontrak_model->insert_detail([
+                    'no_kontrak'      => $no_kontrak_new,
+                    'no_faktur'       => $no_faktur ?: null,
+                    'kode_barang'     => $kb,
+                    'id_satuan'       => null, // isi jika perlu
+                    'jml_brg_kontrak' => $q,
+                    'jml_brg_terima'  => 0,
+                    'sisa_brg'        => $q,
+                    'harga'           => $h,
+                ]);
+            }
+        }
+
+        $this->db->trans_complete();
+        $ok = $this->db->trans_status();
+
+        echo json_encode([
+            'status' => $ok,
+            'message' => $ok ? 'OK' : 'Transaksi gagal',
+            // 'redirect_url' => base_url('kontrak/detail/'.$id) // opsional
+        ]);
+    }
 
     public function listRetur()
     {
@@ -196,6 +341,11 @@ class Kontrak extends CI_Controller
 
         if (!$id_termin || !$jml_termin) {
             echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        if (empty($jml_termin) || $jml_termin <= 0) {
+            echo json_encode(['status' => false, 'message' => 'Jumlah termin tidak boleh kosong atau minimal 1']);
             return;
         }
 
@@ -321,6 +471,10 @@ class Kontrak extends CI_Controller
         $data_barang = json_decode($data_barang_json, true);
         $created_by = $this->session->userdata('id_user');
 
+        if (empty($jml_termin) || $jml_termin <= 0) {
+            echo json_encode(['status' => false, 'message' => 'Jumlah termin tidak boleh kosong atau minimal 1 ']);
+            return;
+        }
         if (empty($data_barang)) {
             echo json_encode(['status' => false, 'message' => 'Data barang tidak ditemukan']);
             return;
@@ -342,6 +496,7 @@ class Kontrak extends CI_Controller
     {
         $term = $this->input->get('q');
 
+        $this->db->where('active', 'Y');
         $this->db->like('nama_barang', $term);
         $this->db->or_like('kode_barang', $term);
         $this->db->limit(20);
@@ -406,7 +561,7 @@ class Kontrak extends CI_Controller
             $tgl_kontrak_awal = $this->input->post('tgl_kontrak_awal');
             $tgl_kontrak_akhir = $this->input->post('tgl_kontrak_akhir');
             $id_supplier = $this->input->post('id_supplier');
-            $st_kontrak = '1'; // 1 Kontrak Masuk, 2 Kontrak hampir selesai, 3 kontrak terpenuhi, 4 kontrak selesai distribusi gudang, 5 retur kontrak
+            $st_kontrak = '1'; // 1 Kontrak Masuk atau Baru
             $data_kontrak = array(
                 'no_kontrak' => $no_kontrak,
                 'no_faktur' => $no_faktur,
@@ -415,7 +570,6 @@ class Kontrak extends CI_Controller
                 'tgl_kontrak_akhir' => $tgl_kontrak_akhir,
                 'id_supplier' => $id_supplier,
                 'st_kontrak' => $st_kontrak,
-                'tgl_terima_kontrak' => $tgl_terima_kontrak,
                 'id_user' => $id_user
             );
 
@@ -448,6 +602,35 @@ class Kontrak extends CI_Controller
         $data['status'] = $status;
 
         $this->load->view('admin/kontrak/edit_form', $data);
+    }
+
+    public function editKontrak()
+    {
+        $id = $this->input->post('id');
+        $no_faktur = $this->input->post('no_faktur');
+        $no_kontrak = $this->input->post('no_kontrak');
+
+        $kontrakById = $this->kontrak_model->get_kontrak_by_Id($id);
+        $detailKontrak = $this->kontrak_model->get_detail_kontrak($no_kontrak, $no_faktur);
+
+        echo json_encode([
+            'kontrak' => $kontrakById,
+            'detailKontrak' => $detailKontrak
+        ]);
+    }
+
+    public function hapus_kontrak()
+    {
+        $id = $this->input->post('id', true);
+        $no_kontrak = $this->input->post('no_kontrak', true);
+
+        if (!$id || !$no_kontrak) {
+            echo json_encode(['status' => false, 'message' => 'Gagal Menghapus Kontrak']);
+            return;
+        }
+
+        $res = $this->kontrak_model->hapus_kontrak($id, $no_kontrak);
+        echo json_encode($res);
     }
 
     public function viewProsesBarang()

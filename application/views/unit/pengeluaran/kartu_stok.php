@@ -142,31 +142,64 @@
                             'processing': true,
                             'serverSide': true,
                             'searching': true,
-                            'responsive': true,
+                            'responsive': false,
                             'fixedColumns': true,
                             'serverMethod': 'post',
                             'dom': 'Blfrtip',
                             'buttons': [{
-                                    extend: 'excel',
-                                    text: '<span class="fa fa-file-excel-o"></span>',
-                                    exportOptions: {
-                                        modifier: {
-                                            search: 'applied',
-                                            order: 'applied'
-                                        }
+                                extend: 'excelHtml5',
+                                text: '<i class="fa-solid fa-file-excel"></i> Excel',
+                                title: 'Kartu Stok',
+                                filename: 'Kartu_Stok_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+                                exportOptions: {
+                                    columns: ':visible',
+                                    modifier: { // ⬅️ penting
+                                        search: 'applied',
+                                        order: 'applied',
+                                        page: 'all' // ⬅️ jangan hanya page current
                                     }
                                 },
-                                {
-                                    extend: 'pdf',
-                                    text: '<span class="fa fa-file-pdf-o"></span>',
-                                    exportOptions: {
-                                        modifier: {
-                                            search: 'applied',
-                                            order: 'applied'
-                                        }
-                                    }
+                                action: function(e, dt, button, config) {
+                                    const defaultExport = $.fn.dataTable.ext.buttons.excelHtml5.action;
+                                    const btnCtx = dt.button(button);
+                                    const info = dt.page.info();
+                                    const oldLen = dt.page.len();
+                                    const oldStart = info.start;
+
+                                    // Sebelum request: minta SEMUA baris dari server
+                                    dt.one('preXhr.DT', function(_e, settings, data) {
+                                        data.length = -1; // ⬅️ ambil semua
+                                        data.start = 0;
+                                        // ikutkan filter aktif (opsional, biar konsisten)
+                                        data.startDate = $('#startDate').val();
+                                        data.endDate = $('#endDate').val();
+                                        data.kode_barang = $('#kode_barang').val();
+                                        data.order = dt.order();
+                                        data.search = dt.search();
+                                    });
+
+                                    // Setelah tabel SELESAI di-draw dengan semua baris, baru export
+                                    dt.one('draw.DT', function() {
+                                        // export semua baris yg sudah ada di client
+                                        defaultExport.call(btnCtx, e, dt, button, config);
+
+                                        // restore pagination seperti semula
+                                        dt.one('preXhr.DT', function(_e, s, data) {
+                                            data.length = oldLen;
+                                            data.start = oldStart;
+                                        });
+
+                                        // panggil draw utk kembali ke state awal
+                                        dt.one('draw.DT', function() {
+                                            if (oldLen > 0) dt.page(Math.floor(oldStart / oldLen)).draw(false);
+                                        });
+                                        dt.page.len(oldLen).draw(false);
+                                    });
+
+                                    // trigger load semua baris + set page length ke -1
+                                    dt.page.len(-1).draw();
                                 }
-                            ],
+                            }],
                             'ajax': {
                                 'url': 'getDatatablePengeluaranUnit',
                                 'type': 'POST',
@@ -213,28 +246,30 @@
                                 table.clear().draw();
                             }
                         });
-
-                        $('#btn_search').click(function() {
-                            const startDate = $('#startDate').val();
-                            const endDate = $('#endDate').val();
-
-                            if (!startDate || !endDate) {
-                                showToast("Silakan isi kedua tanggal terlebih dahulu.");
-                                return;
-                            }
-
-                            const start = new Date(startDate);
-                            const end = new Date(endDate);
-                            const diffTime = Math.abs(end - start);
-                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-                            if (diffDays > 7) {
-                                showToast("Maksimal rentang pencarian adalah 7 hari.");
-                                return;
-                            }
-
-                            table.ajax.reload();
+                        $('#startDate, #endDate, #kode_barang').on('change keyup', function() {
+                            table.draw();
                         });
+                        // $('#btn_search').click(function() {
+                        //     const startDate = $('#startDate').val();
+                        //     const endDate = $('#endDate').val();
+
+                        //     if (!startDate || !endDate) {
+                        //         showToast("Silakan isi kedua tanggal terlebih dahulu.");
+                        //         return;
+                        //     }
+
+                        //     const start = new Date(startDate);
+                        //     const end = new Date(endDate);
+                        //     const diffTime = Math.abs(end - start);
+                        //     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                        //     if (diffDays > 7) {
+                        //         showToast("Maksimal rentang pencarian adalah 7 hari.");
+                        //         return;
+                        //     }
+
+                        //     table.ajax.reload();
+                        // });
 
                         function showToast(message) {
                             document.querySelector('#validasi .toast-body').textContent = message;

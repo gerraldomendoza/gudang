@@ -70,6 +70,150 @@ class Barang extends CI_Controller
         $this->load->view('admin/barang/list', $data);
     }
 
+
+    public function index_jenis_barang()
+    {
+        $data['barang'] = $this->barang_model->get_all_barang();
+        $this->load->view('admin/barang/list_jenis', $data);
+    }
+
+
+    public function getDatatableJenisBarang()
+    {
+        $list = $this->barang_model->getJenisDatatable();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $jenis) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['view'] = '
+                                <a href="javascript:void(0)"  onclick="viewJenisBarang(\'' . $jenis->id . '\')">
+                                    <strong>' . $jenis->nama_jenis . '</strong>
+                                </a>
+                            ';
+            $row['nama_jenis'] = $jenis->nama_jenis;
+            $row['created_at'] = $jenis->created_at;
+            $row['created_by'] = $jenis->created_by;
+            if ($jenis->status == 'yes') {
+                $row['status'] =
+                    '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" ' .
+                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 2)">' .
+                    '<i class="fa-solid fa-toggle-off"></i>' .
+                    '</a>';
+            } else {
+                $row['status'] =
+                    '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" ' .
+                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 1)">' .
+                    '<i class="fa-solid fa-toggle-off"></i>' .
+                    '</a>';
+            }
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->barang_model->countAllJenis(),
+            "recordsFiltered" => $this->barang_model->countFilteredJenis(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+    public function addJenisBarang()
+    {
+        $nama_jenis = $this->input->post('nama_jenis');
+        $is_active = $this->input->post('is_active');
+        $created_at = date('Y-m-d H:i:s');
+        $created_by = $this->session->userdata('nama_pegawai');
+
+        if (!$nama_jenis || !$is_active) {
+            echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        $data = [
+            'nama_jenis' => $nama_jenis,
+            'status' => $is_active,
+            'created_at' => $created_at,
+            'created_by' => $created_by
+        ];
+
+        $insert = $this->db->insert('tbl_jenis_barang', $data);
+
+        if ($insert) {
+            echo json_encode(['status' => true, 'message' => 'Data berhasil disimpan']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menyimpan data']);
+        }
+    }
+
+    public function viewJenisBarang()
+    {
+        $id = $this->input->post('id');
+        $data_jenis = $this->barang_model->get_JenisBarang_by_id($id);
+        echo json_encode([
+            'data_jenis' => $data_jenis
+        ]);
+    }
+
+
+    public function updateJenis()
+    {
+        $id = $this->input->post('idEdit');
+        $nama_jenis = $this->input->post('nama_jenisEdit');
+        $status = $this->input->post('is_activeEdit');
+
+        if (!$id || !$nama_jenis || !$status) {
+            echo json_encode(['status' => false, 'message' => 'Data tidak lengkap']);
+            return;
+        }
+
+        $data = [
+            'nama_jenis' => $nama_jenis,
+            'status'     => $status,
+        ];
+
+        $this->db->where('id', $id);
+        $updated = $this->db->update('tbl_jenis_barang', $data);
+
+        if ($updated) {
+            echo json_encode(['status' => true, 'message' => 'Data berhasil diperbaharui']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal memperbaharui data']);
+        }
+    }
+
+
+    public function nonAktifJenis()
+    {
+        $id = $this->input->post('idNon');
+        $num = $this->input->post('num');
+
+        if (!$id) {
+            echo json_encode(['status' => false, 'message' => 'Tidak ada data yang terpilih']);
+            return;
+        }
+        $status = 'no';
+
+        if ($num == 1) {
+            $status = 'yes';
+        }
+
+        $data = [
+            'status'     => $status,
+        ];
+
+        $this->db->where('id', $id);
+        $updated = $this->db->update('tbl_jenis_barang', $data);
+
+        if ($updated) {
+            echo json_encode(['status' => true, 'message' => 'Jenis barang di non aktifkan']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menonaktifkan jenis barang']);
+        }
+    }
+
     public function search_jenis()
     {
         $term = $this->input->get('q');
@@ -114,7 +258,7 @@ class Barang extends CI_Controller
                 'kode_barang' => $this->input->post('kode_barang'),
                 'nama_barang' => $this->input->post('nama_barang'),
                 'satuan' => $this->input->post('satuan'),
-                'jenis_barang' => $this->input->post('jenis_barang'),
+                'id_jenis' => $this->input->post('jenis_barang'),
                 'kategori_barang' => $this->input->post('kategori_barang'),
                 'active' => $this->input->post('active')
             );
@@ -238,7 +382,7 @@ class Barang extends CI_Controller
     public function viewBarang()
     {
         $id_barang = $this->input->post('id');
-        $dataBarang = $this->barang_model->get_barang_by_kode($id_barang);
+        $dataBarang = $this->barang_model->get_barangDanJenisByKode($id_barang);
         echo json_encode([
             'dataBarang' => $dataBarang
         ]);
@@ -254,7 +398,7 @@ class Barang extends CI_Controller
         $kategori_barang  = $this->input->post('kategori_barang');
         $jenis_barang     = $this->input->post('jenis_barang');
 
-        if (!$kode_barang || !$nama_barang) {
+        if (!$kode_barang || !$nama_barang || $jenis_barang) {
             echo json_encode([
                 'status' => false,
                 'message' => 'Kode barang dan nama barang wajib diisi.'

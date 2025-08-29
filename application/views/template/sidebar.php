@@ -23,7 +23,10 @@
       </a>
     </li>
     <li class="menu-header small text-uppercase"><span class="menu-header-text">Data Master</span></li>
-    <?php if ($this->session->userdata('level') == 'Super Admin') : ?>
+    <?php
+    $id_akses = $this->session->userdata('id_akses');
+    $level = $this->session->userdata('level');
+    if ($level == 'Super Admin' || $id_akses == '1') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('user') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-user"></i>
@@ -31,11 +34,25 @@
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'TPHP' || $this->session->userdata('level') == 'PPK' || $this->session->userdata('level') == 'Admin') : ?>
+    <?php
+
+
+    if (
+      (!empty($id_akses) && in_array($id_akses, ['1', '4', '5', '2']))
+      ||
+      (empty($id_akses) && in_array($level, ['Super Admin', 'TPHP', 'PPK', 'Admin', 'Admin Gudang']))
+    ) :
+    ?>
       <li class="menu-item">
         <a href="<?php echo base_url('barang') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-box"></i>
           <div data-i18n="Basic">Barang</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('barang/index_jenis_barang') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons fa-solid fa-list"></i>
+          <div data-i18n="Basic">Jenis Barang</div>
         </a>
       </li>
       <!-- <li class="menu-item">
@@ -45,7 +62,13 @@
         </a>
       </li> -->
     <?php endif; ?>
-    <?php if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : ?>
+    <?php
+    if (
+      (!empty($id_akses) && in_array($id_akses, ['1', '5']))
+      ||
+      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK']))
+    ) :
+    ?>
       <li class="menu-item">
         <a href="<?php echo base_url('supplier') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bxs-store-alt"></i>
@@ -54,7 +77,14 @@
       </li>
     <?php endif; ?>
     <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
-    <?php if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : ?>
+    <?php
+    if (
+      (!empty($id_akses) && in_array($id_akses, ['1', '5']))
+      ||
+      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK']))
+    ) :
+      // if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : 
+    ?>
       <li class="menu-item">
         <a href="<?php echo base_url('kontrak') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bxs-truck"></i>
@@ -62,7 +92,7 @@
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($this->session->userdata('level') == 'TPHP') : ?>
+    <?php if ($level == 'TPHP' || $id_akses == '4') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('kontrak/index_tphp') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bxs-truck"></i>
@@ -70,7 +100,7 @@
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($this->session->userdata('level') == 'Admin') : ?>
+    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('penerimaan/index_penerimaan') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-archive-in"></i>
@@ -89,6 +119,13 @@
           <i class="menu-icon tf-icons bx bxs-archive-out"></i>
           <div data-i18n="Basic">Pengeluaran Barang</div>
           <span id="badge-count_pengeluaran" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('retur') ?>" class="menu-link">
+          <i class="menu-icon tf-icons fa-solid fa-arrow-rotate-left"></i>
+          <div data-i18n="Basic">Pengembalian/Retur Barang</div>
+          <span id="retur_count" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
         </a>
       </li>
       <!-- Layouts -->

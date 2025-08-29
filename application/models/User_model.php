@@ -37,6 +37,7 @@ class User_model extends CI_Model
         $this->db->select('tbl_user.*, tbl_unit_name.nama_unit');
         $this->db->from('tbl_user');
         $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_user.id_unit', 'left');
+        $this->db->where('tbl_user.is_active', 'yes');
 
         if (!empty($search)) {
             $this->db->group_start();
@@ -52,6 +53,10 @@ class User_model extends CI_Model
         return $query->result_array();
     }
 
+    public function get_all_jabatan()
+    {
+        return $this->db->get('tbl_jabatan')->result_array();
+    }
 
     public function get_all_users()
     {
@@ -72,7 +77,7 @@ class User_model extends CI_Model
 
     public function insert_user($data)
     {
-        $this->db->insert('tbl_user', $data);
+        return $this->db->insert('tbl_user', $data);
     }
 
     public function update_user($id_user, $data)
@@ -84,11 +89,13 @@ class User_model extends CI_Model
     public function delete_user($id_user)
     {
         $this->db->where('id_user', $id_user);
-        $this->db->delete('tbl_user');
+        $this->db->update('tbl_user', ['is_active' => 'no']);
     }
+
 
     public function get_user_by_username($username)
     {
+        $this->db->select('*');
         return $this->db->get_where('tbl_user', array('username' => $username))->row_array();
     }
 }

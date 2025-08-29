@@ -20,7 +20,7 @@ class Barang_model extends CI_Model
     {
         $id_unit = $this->session->userdata('id_unit');
         $this->db->select('tbl_barang_unit.kode_barang
-                    , tbl_barang.nama_barang
+                    , tbl_barang.nama_barang                
                     , tbl_barang_unit.stok_unit
                     , tbl_barang_unit.id_unit
                     , tbl_unit_name.nama_unit');
@@ -76,11 +76,68 @@ class Barang_model extends CI_Model
         return $this->db->get()->num_rows();
     }
 
+
+
+    var $tableJenis = 'tbl_jenis_barang';
+    var $column_orderJenis = ['id', 'nama_jenis'];
+    var $column_searchJenis = ['id', 'nama_jenis'];
+    var $orderJenis = ['id' => 'asc'];
+
+
+    private function _get_datatables_query_jenis_barang()
+    {
+        $this->db->select('*');
+        $this->db->from($this->tableJenis);
+
+        $i = 0;
+        foreach ($this->column_searchJenis as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_searchJenis) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_orderJenis[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->orderJenis) {
+            $this->db->order_by(key($this->orderJenis), $this->orderJenis[key($this->orderJenis)]);
+        }
+    }
+
+    public function getJenisDatatable()
+    {
+        $this->_get_datatables_query_jenis_barang();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllJenis()
+    {
+        $this->db->from($this->tableJenis);
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredJenis()
+    {
+        $this->_get_datatables_query_jenis_barang();
+        return $this->db->get()->num_rows();
+    }
+
     public function updateKodeBarangBaru($kode_barang, $kode_barang_baru)
     {
         $this->db->trans_begin();
 
-        // Daftar tabel yang perlu diupdate
         $tables = [
             'tbl_barang_unit',
             'tbl_batch',
@@ -100,10 +157,8 @@ class Barang_model extends CI_Model
             'tbl_trans_unit'
         ];
 
-        // Flag untuk menyimpan hasil update tiap tabel
         $updateResults = [];
 
-        // Lakukan update per tabel
         foreach ($tables as $table) {
             $this->db->set('kode_barang', $kode_barang_baru);
             $this->db->where('kode_barang', $kode_barang);
@@ -112,7 +167,6 @@ class Barang_model extends CI_Model
             $updateResults[$table] = $result;
         }
 
-        // Commit atau rollback
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback();
             return [
@@ -445,6 +499,24 @@ class Barang_model extends CI_Model
     {
         $this->db->where('id', $kode_barang);
         $query = $this->db->get('tbl_barang');
+        return $query->row_array();
+    }
+
+    public function get_barangDanJenisByKode($kode_barang)
+    {
+        $this->db->select('tbl_barang.*, tbl_jenis_barang.nama_jenis');
+        $this->db->from('tbl_barang');
+        $this->db->join('tbl_jenis_barang', 'tbl_barang.id_jenis = tbl_jenis_barang.id', 'left');
+        $this->db->where('tbl_barang.id', $kode_barang);
+        $query = $this->db->get();
+        return $query->row_array();
+    }
+
+
+    public function get_JenisBarang_by_id($id)
+    {
+        $this->db->where('id', $id);
+        $query = $this->db->get('tbl_jenis_barang');
         return $query->row_array();
     }
 

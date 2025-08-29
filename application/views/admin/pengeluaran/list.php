@@ -20,35 +20,30 @@
                                     <ul class="nav nav-pills mb-3" role="tablist">
                                         <li class="nav-item">
                                             <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-home" aria-controls="navs-pills-top-home" aria-selected="true">
-                                                <a class="bx-flashing-hover">
-                                                    Belum Proses
-                                                </a>
-                                                <span id="badgeBelumProses" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger"><?php echo count($permintaan_unit_belum); ?></span>
+                                                <span class="bx-flashing-hover">Belum Proses</span>
+                                                <span id="badgeBelumProses" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">
+                                                    <?= count($permintaan_unit_belum); ?>
+                                                </span>
                                             </button>
                                         </li>
                                         <li class="nav-item">
                                             <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-profile" aria-controls="navs-pills-top-profile" aria-selected="false">
-                                                <a class="bx-flashing-hover">
-                                                    Sudah Proses
-                                                </a>
+                                                <span class="bx-flashing-hover">Sudah Proses</span>
+                                                <span id="badgeSudahProses" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-secondary">0</span>
                                             </button>
-                                            </a>
                                         </li>
                                         <li class="nav-item">
                                             <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-tolak" aria-controls="navs-pills-top-tolak" aria-selected="false">
-                                                <a class="bx-flashing-hover">
-                                                    Tolak
-                                                </a>
+                                                <span class="bx-flashing-hover">Tolak</span>
+                                                <span id="badgeTolak" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-secondary">0</span>
                                             </button>
-                                            </a>
                                         </li>
                                     </ul>
-
 
                                     <div class="tab-content">
                                         <div class="tab-pane fade show active" id="navs-pills-top-home" role="tabpanel">
                                             <div class="table-responsive text-nowrap">
-                                                <table class="table table-hover">
+                                                <table id="tblBelum" class="table table-hover" style="width:100%">
                                                     <thead>
                                                         <tr>
                                                             <th>No</th>
@@ -58,15 +53,13 @@
                                                             <th>Actions</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
-
-                                                    </tbody>
                                                 </table>
                                             </div>
                                         </div>
+
                                         <div class="tab-pane fade" id="navs-pills-top-profile" role="tabpanel">
                                             <div class="table-responsive text-nowrap">
-                                                <table class="table table-hover">
+                                                <table id="tblSudah" class="table table-hover" style="width:100%">
                                                     <thead>
                                                         <tr>
                                                             <th>No</th>
@@ -76,14 +69,13 @@
                                                             <th>Bukti Pengeluaran</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
-                                                    </tbody>
                                                 </table>
                                             </div>
                                         </div>
+
                                         <div class="tab-pane fade" id="navs-pills-top-tolak" role="tabpanel">
                                             <div class="table-responsive text-nowrap">
-                                                <table class="table table-hover">
+                                                <table id="tblTolak" class="table table-hover" style="width:100%">
                                                     <thead>
                                                         <tr>
                                                             <th>No</th>
@@ -92,14 +84,10 @@
                                                             <th>Unit Asal</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
-
-                                                    </tbody>
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
                         </div>
@@ -164,107 +152,201 @@
                         <div class="toast-body"><?= $this->session->flashdata('success'); ?></div>
                     </div>
                 <?php endif; ?>
-
                 <script>
-                    $(document).ready(function() {
-                        function initializeDataTable(tableElement) {
-                            if (!$.fn.DataTable.isDataTable(tableElement)) {
-                                $(tableElement).DataTable({
-                                    "paging": true,
-                                    "lengthChange": false,
-                                    "searching": true,
-                                    "ordering": true,
-                                    "info": true,
-                                    "autoWidth": false,
-                                    "pageLength": 50
-                                });
+                    $(function() {
+                        const BASE = '<?= base_url(); ?>';
+
+                        const langID = {
+                            sProcessing: "Memproses...",
+                            sLengthMenu: "Tampilkan _MENU_ data",
+                            sZeroRecords: "Tidak ada data",
+                            sInfo: "Menampilkan _START_–_END_ dari _TOTAL_ data",
+                            sInfoEmpty: "Menampilkan 0–0 dari 0 data",
+                            sInfoFiltered: "(disaring dari _MAX_ data)",
+                            sSearch: "Cari:",
+                            oPaginate: {
+                                sFirst: "Pertama",
+                                sPrevious: "Sebelum",
+                                sNext: "Berikut",
+                                sLast: "Terakhir"
                             }
+                        };
+
+                        function updateBadges(counts) {
+                            if (!counts) return;
+                            if (counts.belum != null) $('#badgeBelumProses').text(counts.belum);
+                            if (counts.sudah != null) $('#badgeSudahProses').text(counts.sudah);
+                            if (counts.tolak != null) $('#badgeTolak').text(counts.tolak);
                         }
 
-                        function loadData(tabId) {
-                            $.ajax({
-                                url: "<?php echo base_url('pengeluaran/load_data'); ?>",
-                                type: 'POST',
-                                data: {
-                                    tab_id: tabId
-                                },
-                                dataType: 'json',
-                                success: function(response) {
-                                    var tableBody = $(tabId).find('tbody');
-                                    var tableElement = $(tabId).find('table');
-                                    tableBody.empty();
-                                    if (response.data.length > 0) {
-                                        $.each(response.data, function(index, item) {
-                                            var row = '<tr>' +
-                                                '<td>' + (index + 1) + '</td>';
-                                            if (tabId === '#navs-pills-top-home') {
-                                                row += '<td><a class="bx-flashing-hover" href="<?php echo base_url('pengeluaran/proses/'); ?>' + item.id_permintaan + '/' + item.id_unit + '"><strong>' + item.id_permintaan + '</strong></a></td>';
-                                                row += '<td>' + item.tgl_permintaan + '</td>';
-                                            } else if (tabId === '#navs-pills-top-tolak') {
-                                                row += '<td><a class="bx-flashing-hover" href="<?php echo base_url('pengeluaran/detail_tolak/'); ?>' + item.id_permintaan + '"><strong>' + item.id_permintaan + '</strong></a></td>';
-                                                row += '<td>' + item.tgl_permintaan + '</td>';
-                                            } else if (tabId === '#navs-pills-top-profile') {
-                                                row += '<td><a class="bx-flashing-hover" href="<?php echo base_url('pengeluaran/detail/'); ?>' + item.id_pengeluaran + '"><strong>' + item.id_pengeluaran + '</strong></a></td>';
-                                                row += '<td>' + item.tgl_pengeluaran + '</td>';
-                                            }
-                                            row += '<td>' + item.unit_asal + '</td>';
-                                            if (tabId === '#navs-pills-top-home') {
-                                                row += '<td>' +
-                                                    '<a class="bx-flashing-hover" href="<?php echo base_url('pengeluaran/proses/'); ?>' + item.id_permintaan + '/' + item.id_unit + '">' +
-                                                    '<span class="badge bg-primary">Proses</span>' +
-                                                    '</a>' +
-                                                    '</td>';
-                                            } else if (tabId === '#navs-pills-top-profile') {
-                                                row += '<td><a class="bx-flashing-hover" target="_blank" href="<?php echo base_url('cetak_admin/cetak_bukti_pengeluaran_admin/'); ?>' + item.id_unit + '/' + item.id_pengeluaran + '/' + item.tgl_pengeluaran + '"><i class="bx bxs-printer"></i></a></td>';
-                                            }
-                                            row += '</tr>';
-                                            tableBody.append(row);
-                                        });
-
-                                        initializeDataTable(tableElement);
-                                    } else {
-                                        tableBody.append('<tr><td colspan="5" class="text-center">Tidak ada data yang tersedia</td></tr>');
-                                        if ($.fn.DataTable.isDataTable(tableElement)) {
-                                            $(tableElement).DataTable().clear().destroy();
-                                        }
-                                    }
-
-                                    if ($.fn.DataTable.isDataTable(tableElement)) {
-                                        $(tableElement).DataTable().draw();
-                                    }
-                                },
-                                error: function(xhr, status, error) {
-                                    console.error('AJAX Error:', status, error);
+                        function colIndex() {
+                            return {
+                                data: null,
+                                orderable: false,
+                                searchable: false,
+                                render: function(data, type, row, meta) {
+                                    return meta.row + meta.settings._iDisplayStart + 1;
                                 }
+                            };
+                        }
+
+                        function columnsFor(tabKey) {
+                            if (tabKey === 'belum') {
+                                return [
+                                    colIndex(),
+                                    {
+                                        data: 'id_permintaan',
+                                        render: (d, t, r) =>
+                                            `<a class="bx-flashing-hover" href="${BASE}pengeluaran/proses/${r.id_permintaan}/${r.id_unit}"><strong>${d}</strong></a>`
+                                    },
+                                    {
+                                        data: 'tgl_permintaan'
+                                    },
+                                    {
+                                        data: 'unit_asal'
+                                    },
+                                    {
+                                        data: null,
+                                        orderable: false,
+                                        searchable: false,
+                                        render: (d, t, r) =>
+                                            `<a class="bx-flashing-hover" href="${BASE}pengeluaran/proses/${r.id_permintaan}/${r.id_unit}">
+                                                <span class="badge bg-primary">Proses</span>
+                                             </a>`
+                                    }
+                                ];
+                            }
+                            if (tabKey === 'sudah') {
+                                return [
+                                    colIndex(),
+                                    {
+                                        data: 'id_pengeluaran',
+                                        render: (d, t, r) =>
+                                            `<a class="bx-flashing-hover" href="${BASE}pengeluaran/detail/${r.id_pengeluaran}">
+                                                <strong>${d}</strong>
+                                            </a>`
+                                    },
+                                    {
+                                        data: 'tgl_pengeluaran'
+                                    },
+                                    {
+                                        data: 'unit_asal'
+                                    }, // jika field backend bernama unit_asal, sesuaikan header atau ganti ke 'unit_asal'
+                                    {
+                                        data: null,
+                                        orderable: false,
+                                        searchable: false,
+                                        render: (d, t, r) =>
+                                            `<a class="bx-flashing-hover" target="_blank"
+                                                href="${BASE}cetak_admin/cetak_bukti_pengeluaran_admin/${r.id_unit}/${r.id_pengeluaran}/${r.tgl_pengeluaran}">
+                                                <i class="bx bxs-printer"></i>
+                                             </a>`
+                                    }
+                                ];
+                            }
+                            // tolak
+                            return [
+                                colIndex(),
+                                {
+                                    data: 'id_permintaan',
+                                    render: (d, t, r) =>
+                                        `<a class="bx-flashing-hover" href="${BASE}pengeluaran/detail_tolak/${r.id_permintaan}">
+                                            <strong>${d}</strong>
+                                        </a>`
+                                },
+                                {
+                                    data: 'tgl_permintaan'
+                                },
+                                {
+                                    data: 'unit_asal'
+                                }
+                            ];
+                        }
+
+                        function makeTable(selector, tabKey) {
+                            return $(selector).DataTable({
+                                processing: true,
+                                serverSide: false,
+                                deferRender: true,
+                                responsive: true,
+                                searchDelay: 400,
+                                autoWidth: false,
+                                pageLength: 50,
+                                lengthChange: true,
+                                lengthMenu: [10, 25, 50, 100],
+                                language: langID,
+                                ajax: {
+                                    url: `${BASE}pengeluaran/load_data`,
+                                    type: 'POST',
+                                    data: function(d) {
+                                        d.tab_id = tabKey;
+                                    },
+                                    dataSrc: function(json) {
+                                        updateBadges(json.counts);
+                                        return json.data || [];
+                                    },
+                                    error: function(xhr, status, err) {
+                                        console.error('DT AJAX Error:', status, err);
+                                    }
+                                },
+                                columns: columnsFor(tabKey),
+                                // order: [
+                                //     [, 'desc']
+                                // ],
+
+                                columnDefs: [{
+                                    targets: '_all',
+                                    defaultContent: '-'
+                                }]
                             });
                         }
 
+                        const tables = {
+                            belum: null,
+                            sudah: null,
+                            tolak: null
+                        };
 
-                        $('.nav-link').on('shown.bs.tab', function(event) {
-                            var target = $(event.target).attr("data-bs-target");
-                            loadData(target);
-                            resetBadge(target);
-                        });
-
-
-                        function resetBadge(tabId) {
-                            var badgeId;
-                            if (tabId === '#navs-pills-top-home') {
-                                badgeId = '#badgeBelumProses';
-                            } else if (tabId === '#navs-pills-top-profile') {
-                                badgeId = '#badgeSudahProses';
-                            } else if (tabId === '#navs-pills-top-tolak') {
-                                badgeId = '#badgeTolak';
-                            }
-                            if (badgeId) {
-                                $(badgeId).text('0');
-                            }
+                        function ensureInitByPane(paneId) {
+                            const map = {
+                                '#navs-pills-top-home': {
+                                    key: 'belum',
+                                    sel: '#tblBelum'
+                                },
+                                '#navs-pills-top-profile': {
+                                    key: 'sudah',
+                                    sel: '#tblSudah'
+                                },
+                                '#navs-pills-top-tolak': {
+                                    key: 'tolak',
+                                    sel: '#tblTolak'
+                                }
+                            };
+                            const m = map[paneId];
+                            if (!m) return;
+                            if (!tables[m.key]) tables[m.key] = makeTable(m.sel, m.key);
+                            else tables[m.key].ajax.reload(null, false);
                         }
 
-                        var activeTab = $('.nav-link.active').attr("data-bs-target");
-                        loadData(activeTab);
-                    });
+                        ensureInitByPane('#navs-pills-top-home');
 
+                        $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+                            const target = $(e.target).data('bsTarget');
+                            ensureInitByPane(target);
+                            $.fn.dataTable.tables({
+                                    visible: true,
+                                    api: true
+                                })
+                                .columns.adjust().responsive.recalc();
+                        });
+
+                        $(document).on('xhr.dt', function(e, settings, json, xhr) {
+                            if (!json) console.warn('Gagal koneksi ke server', settings.sTableId);
+                        });
+                    });
+                </script>
+
+                <script>
                     document.addEventListener("DOMContentLoaded", function() {
                         var errorToast = document.getElementById('errorToast');
                         var successToast = document.getElementById('successToast');

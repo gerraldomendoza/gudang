@@ -555,34 +555,34 @@ class Penerimaan extends CI_Controller
         $this->cache->save('badge_count', $badgeCount, 300);
     }
 
-    public function update()
-    {
-        $no_faktur = $this->input->post('no_faktur');
-        $tgl_pengadaan = $this->input->post('tgl_terima');
-        $no_faktur = $this->input->post('no_faktur');
-        $dataKontrakDiterima = json_decode($this->input->post('dataKontrakDiterima'), true);
+    // public function update()
+    // {
+    //     $no_faktur = $this->input->post('no_faktur');
+    //     $tgl_pengadaan = $this->input->post('tgl_terima');
+    //     $no_faktur = $this->input->post('no_faktur');
+    //     $dataKontrakDiterima = json_decode($this->input->post('dataKontrakDiterima'), true);
 
-        if (empty($dataKontrakDiterima)) {
-            $this->session->set_flashdata('error', 'Harap lengkapi semua data kontrak.');
-            redirect('penerimaan/edit/' . $no_faktur);
-        }
-        foreach ($dataKontrakDiterima as $item) {
-            $kode_barang = $item['kode_barang'];
-            $jml_brg_input = $item['jml_brg_terima'];
-        }
+    //     if (empty($dataKontrakDiterima)) {
+    //         $this->session->set_flashdata('error', 'Harap lengkapi semua data kontrak.');
+    //         redirect('penerimaan/edit/' . $no_faktur);
+    //     }
+    //     foreach ($dataKontrakDiterima as $item) {
+    //         $kode_barang = $item['kode_barang'];
+    //         $jml_brg_input = $item['jml_brg_terima'];
+    //     }
 
-        $this->form_validation->set_rules('tgl_terima', 'Tanggal Barang Diterima', 'required');
+    //     $this->form_validation->set_rules('tgl_terima', 'Tanggal Barang Diterima', 'required');
 
-        if ($this->form_validation->run() == FALSE) {
-            $this->edit($no_faktur);
-        } else {
+    //     if ($this->form_validation->run() == FALSE) {
+    //         $this->edit($no_faktur);
+    //     } else {
 
-            $this->kontrak_model->updatePenerimaanKontrak($dataKontrakDiterima);
-            $this->kontrak_model->updateStatKontrak($dataKontrakDiterima);
+    //         $this->kontrak_model->updatePenerimaanKontrak($dataKontrakDiterima);
+    //         $this->kontrak_model->updateStatKontrak($dataKontrakDiterima);
 
-            $this->session->set_flashdata('success', 'Data Pengadaan berhasil diperbarui.');
+    //         $this->session->set_flashdata('success', 'Data Pengadaan berhasil diperbarui.');
 
-            redirect('penerimaan/index');
-        }
-    }
+    //         redirect('penerimaan/index');
+    //     }
+    // }
 }

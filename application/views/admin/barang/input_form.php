@@ -120,104 +120,47 @@
         </div>
         <script src="<?php echo base_url('assets/js/select2.min.js'); ?>"></script>
         <script>
-          $(document).ready(function() {
+          $(function() {
             const $select = $('#jenis_barang');
 
+            // Jika sebelumnya sudah di-init, hancurkan dulu biar bersih
+            if ($select.data('select2')) {
+              $select.select2('destroy');
+            }
+
             $select.select2({
-              placeholder: 'Ketik nama jenis',
+              placeholder: 'Pilih / ketik nama jenis',
               allowClear: true,
               width: '100%',
-              tags: true,
-              focusOnOpen: true,
+              tags: false, // penting: TIDAK boleh tambah baru
+              minimumInputLength: 2,
               ajax: {
                 url: '<?= base_url('barang/search_jenis'); ?>',
                 dataType: 'json',
                 delay: 250,
-                data: function(params) {
-                  return {
-                    q: params.term
-                  };
-                },
-                processResults: function(data) {
-                  return {
-                    results: data.results
-                  };
-                },
+                data: params => ({
+                  q: params.term
+                }),
+                processResults: data => ({
+                  results: (data && data.results) ? data.results : []
+                  // format: [{ id: 'JNS001', text: 'Alat Kesehatan' }, ...]
+                }),
                 cache: true
               },
-              minimumInputLength: 2,
-              createTag: function(params) {
-                const term = $.trim(params.term);
-                if (term === '') return null;
-                return {
-                  id: term,
-                  text: '+ Tambah "' + term + '"',
-                  newOption: true
-                };
-              },
-              templateResult: function(data) {
-                if (data.newOption) {
-                  return $('<span class="text-success fw-bold">' + data.text + '</span>');
-                }
-                return data.text;
-              },
-              templateSelection: function(data) {
-                return data.text || data.nama_jenis || data.id;
-              }
+              // fallback kalau backend kirim {id, nama_jenis} bukan {id, text}
+              templateResult: d => d.text || d.nama_jenis || d.id,
+              templateSelection: d => d.text || d.nama_jenis || d.id,
+              escapeMarkup: m => m
             });
 
-            $select.on('select2:select', function(e) {
-              const val = e.params.data.id;
-              const isNew = e.params.data.newOption;
-
-              if (isNew) {
-                $.ajax({
-                  url: '<?= base_url('barang/tambah') ?>', // Ganti dengan endpoint insert yang benar
-                  type: 'POST',
-                  dataType: 'json',
-                  data: {
-                    nama_jenis: val
-                  },
-                  success: function(res) {
-                    let toastElement, toastBody;
-                    if (res.status === 'success') {
-                      toastElement = document.getElementById('successToast1');
-                      toastBody = toastElement.querySelector('.toast-body');
-                      toastBody.textContent = 'Jenis barang "' + val + '" berhasil ditambahkan.';
-
-                      const newOption = new Option(val, val, true, true);
-                      $select.append(newOption).trigger('change');
-
-                    } else if (res.status === 'exists') {
-                      toastElement = document.getElementById('errorToast1');
-                      toastBody = toastElement.querySelector('.toast-body');
-                      toastBody.textContent = 'Jenis barang "' + val + '" sudah tersedia.';
-                      $select.val(val).trigger('change');
-
-                    } else {
-                      toastElement = document.getElementById('errorToast1');
-                      toastBody = toastElement.querySelector('.toast-body');
-                      toastBody.textContent = 'Terjadi kesalahan saat menambahkan.';
-                    }
-
-                    if (toastElement) {
-                      const toast = new bootstrap.Toast(toastElement);
-                      toast.show();
-                    }
-                  },
-                  error: function() {
-                    const toastElement = document.getElementById('errorToast1');
-                    const toastBody = toastElement.querySelector('.toast-body');
-                    toastBody.textContent = 'Tidak dapat terhubung ke server.';
-                    const toast = new bootstrap.Toast(toastElement);
-                    toast.show();
-                  }
-                });
-              }
+            // Fokus otomatis saat dropdown dibuka (opsional)
+            $select.on('select2:open', () => {
+              const el = document.querySelector('.select2-container--open .select2-search__field');
+              if (el) el.focus();
             });
-            $('#jenis_barang').on('select2:open', () => {
-              document.querySelector('.select2-container--open .select2-search__field').focus();
-            });
+
+            // Pastikan tidak ada handler lama untuk tambah baru
+            $select.off('select2:select');
           });
 
 

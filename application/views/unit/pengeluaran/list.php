@@ -37,7 +37,7 @@
               <h5 class="card-header">Stok Barang Unit</h5>
               <div class="card-body">
                 <div class="table-responsive text-nowrap">
-                  <table class="table table-hover">
+                  <table id="stok_unitTable" class="table table-hover">
                     <thead>
                       <tr>
                         <th>No</th>
@@ -47,25 +47,6 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <?php
-                      $no = 1;
-                      foreach ($stok_unit as $dp) {
-                      ?>
-                        <tr>
-                          <td><?php echo $no++; ?></td>
-                          <td><?php echo $dp['kode_barang']; ?></td>
-                          <td><?php echo $dp['nama_barang']; ?></td>
-                          <td>
-                            <?php if ($dp['stok_unit'] > 20) { ?>
-                              <span class="badge bg-success"><?php echo $dp['stok_unit']; ?></span>
-                            <?php } elseif ($dp['stok_unit'] > 0 && $dp['stok_unit'] <= 20) { ?>
-                              <span class="badge bg-warning"><?php echo $dp['stok_unit']; ?></span>
-                            <?php } else { ?>
-                              <span class="badge bg-danger"><?php echo $dp['stok_unit']; ?></span>
-                            <?php } ?>
-                          </td>
-                        </tr>
-                      <?php } ?>
                     </tbody>
                   </table>
                 </div>
@@ -75,6 +56,35 @@
         </div>
 
         <script>
+          $(document).ready(function() {
+            let t = $('#stok_unitTable').DataTable({
+              processing: true,
+              serverSide: true,
+              ajax: {
+                url: '<?= base_url("stokunit/getDataPermintaanStokUnit") ?>',
+                type: 'POST'
+              },
+              columns: [{
+                  data: null,
+                  orderable: false,
+                  searchable: false
+                },
+                {
+                  data: 'kode_barang'
+                },
+                {
+                  data: 'nama_barang'
+                },
+                {
+                  data: 'stok_unit'
+                }
+              ],
+              createdRow: function(row, data, dataIndex) {
+                let pageInfo = t.page.info();
+                $('td:eq(0)', row).html(pageInfo.start + dataIndex + 1);
+              }
+            });
+          });
           var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
           var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);

@@ -199,7 +199,21 @@ class Kontrak_model extends CI_Model
         }
     }
 
+    public function hapus_kontrak($id, $no_kontrak)
+    {
+        $this->db->where('id', $id);
+        $this->db->where('no_kontrak', $no_kontrak);
+        $this->db->set('is_active', 'no');
+        $ok = $this->db->update('tbl_kontrak');
 
+        if ($ok && $this->db->affected_rows() > 0) {
+            return ['status' => true, 'message' => 'Berhasil dihapus'];
+        }
+
+        $dbErr = $this->db->error();
+        $msg = $dbErr['message'] ?? 'Data tidak ditemukan ';
+        return ['status' => false, 'message' => $msg];
+    }
 
 
     public function getDetailKontrak($limit, $offset, $search = '')
@@ -226,6 +240,7 @@ class Kontrak_model extends CI_Model
         $this->db->order_by('tbl_kontrak.st_kontrak', 'asc');
         $this->db->order_by('tbl_kontrak.tgl_faktur', 'desc');
         $this->db->where('tbl_kontrak.st_kontrak BETWEEN 0 AND 9', null, false);
+        $this->db->where('tbl_kontrak.is_active', 'yes');
 
         if (!empty($search)) {
             $this->db->like('tbl_kontrak.no_kontrak', $search);
@@ -327,6 +342,58 @@ class Kontrak_model extends CI_Model
         $this->db->join('tbl_termin', 'tbl_termin.id_termin = tbl_kontrak.id_termin', 'left');
         $this->db->where('tbl_kontrak.no_faktur', $no_faktur);
         return $this->db->get()->row_array();
+    }
+
+    public function get_kontrak_by_Id($id)
+    {
+        $this->db->select('tbl_kontrak.*, tbl_termin.id_termin, tbl_termin.jml_termin, tbl_supplier.nama_supplier');
+        $this->db->from('tbl_kontrak');
+        $this->db->join('tbl_termin', 'tbl_termin.id_termin = tbl_kontrak.id_termin', 'left');
+        $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_kontrak.id_supplier', 'left');
+        $this->db->where('tbl_kontrak.id', $id);
+        return $this->db->get()->row_array();
+    }
+
+    public function get_detail_by_no_kontrak($no_kontrak)
+    {
+        $this->db->select('d.id, d.no_kontrak, d.kode_barang, b.nama_barang, d.jml_brg_kontrak, d.jml_brg_terima, d.harga');
+        $this->db->from('tbl_detail_kontrak d');
+        $this->db->join('tbl_barang b', 'b.kode_barang = d.kode_barang', 'left'); // sesuaikan
+        $this->db->where('d.no_kontrak', $no_kontrak);
+        $this->db->order_by('b.nama_barang', 'ASC');
+        return $this->db->get()->result_array();
+    }
+
+    public function update_kontrak_header($id, $data)
+    {
+        $this->db->where('id', (int)$id)->update('tbl_kontrak', $data);
+        return $this->db->affected_rows() >= 0;
+    }
+
+    public function reassign_detail_no_kontrak($old, $new)
+    {
+        $this->db->where('no_kontrak', $old)->update('tbl_detail_kontrak', ['no_kontrak' => $new]);
+        return $this->db->affected_rows() >= 0;
+    }
+
+    public function delete_detail_by_ids($ids)
+    {
+        if (empty($ids)) return true;
+        $ids = array_map('intval', $ids);
+        $this->db->where_in('id', $ids)->delete('tbl_detail_kontrak');
+        return $this->db->affected_rows() >= 0;
+    }
+
+    public function update_detail($id_detail, $data)
+    {
+        $this->db->where('id', (int)$id_detail)->update('tbl_detail_kontrak', $data);
+        return $this->db->affected_rows() >= 0;
+    }
+
+    public function insert_detail($data)
+    {
+        $this->db->insert('tbl_detail_kontrak', $data);
+        return $this->db->insert_id();
     }
 
     public function get_detail_kontrak($no_faktur)
@@ -1115,6 +1182,59 @@ class Kontrak_model extends CI_Model
         return $this->db->get()->num_rows();
     }
 
+
+    private function _get_datatables_query_terminRiwayat()
+    {
+        $this->db->from($this->table);
+        $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_kontrak.id_supplier', 'left');
+        $this->db->where('st_kontrak', 0);
+
+        $i = 0;
+        foreach ($this->column_search as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_search) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_order[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->order) {
+            $this->db->order_by(key($this->order), $this->order[key($this->order)]);
+        }
+    }
+
+    public function getKontrakTerminDatatableRiwayat()
+    {
+        $this->_get_datatables_query_terminRiwayat();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllTerminRiwayat()
+    {
+        $this->db->from('tbl_kontrak');
+        $this->db->where('st_kontrak', 7);
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredTerminRiwayat()
+    {
+        $this->_get_datatables_query_terminRiwayat();
+        return $this->db->get()->num_rows();
+    }
+
     public function getKontrakByFaktur($id_kontrak)
     {
         $this->db->select('tbl_detail_kontrak.id AS id_detail_kontrak
@@ -1272,15 +1392,11 @@ class Kontrak_model extends CI_Model
         if ((int)$termin_ke == (int)$max_termin) {
             $sisa_kontrak = $jml_kontrak - $total_sebelumnya;
 
-            // Jika jumlah input berbeda dengan sisa kontrak, tampilkan warning atau isi otomatis
             if ($jumlah_masuk != $sisa_kontrak) {
-                // Bisa pilih: auto-fix atau tolak
 
-                // Opsi 1: Isi otomatis
                 // $jumlah_masuk_final = $sisa_kontrak;
                 // $warning[] = "Jumlah termin terakhir tidak sesuai kontrak, diisi otomatis dengan sisa kontrak ($sisa_kontrak)";
 
-                // Opsi 2: Tolak simpan
                 return ['status' => false, 'message' => "Jumlah yang Anda input ($jumlah_masuk) tidak sesuai dengan sisa kontrak ($sisa_kontrak)"];
             }
         }

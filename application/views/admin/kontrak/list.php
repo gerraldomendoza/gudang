@@ -77,6 +77,7 @@
             </div>
           </div>
         </div>
+
         <div class="modal fade" id="modalAddTermin" tabindex="-1" aria-labelledby="modalAddTerminLabel" aria-hidden="true">
           <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -116,6 +117,166 @@
           </div>
         </div>
 
+
+        <div class="modal fade" id="modalEditKontrak" tabindex="-1" aria-labelledby="modalEditKontrakLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+              <form id="formEditKontrak" enctype="multipart/form-data" method="post">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalEditKontrakLabel">Edit Kontrak</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="no_kontrak">No Kontrak</label>
+                      <input type="hidden" class="form-control" id="idEditKontrak" name="idEditKontrak">
+                      <input type="hidden" class="form-control" id="no_kontrak_old" name="no_kontrak_old">
+                      <input type="hidden" class="form-control" id="no_fakturEditKontrak" name="no_fakturEditKontrak">
+                      <input type="text" class="form-control" id="no_kontrakEditKontrak" name="no_kontrakEditKontrak">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="kode_anggaran">Kode Anggaran</label>
+                      <input type="text" class="form-control" id="kode_anggaranEditKontrak" name="kode_anggaranEditKontrak">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_awal_kontrak">Tanggal Awal Kontrak</label>
+                      <input type="date" class="form-control" id="tgl_awal_kontrakEditKontrak" name="tgl_awal_kontrakEditKontrak">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_akhir_kontrak">Tanggal Akhir Kontrak</label>
+                      <input type="date" class="form-control" id="tgl_akhir_kontrakEditKontrak" name="tgl_akhir_kontrakEditKontrak">
+                    </div>
+                  </div>
+
+                  <!-- Baris input pemasok & barang -->
+                  <div class="row g-3 align-items-end mt-1">
+                    <div class="col-12 col-md-6">
+                      <label class="form-label" for="id_supplier">Supplier</label>
+                      <select class="form-select w-100" id="id_supplierEditKontrak" name="id_supplierEditKontrak"></select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label class="form-label" for="kode_barang">Pilih Barang</label>
+                      <select class="form-select w-100" id="kode_barangEditKontrak" name="kode_barangEditKontrak"></select>
+                    </div>
+                    <div class="col-12 col-md-2">
+                      <div class="d-grid d-md-flex gap-2">
+                        <button type="button" class="btn btn-primary w-100" id="btnTambah" onclick="tambahBarang()">Tambah</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tabel detail -->
+                  <div class="row mt-3">
+                    <div class="col-12">
+                      <div class="table-responsive text-wrap">
+                        <table id="tableDetailKontrak" class="table table-hover table-bordered align-middle">
+                          <thead class="table-light">
+                            <tr>
+                              <th style="width:60px">No</th>
+                              <th style="width:140px">Kode Barang</th>
+                              <th>Nama Barang</th>
+                              <th style="width:140px">Harga Satuan</th>
+                              <th style="width:140px">Qty Saat Ini</th>
+                              <th style="width:160px">Ubah Qty</th>
+                              <th style="width:140px">Subtotal</th>
+                              <th style="width:100px">Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                          <tfoot>
+                            <tr>
+                              <th colspan="6" class="text-end">Total</th>
+                              <th id="grandTotal">0</th>
+                              <th></th>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-success" id="btnEditKontrak">Perbaharui Kontrak</button>
+                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="modal fade" id="modalViewKontrak" tabindex="-1" aria-labelledby="modalViewKontrakLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+              <form id="formViewKontrak" enctype="multipart/form-data" method="post">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalViewKontrakLabel">Detail Kontrak</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="no_kontrak">No Kontrak</label>
+                      <input type="hidden" class="form-control" id="idViewKontrak" name="idViewKontrak">
+                      <input type="hidden" class="form-control" id="no_fakturViewKontrak" name="no_fakturViewKontrak">
+                      <input type="text" class="form-control" id="no_kontrakViewKontrak" name="no_kontrakViewKontrak" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="kode_anggaran">Kode Anggaran</label>
+                      <input type="text" class="form-control" id="kode_anggaranViewKontrak" name="kode_anggaranViewKontrak" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_awal_kontrak">Tanggal Awal Kontrak</label>
+                      <input type="date" class="form-control" id="tgl_awal_kontrakViewKontrak" name="tgl_awal_kontrakViewKontrak" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_akhir_kontrak">Tanggal Akhir Kontrak</label>
+                      <input type="date" class="form-control" id="tgl_akhir_kontrakViewKontrak" name="tgl_akhir_kontrakViewKontrak" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_akhir_kontrak">Supplier</label>
+                      <input type="text" class="form-control" id="nama_supplierViewKontrak" name="nama_supplierViewKontrak" readonly>
+                    </div>
+                  </div>
+
+                  <!-- Tabel detail -->
+                  <div class="row mt-3">
+                    <div class="col-12">
+                      <div class="table-responsive text-wrap">
+                        <table id="tableDetailKontrakView" class="table table-hover table-bordered align-middle">
+                          <thead class="table-light">
+                            <tr>
+                              <th style="width:60px">No</th>
+                              <th style="width:130px">Kode Barang</th>
+                              <th>Nama Barang</th>
+                              <th style="width:130px">Harga Satuan</th>
+                              <th style="width:130px">Jumlah Barang dikontrak</th>
+                              <th style="width:130px">Subtotal</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                          <tfoot>
+                            <tr>
+                              <th colspan="5" class="text-end">Total</th>
+                              <th id="grandTotalView">0</th>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
 
 
         <div class="modal fade" id="modalEditTermin" tabindex="-1" aria-labelledby="modalEditTerminLabel" aria-hidden="true">
@@ -282,6 +443,50 @@
               var toast = new bootstrap.Toast(warningToast);
             }
 
+
+            $('#formEditKontrak').on('submit', function(e) {
+              e.preventDefault();
+              const seen = new Set();
+              let dupKode = null;
+              $('#tableDetailKontrak tbody tr').each(function() {
+                const k = $(this).data('kode');
+                if (!k) return;
+                if (seen.has(k)) {
+                  dupKode = k;
+                  return false;
+                }
+                seen.add(k);
+              });
+              if (dupKode) {
+                toastWarn('Terdapat barang ganda: ' + dupKode + '.');
+                return;
+              }
+              // inject removed ids as hidden inputs
+              $('#removedContainer').remove();
+              const $rc = $('<div id="removedContainer"></div>');
+              removedDetailIds.forEach(id => $rc.append(`<input type="hidden" name="delete_detail[]" value="${id}">`));
+              $(this).append($rc);
+
+              $.ajax({
+                url: '<?= base_url("kontrak/updateKontrak"); ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: $(this).serialize(),
+                success: function(res) {
+                  if (res && res.status) {
+                    toastOK('Kontrak berhasil diperbarui');
+                    $('#modalEditKontrak').modal('hide');
+                    loadTable();
+                  } else {
+                    toastErr(res && res.message ? res.message : 'Gagal memperbarui kontrak');
+                  }
+                },
+                error: function() {
+                  toastErr('Koneksi gagal');
+                }
+              });
+            });
+
             $('#formAddTermin').on('submit', function(e) {
               e.preventDefault();
               var data_barang = [];
@@ -311,7 +516,7 @@
                     loadTable();
                     showSuccessToast('Data berhasil disimpan');
                   } else {
-                    showErrorToast('Gagal menyimpan data' + response.message);
+                    showErrorToast('Gagal menyimpan data: ' + response.message);
                   }
                 },
                 error: function() {
@@ -389,6 +594,361 @@
             warningToast.find('.toast-body').text(message);
             var toast = new bootstrap.Toast(warningToast[0]);
             toast.show();
+          }
+
+          let removedDetailIds = []; // staged delete id detail
+
+          function toastOK(t) {
+            if (typeof showSuccessToast === 'function') showSuccessToast(t);
+          }
+
+          function toastWarn(t) {
+            if (typeof showWarningToast === 'function') showWarningToast(t);
+          }
+
+          function toastErr(t) {
+            if (typeof showErrorToast === 'function') showErrorToast(t);
+          }
+
+          function renumberRows() {
+            $('#tableDetailKontrak tbody tr').each(function(i) {
+              $(this).find('td:first').text(i + 1);
+            });
+          }
+
+          function formatMoney(n) {
+            const x = parseFloat(n || 0);
+            return x.toLocaleString('id-ID', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            });
+          }
+
+          function recalcRow($tr) {
+            const harga = parseFloat(($tr.find('.inp-harga').val() || '0').replace(',', '.'));
+            const qty = parseInt($tr.find('.inp-qty').val() || '0', 10);
+            const sub = (isNaN(harga) ? 0 : harga) * (isNaN(qty) ? 0 : qty);
+            $tr.find('.cell-subtotal').text(formatMoney(sub));
+            recalcGrandTotal();
+          }
+
+          function recalcGrandTotal() {
+            let total = 0;
+            $('#tableDetailKontrak tbody tr').each(function() {
+              const t = ($(this).find('.cell-subtotal').text() || '0').replace(/\./g, '').replace(',', '.');
+              total += parseFloat(t) || 0;
+            });
+            $('#grandTotal').text(formatMoney(total));
+          }
+
+          function recalcRowView($tr) {
+            const harga = parseFloat(($tr.find('.inp-harga').val() || '0').replace(',', '.'));
+            const qty = parseInt($tr.find('.inp-qty').val() || '0', 10);
+            const sub = (isNaN(harga) ? 0 : harga) * (isNaN(qty) ? 0 : qty);
+            $tr.find('.cell-subtotal').text(formatMoney(sub));
+            recalcGrandTotalView();
+          }
+
+          function recalcGrandTotalView() {
+            let total = 0;
+            // ganti '#tableDetailKontrak' -> '#tableDetailKontrakView'
+            $('#tableDetailKontrakView tbody tr').each(function() {
+              const t = ($(this).find('.cell-subtotal').text() || '0')
+                .replace(/\./g, '') // hilangkan pemisah ribuan
+                .replace(',', '.'); // ubah koma jadi titik desimal
+              total += parseFloat(t) || 0;
+            });
+            $('#grandTotalView').text(formatMoney(total));
+          }
+
+          // ====== INIT SELECT2: supplier & barang ======
+          function initSelect2Kontrak() {
+            // supplier
+            const $sup = $('#id_supplierEditKontrak');
+            if ($sup.data('select2')) $sup.select2('destroy');
+            $sup.val(null).select2({
+              width: '100%',
+              dropdownParent: $('#modalEditKontrak'),
+              placeholder: 'Pilih supplier',
+              minimumInputLength: 2,
+              ajax: {
+                url: '<?= base_url("kontrak/search_supplier"); ?>',
+                dataType: 'json',
+                delay: 250,
+                data: params => ({
+                  q: params.term
+                }),
+                processResults: d => ({
+                  results: d.results
+                }),
+                cache: true
+              }
+            });
+
+            // barang
+            const $brg = $('#kode_barangEditKontrak');
+            if ($brg.data('select2')) $brg.select2('destroy');
+            $brg.val(null).select2({
+              width: '100%',
+              dropdownParent: $('#modalEditKontrak'),
+              placeholder: 'Ketik nama/kode barang',
+              minimumInputLength: 2,
+              ajax: {
+                url: '<?= base_url("kontrak/search_barang"); ?>',
+                dataType: 'json',
+                delay: 250,
+                data: params => ({
+                  q: params.term
+                }),
+                processResults: d => ({
+                  results: d.results
+                }),
+                cache: true
+              }
+            });
+          }
+
+          function normalizeKode(k) {
+            return String(k || '').trim().toUpperCase();
+          }
+
+          function findRowByKodeKontrak(kodeNorm) {
+            let $found = null;
+            $('#tableDetailKontrak tbody tr').each(function() {
+              // prioritas data-kode
+              let k = $(this).data('kode');
+              if (!k) {
+                // fallback ke hidden inputs / teks cell
+                k = $(this).find('input[name="new_kode_barang[]"]').val() ||
+                  $(this).find('input[name="exist_kode_barang[]"]').val() ||
+                  $(this).find('td:eq(1) strong').text();
+              }
+              if (normalizeKode(k) === kodeNorm) {
+                $found = $(this);
+                return false;
+              }
+            });
+            return $found;
+          }
+
+          function highlightRow($row) {
+            if (!$row || !$row.length) return;
+            $row.addClass('table-warning');
+            setTimeout(() => $row.removeClass('table-warning'), 800);
+            ($row.find('.inp-qty')[0] || $row[0])?.focus();
+          }
+
+          // ====== Tambah item baru (staged, belum ke server) ======
+          function tambahBarang() {
+            const $el = $('#kode_barangEditKontrak');
+            const data = $el.data('select2') ? ($el.select2('data') || []) : [];
+            const sel = data.length ? data[0] : null;
+
+            if (!sel || !sel.id) {
+              toastWarn('Pilih barang dulu.');
+              return;
+            }
+
+            const kode = sel.id;
+            const nama = sel.text || '';
+            const kodeNorm = normalizeKode(kode);
+
+            // 🔒 Cek duplikat (existing/new, case-insensitive, trim-safe)
+            const $exists = findRowByKodeKontrak(kodeNorm);
+            if ($exists) {
+              toastWarn('Barang sudah ada di daftar kontrak. Ubah jumlah/harga pada baris tersebut.');
+              highlightRow($exists);
+              return;
+            }
+
+            // Tambah baris baru
+            const $tb = $('#tableDetailKontrak tbody');
+            const tr = `
+                        <tr data-kode="${kodeNorm}" data-type="new">
+                          <td></td>
+                          <td>
+                            <strong>${kode}</strong>
+                            <input type="hidden" name="new_kode_barang[]" value="${kode}">
+                          </td>
+                          <td>${nama}</td>
+                          <td><input type="number" class="form-control form-control-sm inp-harga" name="new_harga[]" min="0" step="0.01" value="0.00"></td>
+                          <td>0</td>
+                          <td><input type="number" class="form-control form-control-sm inp-qty" name="new_qty[]" min="1" step="1" value="1"></td>
+                          <td class="cell-subtotal">0,00</td>
+                          <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusBaris(this)"><i class="fa-solid fa-trash"></i></button></td>
+                        </tr>`;
+            $tb.append(tr);
+
+            renumberRows();
+            recalcRow($tb.find('tr').last());
+
+            $el.val(null).trigger('change');
+          }
+
+
+          // ====== Hapus baris (staged): jika existing → tambahkan ke removedDetailIds ======
+          function hapusBaris(btn) {
+            const $tr = $(btn).closest('tr');
+            const type = $tr.data('type');
+            if (type === 'existing') {
+              const idd = parseInt($tr.data('id'), 10);
+              if (!isNaN(idd) && removedDetailIds.indexOf(idd) === -1) removedDetailIds.push(idd);
+            }
+            $tr.fadeOut(120, function() {
+              $(this).remove();
+              renumberRows();
+              recalcGrandTotal();
+            });
+          }
+
+          // ====== Buka modal & load data ======
+          function editKontrak(id) {
+            removedDetailIds = [];
+            $('#tableDetailKontrak tbody').empty();
+            $('#formEditKontrak')[0].reset();
+
+            $.ajax({
+              url: '<?= base_url("kontrak/getEditKontrak"); ?>',
+              type: 'POST',
+              dataType: 'json',
+              data: {
+                id: id
+              },
+              success: function(resp) {
+                if (!resp || !resp.header) {
+                  toastErr('Data tidak ditemukan');
+                  return;
+                }
+
+                // header
+                $('#idEditKontrak').val(resp.header.id);
+                $('#no_kontrakEditKontrak').val(resp.header.no_kontrak);
+                $('#no_kontrak_old').val(resp.header.no_kontrak);
+                $('#no_fakturEditKontrak').val(resp.header.no_faktur || '');
+                $('#kode_anggaranEditKontrak').val(resp.header.kode_anggaran || '');
+                $('#tgl_awal_kontrakEditKontrak').val(resp.header.tgl_kontrak_awal || '');
+                $('#tgl_akhir_kontrakEditKontrak').val(resp.header.tgl_kontrak_akhir || '');
+
+                // supplier (Select2) – set initial selection
+                initSelect2Kontrak();
+                if (resp.header.id_supplier && resp.header.nama_supplier) {
+                  const option = new Option(resp.header.nama_supplier, resp.header.id_supplier, true, true);
+                  $('#id_supplierEditKontrak').append(option).trigger('change');
+                }
+
+                // render detail
+                const $tb = $('#tableDetailKontrak tbody');
+                (resp.details || []).forEach(function(it, idx) {
+                  const row = `
+                              <tr data-type="existing" data-id="${it.id}" data-kode="${it.kode_barang}">
+                                <td>${idx+1}</td>
+                                <td><strong>${it.kode_barang}</strong>
+                                  <input type="hidden" name="id_detail[]" value="${it.id}">
+                                  <input type="hidden" name="jml_terima[]" value="${it.jml_brg_terima || 0}">
+                                  <input type="hidden" name="exist_kode_barang[]" value="${it.kode_barang}">
+                                </td>
+                                <td>${it.nama_barang || ''}</td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                </td>
+                                <td>${it.jml_brg_kontrak || 0}</td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm inp-qty" name="qty[]" min="0" step="1" value="${it.jml_brg_kontrak || 0}">
+                                </td>
+                                <td class="cell-subtotal">0,00</td>
+                                <td>
+                                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusBaris(this)">
+                                    <i class="fa-solid fa-trash"></i>
+                                  </button>
+                                </td>
+                              </tr>`;
+                  $tb.append(row);
+                });
+
+                // hitung subtotal awal
+                $('#tableDetailKontrak tbody tr').each(function() {
+                  recalcRow($(this));
+                });
+
+                // event input untuk hitung ulang
+                $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                  recalcRow($(this).closest('tr'));
+                });
+
+                $('#modalEditKontrak').modal('show');
+              },
+              error: function() {
+                toastErr('Koneksi gagal');
+              }
+            });
+          }
+
+          function viewKontrak(id) {
+            removedDetailIds = [];
+            $('#tableDetailKontrakView tbody').empty();
+
+            $.ajax({
+              url: '<?= base_url("kontrak/getEditKontrak"); ?>',
+              type: 'POST',
+              dataType: 'json',
+              data: {
+                id: id
+              },
+              success: function(resp) {
+                if (!resp || !resp.header) {
+                  toastErr('Data tidak ditemukan');
+                  return;
+                }
+
+                // header
+                $('#idViewKontrak').val(resp.header.id);
+                $('#no_kontrakViewKontrak').val(resp.header.no_kontrak);
+                $('#no_kontrak_old').val(resp.header.no_kontrak);
+                $('#no_fakturViewKontrak').val(resp.header.no_faktur || '');
+                $('#kode_anggaranViewKontrak').val(resp.header.kode_anggaran || '');
+                $('#tgl_awal_kontrakViewKontrak').val(resp.header.tgl_kontrak_awal || '');
+                $('#tgl_akhir_kontrakViewKontrak').val(resp.header.tgl_kontrak_akhir || '');
+                $('#nama_supplierViewKontrak').val(resp.header.nama_supplier || '');
+
+                // render detail
+                const $tb = $('#tableDetailKontrakView tbody');
+                (resp.details || []).forEach(function(it, idx) {
+                  const row = `
+                              <tr data-type="existing" data-id="${it.id}" data-kode="${it.kode_barang}">
+                                <td>${idx+1}</td>
+                                <td><strong>${it.kode_barang}</strong>
+                                  <input type="hidden" name="id_detail[]" value="${it.id}">
+                                  <input type="hidden" name="jml_terima[]" value="${it.jml_brg_terima || 0}">
+                                  <input type="hidden" name="exist_kode_barang[]" value="${it.kode_barang}">
+                                </td>
+                                <td>${it.nama_barang || ''}</td>
+                                <td>${it.harga || ''}
+                                <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                </td>
+                                <td>${it.jml_brg_kontrak || 0}
+                                <input type="hidden" class="form-control form-control-sm inp-qty" name="qty[]" min="0" step="1" value="${it.jml_brg_kontrak || 0}">
+                                </td>                                
+                                <td class="cell-subtotal">0,00</td>
+                              </tr>`;
+                  $tb.append(row);
+                });
+
+                // hitung subtotal awal
+                $('#tableDetailKontrakView tbody tr').each(function() {
+                  recalcRowView($(this));
+                });
+
+                // event input untuk hitung ulang
+                $('#tableDetailKontrakView').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                  recalcRowView($(this).closest('tr'));
+                });
+
+                $('#modalViewKontrak').modal('show');
+              },
+              error: function() {
+                toastErr('Koneksi gagal');
+              }
+            });
           }
         </script>
         <?php $this->load->view("template/footer.php") ?>

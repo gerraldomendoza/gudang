@@ -13,7 +13,6 @@
  -->
 <!-- beautify ignore:start -->
 <html
-  lang="en"
   class="light-style layout-menu-fixed"
   dir="ltr"
   data-theme="theme-default"
@@ -33,6 +32,7 @@
 
     <!-- Fonts -->
 <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/fonts/boxicons.css') ?>" />
+<link rel="stylesheet" href="<?php echo base_url('/assets/vendor/fontawesome/css/all.min.css') ?>" />
 
 <!-- Core CSS -->
 <link rel="stylesheet" href="<?php echo base_url('/assets/vendor/css/core.css') ?>" class="template-customizer-core-css" />
@@ -46,9 +46,6 @@
 <!-- Select2 CSS Lokal -->
 <link href="<?php echo base_url('assets/css/select2.min.css'); ?>" rel="stylesheet">
 
-<!-- DataTables CSS -->
-<link rel="stylesheet" type="text/css" href="<?php echo base_url('/assets/vendor/css/jquery.dataTables.min.css') ?>">
-<link rel="stylesheet" type="text/css" href="<?php echo base_url('/assets/vendor/css/responsive.dataTables.min.css') ?>"> <!-- ✅ Tambahan Responsive -->
 
 <!-- Helper -->
 <script src="<?php echo base_url('/assets/vendor/js/helpers.js') ?>"></script>
@@ -56,10 +53,29 @@
 <!-- jQuery -->
 <script src="<?php echo base_url('/assets/vendor/libs/jquery/jquery-3.6.0.min.js') ?>"></script>
 
-<!-- DataTables JS -->
+<!-- DataTables + Bootstrap 5 -->
+<link  href="<?php echo base_url('/assets/vendor/css/dataTables.bootstrap5.min.css') ?>" rel="stylesheet">
 <script src="<?php echo base_url('/assets/vendor/js/jquery.dataTables.min.js') ?>"></script>
 <script src="<?php echo base_url('/assets/vendor/js/dataTables.bootstrap5.min.js') ?>"></script>
-<script src="<?php echo base_url('/assets/vendor/js/dataTables.responsive.min.js') ?>"></script> <!-- ✅ Tambahan Responsive -->
+
+<!-- Responsive (opsional) -->
+<link  href="<?php echo base_url('/assets/vendor/css/responsive.bootstrap5.min.css') ?>" rel="stylesheet">
+<script src="<?php echo base_url('/assets/vendor/js/dataTables.responsive.min.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/js/responsive.bootstrap5.min.js') ?>"></script>
+
+<!-- Buttons + deps (WAJIB untuk export) -->
+<link  href="<?php echo base_url('/assets/vendor/css/buttons.bootstrap5.min.css') ?>" rel="stylesheet">
+<script src="<?php echo base_url('/assets/vendor/js/dataTables.buttons.min.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/js/buttons.bootstrap5.min.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/libs/jszip/jszip.min.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/js/buttons.html5.min.js') ?>"></script>
+<!-- PDF (opsional) -->
+<script src="<?php echo base_url('/assets/vendor/libs/pdfmake/pdfmake.min.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/libs/pdfmake/vfs_fonts.js') ?>"></script>
+
+<!-- FixedColumns (opsional; kalau dipakai WAJIB aktifkan scrollX di init) -->
+<link  href="<?php echo base_url('/assets/vendor/css/fixedColumns.bootstrap5.min.css') ?>" rel="stylesheet">
+<script src="<?php echo base_url('/assets/vendor/js/dataTables.fixedColumns.min.js') ?>"></script>
 
 <!-- Template Config -->
 <script src="<?php echo base_url('/assets/js/config.js') ?>"></script>
