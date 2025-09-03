@@ -96,6 +96,24 @@
             </div> -->
           </td>
         <?php } ?>
+        <?php if ($st_kontrak == 9) { ?>
+          <td><span class="btn rounded-pill btn-icon btn-success " onclick="showSuccessToast('Penerimaan Barang Kontrak Sudah Selesai');">
+              <a data-bs-toggle="tooltip" data-bs-placement="top" onclick="showSuccessToast('Penerimaan Barang Kontrak Sudah Selesai');" title="Penerimaan Barang Kontrak Sudah Selesai">
+                <i class="fa-regular fa-circle-check"></i>
+              </a>
+            </span>
+          </td>
+          <td for="smallInput" class="form-label">
+            <!-- <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+              <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-success btn-outline-success" onclick="sendToTPHP('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
+                <i class='bx bxs-send'></i>
+              </button>
+              <button type="button" title="Edit Termin" class="btn btn-icon btn-primary btn-outline-primary" onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
+                <i class='bx bxs-edit-alt'></i>
+              </button>
+            </div> -->
+          </td>
+        <?php } ?>
       </tr>
     <?php } ?>
   </tbody>

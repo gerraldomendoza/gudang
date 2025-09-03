@@ -260,6 +260,7 @@ class Pengeluaranunit_model extends CI_Model
     public function getDatatablePengeluaranUnit($postData = null)
     {
         $id_user = $this->session->userdata('id_user');
+        $id_unit = $this->session->userdata('id_unit');
 
         // --- Ambil parameter DataTables ---
         $draw        = (int)($postData['draw'] ?? 1);
@@ -299,12 +300,12 @@ class Pengeluaranunit_model extends CI_Model
         $orderDir   = ($columnSortOrder === 'asc') ? 'asc' : 'desc';
 
         // Helper untuk apply join & where dasar
-        $applyBase = function () use ($id_user) {
+        $applyBase = function () use ($id_unit) {
             $this->db->from('tbl_barang_unit')
-                ->join('tbl_trans_unit', 'tbl_barang_unit.kode_barang = tbl_trans_unit.kode_barang AND tbl_trans_unit.id_user = tbl_barang_unit.id_user', 'inner')
-                ->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'inner')
-                ->join('tbl_user',   'tbl_user.id_user = tbl_trans_unit.id_user', 'inner')
-                ->where('tbl_barang_unit.id_user', $id_user);
+                ->join('tbl_trans_unit', 'tbl_barang_unit.kode_barang = tbl_trans_unit.kode_barang AND tbl_trans_unit.id_unit = tbl_barang_unit.id_unit', 'left')
+                ->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left')
+                ->join('tbl_user', 'tbl_user.id_unit = tbl_trans_unit.id_unit', 'left')
+                ->where('tbl_barang_unit.id_unit', $id_unit);
         };
 
         // Helper filter pencarian/ rentang tanggal/ kode
@@ -396,10 +397,10 @@ class Pengeluaranunit_model extends CI_Model
                 'kode_barang'      => $r->kode_barang,
                 'nama_barang'      => $r->nama_barang,
                 'tgl_trans'        => $r->tgl_trans,
-                'stok_awal'        => $stok_awal_display,
+                'stok_awal'        => $r->stok_awal,
                 'jml_masuk'        => (int)$r->jml_masuk,
                 'jml_pengeluaran'  => (int)$r->jml_pengeluaran,
-                'sisa'             => $sisa_display,
+                'sisa'             => $r->sisa,
                 'jenis_transaksi'  => $jenisLabel,
                 'keterangan'       => ($r->ket === null || $r->ket === '') ? '-' : $r->ket,
             ];
@@ -566,12 +567,12 @@ class Pengeluaranunit_model extends CI_Model
         }
     }
 
-    public function cekStokBatch($kode_barang, $id_user, $jml_pengeluaran)
+    public function cekStokBatch($kode_barang, $id_unit, $jml_pengeluaran)
     {
         $query = $this->db->select('stok_unit')
             ->from('tbl_barang_unit')
             ->where('kode_barang', $kode_barang)
-            ->where('id_user', $id_user)
+            ->where('id_unit', $id_unit)
             ->get();
 
         if ($query->num_rows() > 0) {
@@ -599,12 +600,11 @@ class Pengeluaranunit_model extends CI_Model
         }
     }
 
-    public function kurangiStokBatch($kode_barang, $id_user, $jml_pengeluaran)
+    public function kurangiStokBatch($kode_barang, $id_unit, $jml_pengeluaran)
     {
         $this->db->set('stok_unit', 'stok_unit - ' . $jml_pengeluaran, false);
-        $this->db->set('opname_at', null);
         $this->db->where('kode_barang', $kode_barang);
-        $this->db->where('id_user', $id_user);
+        $this->db->where('id_unit', $id_unit);
         $this->db->update('tbl_barang_unit');
     }
 }

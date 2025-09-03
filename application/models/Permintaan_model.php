@@ -117,14 +117,35 @@ class Permintaan_model extends CI_Model
         return $this->db->limit(1)->get('tbl_detail_permintaan')->num_rows() > 0;
     }
 
+    public function getIdInstalasi($id_unit)
+    {
+        $this->db->select('tbl_unit_name.*, tbl_instalasi.nama_instalasi');
+        $this->db->from('tbl_unit_name');
+        $this->db->join('tbl_instalasi', 'tbl_instalasi.id = tbl_unit_name.instalasi', 'left');
+        $this->db->where('tbl_unit_name.id', $id_unit);
+        $query = $this->db->get();
+        return $query->row_array();
+    }
+
+    private function resolveUnitsForVerification($id_unit)
+    {
+        $cluster_perkeu = [51, 52, 43, 39, 20];
+
+        // jika id_unit user ada di cluster perkeu → kembalikan seluruh cluster
+        if (in_array((int)$id_unit, $cluster_perkeu, true)) {
+            return $cluster_perkeu;
+        }
+        // default: hanya unitnya sendiri
+        return [(int)$id_unit];
+    }
+
     var $table = 'tbl_detail_permintaan';
     var $column_order = ['tbl_detail_permintaan.id', 'tbl_detail_permintaan.id_permintaan', 'tbl_detail_permintaan.tgl_permintaan', 'tbl_detail_permintaan.jumlah_permintaan', null];
     var $column_search = ['tbl_detail_permintaan.id', 'tbl_detail_permintaan.id_permintaan', 'tbl_detail_permintaan.tgl_permintaan'];
     var $order = ['tbl_detail_permintaan.id' => 'desc'];
 
-    private function _get_datatables_query_permintaan_verif()
+    private function _get_datatables_query_permintaan_verif($id_instalasi)
     {
-        $id_unit = $this->session->userdata('id_unit');
         $this->db->select('tbl_detail_permintaan.id_permintaan,
             tbl_detail_permintaan.tgl_permintaan AS tgl_permintaan,
             SUM(tbl_detail_permintaan.jumlah_permintaan) AS jumlah_permintaan,
@@ -132,12 +153,21 @@ class Permintaan_model extends CI_Model
             tbl_detail_permintaan.id_user,
             tbl_detail_permintaan.id_unit,
             tbl_detail_permintaan.stat_permintaan,
+            tbl_unit_name.nama_unit,
             tbl_pengeluaran.tgl_pengeluaran,
-            tbl_pengeluaran.id_pengeluaran');
+            tbl_pengeluaran.id_pengeluaran,
+            tbl_instalasi.id');
         $this->db->from($this->table);
         $this->db->join('tbl_pengeluaran', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan', 'left');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_permintaan.kode_barang = tbl_detail_pengeluaran.kode_barang AND tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran', 'left');
-        $this->db->where('tbl_detail_permintaan.id_unit', $id_unit);
+        $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_detail_permintaan.id_unit', 'left');
+        $this->db->join('tbl_instalasi', 'tbl_instalasi.id = tbl_unit_name.instalasi', 'left');
+        if ($id_instalasi == 1) {
+            $this->db->where('tbl_unit_name.instalasi', $id_instalasi);
+        } else {
+            $id_unit = $this->session->userdata('id_unit');
+            $this->db->where('tbl_detail_permintaan.id_unit', $id_unit);
+        }
         $this->db->group_by('tbl_detail_permintaan.id_permintaan, tbl_detail_permintaan.status, tbl_detail_permintaan.id_user, tbl_pengeluaran.tgl_pengeluaran');
         $this->db->order_by('tbl_detail_permintaan.stat_permintaan', 'DESC');
         $this->db->order_by('tbl_detail_permintaan.tgl_permintaan', 'DESC');
@@ -167,25 +197,35 @@ class Permintaan_model extends CI_Model
         }
     }
 
-    public function getPermintaanVerifDatatable()
+    public function getPermintaanVerifDatatable($id_instalasi)
     {
-        $this->_get_datatables_query_permintaan_verif();
+        $this->_get_datatables_query_permintaan_verif($id_instalasi);
+
         if ($_POST['length'] != -1)
             $this->db->limit($_POST['length'], $_POST['start']);
         return $this->db->get()->result();
     }
 
-    public function countAllPermintaanVerif()
+    public function countAllPermintaanVerif($id_instalasi)
     {
-        $id_unit = $this->session->userdata('id_unit');
-        $this->db->from('tbl_detail_permintaan');
-        $this->db->where('id_unit', $id_unit);
+        $this->db->from('tbl_detail_permintaan dp');
+        $this->db->join('tbl_unit_name un', 'un.id = dp.id_unit', 'left');
+        $this->db->join('tbl_instalasi i', 'i.id = un.instalasi', 'left');
+
+        if ((int)$id_instalasi === 1) {
+            $this->db->where('i.id', 1);
+        } else {
+            $this->db->where('dp.id_unit', $this->session->userdata('id_unit'));
+        }
+
+        $this->db->distinct();
+        $this->db->select('dp.id_permintaan');
         return $this->db->count_all_results();
     }
 
-    public function countFilteredPermintaanVerif()
+    public function countFilteredPermintaanVerif($id_instalasi)
     {
-        $this->_get_datatables_query_permintaan_verif();
+        $this->_get_datatables_query_permintaan_verif($id_instalasi);
         return $this->db->get()->num_rows();
     }
 
@@ -280,9 +320,10 @@ class Permintaan_model extends CI_Model
     {
         $this->db->select('tbl_detail_permintaan.id, tbl_detail_permintaan.id_permintaan, tbl_detail_permintaan.kode_barang, tbl_barang.nama_barang, 
         tbl_detail_permintaan.jumlah_disetujui, tbl_detail_permintaan.jumlah_permintaan, 
-        tbl_detail_permintaan.tgl_permintaan, tbl_barang.stok_global');
+        tbl_detail_permintaan.tgl_permintaan, tbl_barang.stok_global, tbl_unit_name.nama_unit');
         $this->db->from('tbl_detail_permintaan');
         $this->db->join('tbl_barang', 'tbl_detail_permintaan.kode_barang = tbl_barang.kode_barang');
+        $this->db->join('tbl_unit_name', 'tbl_detail_permintaan.id_unit = tbl_unit_name.id');
         $this->db->where('tbl_detail_permintaan.id_permintaan', $id_permintaan);
         $query = $this->db->get();
         return $query->row_array();
@@ -362,8 +403,9 @@ class Permintaan_model extends CI_Model
 
     public function get_permintaan_by_id($id_permintaan)
     {
-        $this->db->select('id_permintaan, tgl_permintaan, id_unit, id_user, stat_permintaan, alsn_tolak');
+        $this->db->select('tbl_detail_permintaan.id_permintaan, tbl_detail_permintaan.tgl_permintaan, tbl_detail_permintaan.id_unit, tbl_detail_permintaan.id_user, tbl_detail_permintaan.stat_permintaan, tbl_detail_permintaan.alsn_tolak, tbl_unit_name.nama_unit');
         $this->db->from('tbl_detail_permintaan');
+        $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_detail_permintaan.id_unit', 'left');
         $this->db->where('id_permintaan', $id_permintaan);
         $this->db->order_by('tgl_permintaan', 'DESC');
         return $this->db->get()->row_array();
@@ -371,7 +413,7 @@ class Permintaan_model extends CI_Model
 
     public function get_detail_permintaan($id_permintaan)
     {
-        $this->db->select('dp.id as id, dp.kode_barang, b.nama_barang, dp.jumlah_permintaan');
+        $this->db->select('dp.id as id, dp.kode_barang, b.nama_barang, dp.jumlah_permintaan, dp.jumlah_disetujui');
         $this->db->from('tbl_detail_permintaan dp');
         $this->db->join('tbl_barang b', 'b.kode_barang = dp.kode_barang');
         $this->db->where('dp.id_permintaan', $id_permintaan);

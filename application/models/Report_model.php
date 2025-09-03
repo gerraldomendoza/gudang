@@ -128,7 +128,7 @@ class Report_model extends CI_Model
         return $query->result();
     }
 
-    public function data_barang($kat_barang)
+    public function data_barang($kat_barang, $jenis_barang = null)
     {
         $sql = "SELECT
                     `tbl_barang`.`kode_barang`
@@ -146,12 +146,44 @@ class Report_model extends CI_Model
                         ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
                     LEFT JOIN `tbl_detail_pengadaan` 
                         ON (`tbl_detail_pengadaan`.`id_pengadaan` = `tbl_batch`.`id_pengadaan`)
-                WHERE tbl_barang.kategori_barang = '$kat_barang'
+                WHERE tbl_barang.kategori_barang = '$kat_barang' and tbl_barang.id_jenis = '$jenis_barang'
                 GROUP BY `tbl_barang`.`kode_barang`, `tbl_batch`.`no_batch`";
 
         return $this->db->query($sql)->result_array();
     }
 
+    public function data_barangNonJenis($kat_barang)
+    {
+        $sql = "SELECT
+                    `tbl_barang`.`kode_barang`
+                    , `tbl_barang`.`nama_barang`
+                    , `tbl_barang`.`jenis_barang`
+                    , `tbl_batch`.`tgl_pengadaan`
+                    , `tbl_batch`.`stok_batch`
+                    , `tbl_detail_pengadaan`.`jml_pengadaan`
+                    , `tbl_batch`.`no_batch`
+                    , `tbl_barang`.`satuan`
+                    , `tbl_batch`.`harga`
+                FROM
+                    `tbl_batch`
+                    LEFT JOIN `tbl_barang` 
+                        ON (`tbl_batch`.`kode_barang` = `tbl_barang`.`kode_barang`)
+                    LEFT JOIN `tbl_detail_pengadaan` 
+                        ON (`tbl_detail_pengadaan`.`id_pengadaan` = `tbl_batch`.`id_pengadaan`)
+                WHERE tbl_barang.kategori_barang = '$kat_barang' 
+                GROUP BY `tbl_barang`.`kode_barang`, `tbl_batch`.`no_batch`";
+
+        return $this->db->query($sql)->result_array();
+    }
+
+    public function getDataJenis($jenis_barang)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_jenis_barang');
+        $this->db->where('id', $jenis_barang);
+        $this->db->where('status', 'yes');
+        return $this->db->get()->row_array();
+    }
     public function cek_sisa_akhir($kode_barang, $tgl_awal_output, $tgl_akhir_output)
     {
         $current_end_date = new DateTime($tgl_akhir_output);

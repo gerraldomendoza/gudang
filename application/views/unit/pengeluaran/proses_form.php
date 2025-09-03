@@ -94,7 +94,7 @@
 
                                             <div class="row justify-content-end">
                                                 <div class="col-sm-10">
-                                                    <button type="submit" class="btn btn-primary" value="Submit">Proses Pengeluaran</button>
+                                                    <button type="submit" id="btn_submit_form" class="btn btn-primary" value="Submit">Proses Pengeluaran</button>
                                                     <a href="<?php echo base_url('unit/pengeluaran'); ?>" class="btn rounded-pill btn-secondary">Kembali</a>
                                                 </div>
                                             </div>

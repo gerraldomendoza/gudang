@@ -43,7 +43,11 @@
                                         </div>
                                         <div class="flex-grow-1">
                                             <span class="fw-semibold d-block"><?php echo $this->session->userdata('nama_pegawai'); ?></span>
-                                            <small class="text-muted"><?php echo $this->session->userdata('unit_asal'); ?></small>
+                                            <small class="text-muted"><?php if (empty($this->session->userdata('id_instalasi'))) {
+                                                                            echo $this->session->userdata('unit_asal');
+                                                                        } else {
+                                                                            echo $this->session->userdata('nama_instalasi');
+                                                                        } ?></small>
                                         </div>
                                     </div>
                                 </a>

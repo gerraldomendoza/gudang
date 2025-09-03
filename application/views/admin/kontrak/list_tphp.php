@@ -581,24 +581,24 @@
                     let initVal = (parseInt(item.termin_ke) === maxTermin) ? sisa : 0;
 
                     const row = `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${item.kode_barang}</td>
-              <td>${item.nama_barang}</td>
-              <td>${jmlKontrak}</td>
-              <td>${jmlTerima}</td>
-              <td>${sisa}</td>
-              <td>${parseFloat(item.harga).toLocaleString('id-ID')}</td>
-              <td>${subtotal.toLocaleString('id-ID')}</td>
-              <td>
-                <input type="hidden" name="jumlah_brg_kontrak[]" value="${jmlKontrak}">
-                <input type="number" name="jumlah_masuk[]" class="form-control jumlah_masuk" min="0" max="${maxInput}" value="${initVal}">
-                <input type="hidden" name="kode_barang[]" value="${item.kode_barang}">
-                <input type="hidden" name="termin_ke[]" value="${item.termin_ke}">
-                <input type="hidden" name="max_termin[]" value="${maxTermin}">
-                <input type="hidden" name="harga[]" value="${item.harga}">
-              </td>
-            </tr>`;
+                                  <tr>
+                                    <td>${i + 1}</td>
+                                    <td>${item.kode_barang}</td>
+                                    <td>${item.nama_barang}</td>
+                                    <td>${jmlKontrak}</td>
+                                    <td>${jmlTerima}</td>
+                                    <td>${sisa}</td>
+                                    <td>${parseFloat(item.harga).toLocaleString('id-ID')}</td>
+                                    <td>${subtotal.toLocaleString('id-ID')}</td>
+                                    <td>
+                                      <input type="hidden" name="jumlah_brg_kontrak[]" value="${jmlKontrak}">
+                                      <input type="number" name="jumlah_masuk[]" class="form-control jumlah_masuk" min="0" max="${maxInput}" value="${initVal}">
+                                      <input type="hidden" name="kode_barang[]" value="${item.kode_barang}">
+                                      <input type="hidden" name="termin_ke[]" value="${item.termin_ke}">
+                                      <input type="hidden" name="max_termin[]" value="${maxTermin}">
+                                      <input type="hidden" name="harga[]" value="${item.harga}">
+                                    </td>
+                                  </tr>`;
                     $tb.append(row);
                   });
                 },

@@ -54,6 +54,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         if ($detailKontrakCount > 0) {
                             $this->session->set_flashdata('info', 'Ada penerimaan barang baru dari TPHP');
                         } else {
@@ -76,6 +78,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('unit/home');
                     } elseif ($user['level'] == 'Super Admin' || $user['id_akses'] == '1') {
@@ -89,6 +93,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_userdata('detail_kontrak_count', $detailKontrakCount);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('home');
@@ -103,6 +109,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('home');
                     } elseif ($user['level'] == 'PPK' || $user['id_akses'] == '5') {
@@ -115,6 +123,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('home');
                     } elseif ($user['id_akses'] == '6') { //Kepala Instalasi
@@ -127,6 +137,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('unit/home');
                     } elseif ($user['id_akses'] == '7') { //Sekre PPK
@@ -139,6 +151,8 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('unit/home');
                     } else {

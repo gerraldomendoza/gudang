@@ -82,8 +82,37 @@ class Retur extends CI_Controller
 
         $output = [
             "draw" => $_POST['draw'],
-            "recordsTotal" => $this->retur_model->countAllRetur(),
-            "recordsFiltered" => $this->retur_model->countFilteredRetur(),
+            "recordsTotal" => $this->retur_model->countAllReturGudang(),
+            "recordsFiltered" => $this->retur_model->countFilteredReturGudang(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+
+    public function getDatatableReturGudangRiwayat()
+    {
+        $list = $this->retur_model->getReturDatatableGudangRiwayat();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $retur) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['id_retur'] = '
+                                <a href="javascript:void(0)"  onclick="viewRetur(\'' . $retur->retur_id . '\')">
+                                    <strong>' . $retur->retur_id . '</strong>
+                                </a>
+                            ';
+            $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
+            $row['nama_unit'] = $retur->nama_unit;
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->retur_model->countAllReturGudangRiwayat(),
+            "recordsFiltered" => $this->retur_model->countFilteredReturGudangRiwayat(),
             "data" => $data,
         ];
         echo json_encode($output);

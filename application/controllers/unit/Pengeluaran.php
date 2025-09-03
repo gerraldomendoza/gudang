@@ -231,7 +231,7 @@ class Pengeluaran extends CI_Controller
             foreach ($detail_pengeluaran_unit as $item) {
                 $kode_barang = $item['kode_barang'];
                 $jml_pengeluaran = $item['jml_pengeluaran'];
-                $stok_sufficient = $this->Pengeluaranunit_model->cekStokBatch($kode_barang, $user_id, $jml_pengeluaran);
+                $stok_sufficient = $this->Pengeluaranunit_model->cekStokBatch($kode_barang, $id_unit, $jml_pengeluaran);
                 if (!$stok_sufficient) {
                     $this->session->set_flashdata('error', 'Stok barang tidak mencukupi!!.');
                     redirect('unit/pengeluaran/create');
@@ -243,6 +243,7 @@ class Pengeluaran extends CI_Controller
                 'id_pl_unit' => $id_pl_unit,
                 'tgl_pengeluaran' => $tgl_pengeluaran,
                 'id_user' => $user_id,
+                'id_unit' => $id_unit
             );
 
             $insert_pengeluaran = $this->Pengeluaranunit_model->simpanDataPengeluaran($data_pengeluaran);
@@ -283,7 +284,7 @@ class Pengeluaran extends CI_Controller
                     );
 
                     $this->Pengeluaranunit_model->insert_batch($id_pl_unit, $data_detail_pengeluaran);
-                    $this->Pengeluaranunit_model->kurangiStokBatch($kode_barang, $user_id, $jml_pengeluaran);
+                    $this->Pengeluaranunit_model->kurangiStokBatch($kode_barang, $id_unit, $jml_pengeluaran);
                 }
             } else {
                 $this->session->set_flashdata('error', 'Gagal melakukan proses pengeluaran barang!!.');

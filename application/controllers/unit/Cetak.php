@@ -18,20 +18,27 @@ class Cetak extends CI_Controller
     public function cetak_amprah_permintaan($id_permintaan = null, $id_unit = null)
     {
         $path = "report/cetak_amprah_permintaan.jrxml";
-        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
         $status_permintaan = $this->Cetakan_model->get_permintaan_by_id($id_permintaan, $id_unit);
+        $id_instalasi = $this->session->userdata('id_instalasi');
+        if (empty($id_instalasi)) {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        } else {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnitbyInstalasi($id_instalasi);
+        }
         $header_tolak = null;
         $alasan_tolak = null;
         if ($status_permintaan['stat_permintaan'] == 3) {
-            $status = "Belum Verifikasi Kepala Unit";
+            $status = "Belum Verifikasi Kepala Instalasi / Unit";
         } else if ($status_permintaan['stat_permintaan'] == 2) {
             $status = "Di Tolak Gudang Rumah Tangga";
             $header_tolak = "Alasan Tolak";
             $alasan_tolak = $status_permintaan['alsn_tolak'];
         } else if ($status_permintaan['stat_permintaan'] == 1) {
-            $status = "Sudah Proses";
+            $status = "Sudah Proses Gudang Rumah Tangga";
         } else if ($status_permintaan['stat_permintaan'] == 4) {
-            $status = "Sudah Proses";
+            $status = "Sudah Proses Gudang Rumah Tangga";
+        } else if ($status_permintaan['stat_permintaan'] == 0) {
+            $status = "Sudah Verifikasi Kepala Instalasi / Unit";
         } else {
             $status = "";
         }
@@ -83,13 +90,17 @@ class Cetak extends CI_Controller
         return $hari . ' ' . $bulan[$bulan_ke] . ' ' . $tahun;
     }
 
-    public function cetak_bukti_pengeluaran($set = null, $id_unit = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
+    public function cetak_bukti_pengeluaran($set = null, $id_unit = null, $id_permintaan = null, $tgl_permintaan = null)
     {
+        $id_instalasi = $this->session->userdata('id_instalasi');
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
         $nip = $asmenGudang->nip;
-        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
-
+        if (empty($id_instalasi)) {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        } else {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnitbyInstalasi($id_instalasi);
+        }
         $nama_pegawai = "-";
         $nip = "-";
 
@@ -104,34 +115,55 @@ class Cetak extends CI_Controller
             }
         }
 
-        if ($tgl_pengeluaran !== null) {
-            $tgl_pengeluaran = $this->format_tanggal_indonesia($tgl_pengeluaran);
+        if ($tgl_permintaan !== null) {
+            $tgl_permintaan = $this->format_tanggal_indonesia($tgl_permintaan);
         }
         if ($set == 1) {
-            $path = "report/cetak_bukti_penerimaan_unit.jrxml";
+            $path = "report/cetak_bukti_penerimaan_unit_OKE.jrxml";
+            //echo $path;
+            //echo htmlspecialchars($path);
+            $this->load->helper('url');
+            $base_url = base_url();
+            $xml =  simplexml_load_file($path);
+            //var_dump($xml);
+            $PHPJasperXML = new PHPJasperXML();
+            // $PHPJasperXML->debugsql = true;
+            $PHPJasperXML->arrayParameter = array(
+                "id_unit" => $id_unit,
+                "id_permintaan" => $id_permintaan,
+                "tgl_permintaan" => $tgl_permintaan,
+                "BASE_URL" => $base_url,
+                "kepala_unit" => $kepalaUnit['nama_pegawai'],
+                "nama_asmen" => $namaAsmen,
+                "nip" => $nip
+            );
+            $PHPJasperXML->xml_dismantle($xml);
+            $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
+            $nama_file = 'Bukti Permintaan Approve' . $id_permintaan . '.pdf';
+            $PHPJasperXML->outpage("I", $nama_file);
         } else {
-            $path = "report/cetak_bukti_pengeluaran.jrxml";
+            $path = "report/cetak_bukti_pengeluaran.jrxml";            //echo $path;
+            //echo htmlspecialchars($path);
+            $this->load->helper('url');
+            $base_url = base_url();
+            $xml =  simplexml_load_file($path);
+            //var_dump($xml);
+            $PHPJasperXML = new PHPJasperXML();
+            // $PHPJasperXML->debugsql = true;
+            $PHPJasperXML->arrayParameter = array(
+                "id_unit" => $id_unit,
+                "id_pengeluaran" => $id_permintaan,
+                "tgl_pengeluaran" => $tgl_permintaan,
+                "BASE_URL" => $base_url,
+                "kepala_unit" => $kepalaUnit['nama_pegawai'],
+                "nama_asmen" => $namaAsmen,
+                "nip" => $nip
+            );
+            $PHPJasperXML->xml_dismantle($xml);
+            $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
+            $nama_file = 'Bukti Permintaan Approve' . $id_permintaan . '.pdf';
+            $PHPJasperXML->outpage("I", $nama_file);
         }
-        //echo $path;
-        //echo htmlspecialchars($path);
-        $this->load->helper('url');
-        $base_url = base_url();
-        $xml =  simplexml_load_file($path);
-        //var_dump($xml);
-        $PHPJasperXML = new PHPJasperXML();
-        // $PHPJasperXML->debugsql = true;
-        $PHPJasperXML->arrayParameter = array(
-            "id_unit" => $id_unit,
-            "id_pengeluaran" => $id_pengeluaran,
-            "tgl_pengeluaran" => $tgl_pengeluaran,
-            "BASE_URL" => $base_url,
-            "kepala_unit" => $kepalaUnit['nama_pegawai'],
-            "nama_asmen" => $namaAsmen,
-            "nip" => $nip
-        );
-        $PHPJasperXML->xml_dismantle($xml);
-        $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
-        $nama_file = 'Bukti_Pengeluaran_' . $id_pengeluaran . '.pdf';
-        $PHPJasperXML->outpage("I", $nama_file);    //page output method I:standard output  D:Download file
+        //page output method I:standard output  D:Download file
     }
 }

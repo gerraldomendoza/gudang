@@ -29,7 +29,7 @@
 
               </div>
               <div class="card">
-                <h5 class="card-header"><strong>List Permintaan Barang Unit <?php echo $this->session->userdata('unit_asal'); ?></strong></h5>
+                <h5 class="card-header"><strong>List Permintaan Barang Unit</strong></h5>
                 <div class="card-body">
                   <form id="searchForm" class="form-inline">
                     <div class="row mb-3">
@@ -44,6 +44,7 @@
                           <th>ID Permintaan</th>
                           <th>Tanggal Permintaan </th>
                           <th>Jumlah Permintaan</th>
+                          <th>Nama Unit</th>
                           <th>Cetak</th>
                           <th>Status||Action</th>
                         </tr>
@@ -73,6 +74,13 @@
                         <div class="col-md-6">
                           <label class="form-label" for="tgl_permintaan">Tanggal Permintaan</label>
                           <input type="text" class="form-control" id="tgl_permintaanview" name="tgl_permintaan" readonly>
+                        </div>
+                      </div>
+
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label" for="nama_unitView">Unit Asal</label>
+                          <input type="text" class="form-control" id="nama_unitView" name="nama_unitView" readonly>
                         </div>
                       </div>
                       <div class="row mt-3" id="penolakan">
@@ -209,6 +217,9 @@
                   data: 'jumlah_permintaan'
                 },
                 {
+                  data: 'nama_unit'
+                },
+                {
                   data: 'aksi',
                   orderable: false,
                   searchable: false
@@ -270,6 +281,7 @@
                 }
                 $('#id_permintaanview').val(response.permintaan.id_permintaan);
                 $('#tgl_permintaanview').val(response.permintaan.tgl_permintaan);
+                $('#nama_unitView').val(response.permintaan.nama_unit);
 
                 $('#tableDetailPermintaanview tbody').empty();
 
@@ -291,6 +303,19 @@
             });
           }
 
+          function isLockedWIB() {
+            const day = parseInt(
+              new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit'
+              })
+              .format(new Date()),
+              10
+            );
+            return day >= 21;
+          }
+
+
           function viewPermintaanVerif(id_permintaan) {
             daftarPermintaan = [];
             daftarHapus = [];
@@ -309,6 +334,16 @@
                 var currentDate = new Date().toISOString().split('T')[0];
                 $('#id_permintaan').val(response.detail_permintaan.id_permintaan);
                 $('#tgl_permintaan').val(response.detail_permintaan.tgl_permintaan);
+                $('#nama_unitView').val(response.detail_permintaan.nama_unit);
+                const terkunci = isLockedWIB();
+                $('#btnVerifBarang').prop('disabled', terkunci);
+
+                $('#infoLock').remove();
+                if (terkunci) {
+                  $('#modalVerifPermintaan .modal-body').prepend(
+                    '<div id="infoLock" class="alert alert-warning mb-3">Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.</div>'
+                  );
+                }
 
                 $('#tableDetailPermintaan tbody').empty();
 
@@ -398,6 +433,11 @@
 
           $('#btnVerifBarang').off('click').on('click', function(e) {
             e.preventDefault();
+
+            if (isLockedWIB()) {
+              showErrorToast('Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.');
+              return;
+            }
 
             let jumlahPermintaan = [];
             let kodeBarang = [];

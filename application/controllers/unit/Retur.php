@@ -368,20 +368,13 @@ class Retur extends CI_Controller
             $no++;
             $row = [];
             $row['no'] = $no;
-            if ($id_akses == 6) {
+            if ($id_akses == 6 && $retur->status_retur == '0') {
                 $row['id_retur'] = '
                                 <a href="javascript:void(0)"  onclick="openVerifikasiRetur(\'' . $retur->retur_id . '\')">
                                     <strong>' . $retur->retur_id . '</strong>
                                 </a>
                             ';
-            } else {
-                $row['id_retur'] = '
-                                <a href="javascript:void(0)"  onclick="viewRetur(\'' . $retur->retur_id . '\')">
-                                    <strong>' . $retur->retur_id . '</strong>
-                                </a>
-                            ';
-            }
-            if ($id_akses == 3  && $retur->status_retur == '0') {
+            } else if ($id_akses == 3  && $retur->status_retur == '0') {
                 $row['id_retur'] = '
                                 <a href="javascript:void(0)"  onclick="editRetur(\'' . $retur->retur_id . '\')">
                                     <strong>' . $retur->retur_id . '</strong>

@@ -35,10 +35,56 @@ class Cetakan_model extends CI_Model
 
     public function getKepalaUnit($id_unit)
     {
-        $this->db->select('*');
+        $this->db->select('tbl_user.id_user
+                    , tbl_user.username
+                    , tbl_user.password
+                    , tbl_user.level
+                    , tbl_user.id_akses
+                    , tbl_user.nip
+                    , tbl_user.nama_pegawai
+                    , tbl_user.id_unit
+                    , tbl_user.unit_asal
+                    , tbl_user.jabatan
+                    , tbl_user.id_jabatan
+                    , tbl_user.id_instalasi
+                    , tbl_user.is_active
+                    , tbl_user.is_active
+                    , tbl_instalasi.nama_instalasi');
         $this->db->from('tbl_user');
-        $this->db->where('id_akses', '6');
-        $this->db->where('id_unit', $id_unit);
+        $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_jabatan', 'tbl_user.id_jabatan = tbl_jabatan.id', 'left');
+        $this->db->join('tbl_akses', 'tbl_user.id_akses = tbl_akses.id', 'left');
+        $this->db->join('tbl_instalasi', 'tbl_user.id_instalasi = tbl_instalasi.id', 'left');
+        $this->db->where('tbl_user.id_akses', '6');
+        $this->db->where('tbl_user.id_unit', $id_unit);
+        return $this->db->get()->row_array();
+    }
+
+
+    public function getKepalaUnitbyInstalasi($id_instalasi)
+    {
+        $this->db->select('tbl_user.id_user
+                    , tbl_user.username
+                    , tbl_user.password
+                    , tbl_user.level
+                    , tbl_user.id_akses
+                    , tbl_user.nip
+                    , tbl_user.nama_pegawai
+                    , tbl_user.id_unit
+                    , tbl_user.unit_asal
+                    , tbl_user.jabatan
+                    , tbl_user.id_jabatan
+                    , tbl_user.id_instalasi
+                    , tbl_user.is_active
+                    , tbl_user.is_active
+                    , tbl_instalasi.nama_instalasi');
+        $this->db->from('tbl_user');
+        $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_jabatan', 'tbl_user.id_jabatan = tbl_jabatan.id', 'left');
+        $this->db->join('tbl_akses', 'tbl_user.id_akses = tbl_akses.id', 'left');
+        $this->db->join('tbl_instalasi', 'tbl_user.id_instalasi = tbl_instalasi.id', 'left');
+        $this->db->where('tbl_user.id_akses', '6');
+        $this->db->where('tbl_user.id_instalasi', $id_instalasi);
         return $this->db->get()->row_array();
     }
 

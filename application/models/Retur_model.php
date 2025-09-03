@@ -148,6 +148,73 @@ class Retur_model extends CI_Model
         return $this->db->get()->num_rows();
     }
 
+
+    private function _get_datatables_query_returGudangRiwayat()
+    {
+        $this->db->select('    
+                            tbl_retur.retur_id
+                            , tbl_retur.tgl_retur
+                            , tbl_unit_name.nama_unit
+                            , tbl_retur.is_active
+                            , tbl_retur.is_active
+                            , tbl_retur.verif_at
+                            , tbl_retur.status_retur
+                            , tbl_user.nama_pegawai
+                        ');
+        $this->db->from($this->table);
+        $this->db->join('tbl_detail_retur', 'tbl_retur.retur_id = tbl_detail_retur.retur_id', 'left');
+        $this->db->join('tbl_unit_name', 'tbl_retur.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_user', 'tbl_retur.created_by = tbl_user.id_user', 'left');
+        $this->db->where('tbl_retur.is_active', 'yes');
+        $this->db->where('tbl_retur.status_retur', 2);
+        $this->db->group_by('tbl_retur.retur_id');
+        $this->db->order_by('tbl_retur.tgl_retur', 'DESC');
+
+        $i = 0;
+        foreach ($this->column_search as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_search) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_order[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->order) {
+            $this->db->order_by(key($this->order), $this->order[key($this->order)]);
+        }
+    }
+
+    public function getReturDatatableGudangRiwayat()
+    {
+        $this->_get_datatables_query_returGudangRiwayat();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllReturGudangRiwayat()
+    {
+        $this->db->from('tbl_retur');
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredReturGudangRiwayat()
+    {
+        $this->_get_datatables_query_returGudangRiwayat();
+        return $this->db->get()->num_rows();
+    }
+
     public function getDetailReturForVerif($retur_id)
     {
         $sql = "

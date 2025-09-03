@@ -570,7 +570,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 	<summary>
 		<band height="119" splitType="Stretch">
 			<staticText>
-				<reportElement x="375" y="34" width="185" height="34" uuid="cd092845-a9db-4747-9056-c66cb2b13314">
+				<reportElement x="344" y="34" width="185" height="34" uuid="cd092845-a9db-4747-9056-c66cb2b13314">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -587,7 +587,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<textFieldExpression><![CDATA[$F{nama_pegawai}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="375" y="20" width="185" height="14" uuid="17d184ad-d064-4483-9140-53c5da799514">
+				<reportElement x="344" y="20" width="185" height="14" uuid="17d184ad-d064-4483-9140-53c5da799514">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
@@ -617,7 +617,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<text><![CDATA[Pemohon,]]></text>
 			</staticText>
 			<textField isBlankWhenNull="false">
-				<reportElement mode="Transparent" x="375" y="103" width="180" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="a01cb83a-83c1-4cb0-9d06-457ec4c83203"/>
+				<reportElement mode="Transparent" x="344" y="103" width="210" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="a01cb83a-83c1-4cb0-9d06-457ec4c83203"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
 					<font fontName="Verdana" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>

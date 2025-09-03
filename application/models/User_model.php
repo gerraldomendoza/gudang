@@ -95,7 +95,14 @@ class User_model extends CI_Model
 
     public function get_user_by_username($username)
     {
-        $this->db->select('*');
-        return $this->db->get_where('tbl_user', array('username' => $username))->row_array();
+        $this->db->select('tbl_user.*, tbl_instalasi.nama_instalasi');
+        $this->db->from('tbl_user');
+        $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_jabatan', 'tbl_user.id_jabatan = tbl_jabatan.id', 'left');
+        $this->db->join('tbl_instalasi', 'tbl_user.id_instalasi = tbl_instalasi.id', 'left');
+        $this->db->join('tbl_akses', 'tbl_user.id_akses = tbl_akses.id', 'left');
+        $this->db->where('tbl_user.username', $username);
+        $query = $this->db->get();
+        return $query->row_array();
     }
 }

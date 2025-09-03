@@ -73,7 +73,7 @@
                                     <td><?php echo $dp['tgl_permintaan']; ?></td>
                                     <td><?php echo $dp['jumlah_permintaan']; ?></td>
                                     <td><?php if ($dp['status'] == 'sudah') { ?>
-                                            <a target="blank" href="<?php echo base_url('unit/cetak/cetak_bukti_pengeluaran/1/' . $dp['id_unit'] . '/' . $dp['id_pengeluaran'] . '/' . $dp['tgl_pengeluaran']); ?>">
+                                            <a target="blank" href="<?php echo base_url('unit/cetak/cetak_bukti_pengeluaran/2/' . $dp['id_unit'] . '/' . $dp['id_pengeluaran'] . '/' . $dp['tgl_pengeluaran']); ?>">
                                                 <i class='bx bxs-printer bx-flashing-hover'></i></a>
                                         <?php } else {
                                         ?><a target="blank" href="<?php echo base_url('unit/cetak/cetak_amprah_permintaan/' . $dp['id_permintaan'] . '/' . $dp['id_unit']); ?>">

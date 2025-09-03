@@ -94,7 +94,8 @@
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="submit" class="btn btn-success" id="btnKonfirmBarang">Konfirmasi Penerimaan</button>
+                                            <button type="submit" class="btn btn-success" id="btnKonfirmBarang">Konfirmasi Terima</button>
+                                            <button type="submit" class="btn btn-warning" id="btnCancelBarang">Kembalikan Ke Gudang</button>
                                             <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </form>
@@ -243,6 +244,63 @@
                     }
 
                     $('#btnKonfirmBarang').off('click').on('click', function(e) {
+                        e.preventDefault();
+
+                        // let jumlahPermintaan = [];
+                        // let kodeBarang = [];
+                        // let jumlahDisetujui = [];
+                        let keranjang_pengeluaran = [];
+
+                        $('#tableDetailPermintaan tbody tr').each(function(index) {
+                            const inputJumlah = $(this).find('input[name="jumlah_permintaan[]"]');
+                            const inputDisetujui = $(this).find('input[name="jumlah_disetujui[]"]');
+                            const inputKode = $(this).find('input[name="kode_barang[]"]');
+
+                            // jumlahPermintaan.push(inputJumlah.val());
+                            // jumlahDisetujui.push(inputDisetujui.val());
+                            // kodeBarang.push(inputKode.val());
+
+                            keranjang_pengeluaran.push({
+                                kode_barang: inputKode.val(),
+                                jumlahPermintaan: inputJumlah.val(),
+                                jumlahDisetujui: inputDisetujui.val()
+                            });
+                        });
+
+                        let id_permintaan = $('#id_permintaan').val();
+                        let tgl_konfirmasi = $('#tgl_verifikasi').val();
+
+                        $.ajax({
+                            url: '<?= base_url("pengeluaran/konfirmPermintaanUnit") ?>',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: {
+                                id_permintaan: id_permintaan,
+                                tgl_konfirmasi: tgl_konfirmasi,
+                                keranjang_pengeluaran: JSON.stringify(keranjang_pengeluaran)
+                                // jumlahPermintaan: jumlahPermintaan,
+                                // jumlahDisetujui: jumlahDisetujui,
+                                // kode_barang: kodeBarang,
+                            },
+                            success: function(response) {
+                                if (response.status === true) {
+                                    showSuccessToast('Permintaan berhasil diverifikasi!');
+                                    $('#modalVerifPermintaan').modal('hide');
+                                    $('#formVerifPermintaan')[0].reset();
+                                    $('#tableDetailPermintaan tbody').empty();
+                                    $('#permintaanVerifTable').DataTable().ajax.reload();
+                                } else {
+                                    showErrorToast(response.message || 'Gagal melakukan verifikasi!');
+                                }
+                            },
+                            error: function() {
+                                showErrorToast('Terjadi kesalahan saat verifikasi!');
+                            }
+                        });
+                    });
+
+
+                    $('#btnCancelBarang').off('click').on('click', function(e) {
                         e.preventDefault();
 
                         // let jumlahPermintaan = [];

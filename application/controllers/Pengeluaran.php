@@ -36,14 +36,31 @@ class Pengeluaran extends CI_Controller
         echo json_encode(['count' => $count]);
     }
 
+
+    public function getEditPengeluaran()
+    {
+        $id_pengeluaran = $this->input->post('id_pengeluaran');
+        $detail_pengeluaran = $this->pengeluaran_model->getDetailPermintaanUnitPengeluaran($id_pengeluaran);
+        $pengeluaran = $this->pengeluaran_model->get_pengeluaran_by_idPL($id_pengeluaran);
+        echo json_encode([
+            'detail_pengeluaran' => $detail_pengeluaran,
+            'pengeluaran' => $pengeluaran
+        ]);
+    }
+
     public function load_data()
     {
         $tab_id = $this->input->post('tab_id');
 
         switch ($tab_id) {
             case 'belum':
-            case '#navs-pills-top-home': // biar kompatibel juga kalau ada sisa kode lama
+            case '#navs-pills-top-home':
                 $data = $this->pengeluaran_model->getPermintaanUnitBelum();
+                break;
+
+            case 'riwayat':
+            case '#navs-pills-top-waiting':
+                $data = $this->pengeluaran_model->getPermintaanUnitRiwayat();
                 break;
 
             case 'sudah':
@@ -257,6 +274,42 @@ class Pengeluaran extends CI_Controller
         redirect('pengeluaran/index');
     }
 
+
+    public function updateCancelPermintaan()
+    {
+        $id_user = $this->session->userdata('id_user');
+        $id_permintaan     = $this->input->post('id_permintaan');
+        $jumlahPermintaan  = $this->input->post('jumlahPermintaan');
+        $kode_barang       = $this->input->post('kode_barang');
+        $id_detail         = $this->input->post('id');
+        $hapus             = $this->input->post('hapus') ?? [];
+
+        $tgl_verifikasi = date('Y-m-d H:i:s');
+
+        $this->db->trans_start();
+
+        if (!empty($id_detail)) {
+            foreach ($id_detail as $key => $id) {
+                $this->db->where('id', $id);
+                $this->db->update('tbl_detail_permintaan', [
+                    'jumlah_permintaan' => $jumlahPermintaan[$key],
+                    'verif_at'   => $tgl_verifikasi,
+                    'id_user_verif' => $id_user,
+                    'stat_permintaan' => '0',
+                    'status_verif' => '0'
+                ]);
+            }
+        }
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status()) {
+            echo json_encode(['status' => true]);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal verifikasi']);
+        }
+    }
+
     public function konfirmPermintaanUnit()
     {
         $respond = function (array $payload, int $httpCode = 200) {
@@ -305,10 +358,10 @@ class Pengeluaran extends CI_Controller
         // Transaksi DB
         $this->db->trans_begin();
 
-        $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran);
+        $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran); //OKE
 
         // Header penerimaan unit
-        $this->pengeluaran_model->insert_penerimaan_unit([
+        $this->pengeluaran_model->insert_penerimaan_unit([ // BELUM
             'id_pn_unit' => $id_pn_unit,
             'tgl_masuk'  => $tgl_konfirmasi,
             'id_user'    => $id_user,
@@ -328,7 +381,7 @@ class Pengeluaran extends CI_Controller
                 $stok_awal = (int)$this->Pengeluaranunit_model->viewStokUnit($kode, $id_user);
                 $sisa = $stok_awal + $jml;
 
-                $this->Pengeluaranunit_model->insert_trans_unit([
+                $this->Pengeluaranunit_model->insert_trans_unit([ //BELUM
                     'id_trans'        => $id_trans_unit,
                     'id_pn_unit'      => $id_pn_unit,
                     'tgl_trans'       => $tgl_konfirmasi,

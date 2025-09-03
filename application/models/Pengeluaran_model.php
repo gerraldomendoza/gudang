@@ -213,6 +213,7 @@ class Pengeluaran_model extends CI_Model
             tbl_detail_permintaan.id_permintaan,
             tbl_detail_permintaan.tgl_permintaan,
             tbl_detail_permintaan.status,
+            tbl_detail_permintaan.stat_permintaan,
             tbl_user.unit_asal,
             tbl_user.id_user,
             tbl_user.id_unit
@@ -222,12 +223,67 @@ class Pengeluaran_model extends CI_Model
         $this->db->join('tbl_pengeluaran', 'tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran');
         $this->db->join('tbl_detail_permintaan', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan');
         $this->db->join('tbl_user', 'tbl_user.id_user = tbl_detail_permintaan.id_user');
-        $this->db->where('(tbl_detail_permintaan.stat_permintaan = 1 OR tbl_detail_permintaan.stat_permintaan = 2)');
+        $this->db->where_in('tbl_detail_permintaan.stat_permintaan', [1, 2, 4]);
         $this->db->group_by('tbl_detail_pengeluaran.id_pengeluaran, tbl_detail_permintaan.id_permintaan');
         $this->db->order_by('tbl_pengeluaran.tgl_pengeluaran', 'DESC');
         $query = $this->db->get();
         return $query->result_array();
     }
+
+
+    public function getPermintaanUnitRiwayat()
+    {
+        $this->db->select('
+            tbl_detail_permintaan.id_permintaan
+            , tbl_detail_permintaan.tgl_permintaan
+            , tbl_detail_permintaan.status
+            , tbl_detail_permintaan.stat_permintaan
+            , tbl_detail_permintaan.id_unit
+            , tbl_unit_name.nama_unit
+        ');
+        $this->db->from('tbl_detail_permintaan');
+        $this->db->join('tbl_unit_name', 'tbl_detail_permintaan.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_user', 'tbl_detail_permintaan.id_user = tbl_user.id_user', 'left');
+        $this->db->where_in('tbl_detail_permintaan.stat_permintaan', [1, 2, 4]);
+        $this->db->group_by('tbl_detail_permintaan.id_permintaan');
+        $this->db->order_by('tbl_detail_permintaan.tgl_permintaan', 'DESC');
+        $query = $this->db->get();
+        return $query->result_array();
+    }
+
+
+    public function getDetailPermintaanUnitPengeluaran($id_pengeluaran)
+    {
+        $this->db->select('
+                        tbl_pengeluaran.id_pengeluaran
+                        , tbl_pengeluaran.tgl_pengeluaran
+                        , tbl_pengeluaran.id_permintaan
+                        , tbl_unit_name.nama_unit
+                        , tbl_detail_pengeluaran.kode_barang
+                        , tbl_barang.nama_barang
+                        , tbl_detail_pengeluaran.jumlah_pengeluaran
+        ');
+        $this->db->from('tbl_detail_pengeluaran');
+        $this->db->join('tbl_pengeluaran', 'tbl_detail_pengeluaran.id_pengeluaran = tbl_pengeluaran.id_pengeluaran', 'left');
+        $this->db->join('tbl_user', 'tbl_pengeluaran.id_user = tbl_user.id_user', 'left');
+        $this->db->join('tbl_barang', 'tbl_detail_pengeluaran.kode_barang = tbl_barang.kode_barang', 'left');
+        $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'inner');
+        $this->db->where('tbl_pengeluaran.id_pengeluaran', $id_pengeluaran);
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    public function get_pengeluaran_by_idPL($id_pengeluaran)
+    {
+        $this->db->select('tbl_pengeluaran.*, tbl_unit_name.nama_unit');
+        $this->db->from('tbl_pengeluaran');
+        $this->db->join('tbl_user', 'tbl_pengeluaran.id_user = tbl_user.id_user', 'left');
+        $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'inner');
+        $this->db->where('tbl_pengeluaran.id_pengeluaran', $id_pengeluaran);
+        $this->db->order_by('tbl_pengeluaran.tgl_pengeluaran', 'DESC');
+        return $this->db->get()->row_array();
+    }
+
 
     public function getPermintaanDetailById($id_permintaan)
     {

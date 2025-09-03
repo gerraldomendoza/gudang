@@ -25,52 +25,50 @@
           <div class="content-wrapper">
             <div class="row">
               <div class="card">
-                <h5 class="card-header"><strong>Riwayat Permohonan Retur Barang</strong></h5>
+                <h5 class="card-header"><strong> List Retur Barang</strong></h5>
                 <div class="card-body">
                   <ul class="nav nav-pills mb-3" role="tablist">
                     <li class="nav-item">
                       <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-home" aria-controls="navs-pills-top-home" aria-selected="true">
-                        <a class="bx-flashing-hover">
-                          Belum Proses
-                        </a>
+                        Belum Proses
                       </button>
                     </li>
                     <li class="nav-item">
                       <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-riwayat" aria-controls="navs-pills-top-riwayat" aria-selected="false">
-                        <a class="bx-flashing-hover">
-                          Riwayat
-                        </a>
+                        Riwayat
                       </button>
-                      </a>
                     </li>
                   </ul>
+
                   <div class="tab-content">
+                    <!-- TAB 1 -->
                     <div class="tab-pane fade show active" id="navs-pills-top-home" role="tabpanel">
                       <div class="table-responsive text-wrap">
-                        <table id="tableRiwayatRetur" class="table table-hover align-middle">
+                        <table id="tableRiwayatRetur" class="table table-hover align-middle" width="100%">
                           <thead class="table-light">
                             <tr>
                               <th>No</th>
                               <th>ID Retur</th>
                               <th>Tanggal Retur</th>
                               <th>Unit Asal</th>
-                              <th>Status</th>
+                              <th>Status</th> <!-- pastikan kolom ini ada di JS juga -->
                             </tr>
                           </thead>
                           <tbody></tbody>
                         </table>
                       </div>
                     </div>
+
+                    <!-- TAB 2 -->
                     <div class="tab-pane fade" id="navs-pills-top-riwayat" role="tabpanel">
                       <div class="table-responsive text-wrap">
-                        <table id="tableRiwayatRetur2" class="table table-hover align-middle">
+                        <table id="tableRiwayatRetur2" class="table table-hover align-middle" width="100%">
                           <thead class="table-light">
                             <tr>
                               <th>No</th>
                               <th>ID Retur</th>
                               <th>Tanggal Retur</th>
                               <th>Unit Asal</th>
-                              <th>Status</th>
                             </tr>
                           </thead>
                           <tbody></tbody>
@@ -138,6 +136,61 @@
                     </div>
                     <div class="modal-footer">
                       <button type="submit" class="btn btn-success" id="btnProsesRetur">Proses Retur</button>
+                      <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="modal fade" id="modalViewRetur" tabindex="-1" aria-labelledby="modalViewReturLabel" aria-hidden="true">
+              <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                  <form id="formViewRetur" enctype="multipart/form-data" method="post">
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="modalViewReturLabel">Detail Retur Barang<td for="smallInput" class="form-label">
+                      </h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label" for="id_returV">ID Retur</label>
+                          <input type="text" class="form-control" id="id_returV" name="id_returV" readonly>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label" for="tgl_returV">Tanggal Retur</label>
+                          <input type="text" class="form-control" id="tgl_returV" name="tgl_returV" readonly>
+                        </div>
+                      </div>
+
+                      <div class="row mt-3">
+                        <div class="col-md-6">
+                          <label class="form-label" for="status">Status</label>
+                          <input type="text" class="form-control" id="status" name="status" readonly>
+                        </div>
+                      </div>
+
+                      <div class="row mt-3">
+                        <div class="col-12">
+                          <div class="table-responsive text-wrap">
+                            <table id="tableDetailReturView" class="table table-hover table-bordered align-middle">
+                              <thead class="table-light">
+                                <tr>
+                                  <th style="width:60px">No</th>
+                                  <th style="width:160px">Kode Barang</th>
+                                  <th>Nama Barang</th>
+                                  <th style="width:160px">Jumlah Retur</th>
+                                </tr>
+                              </thead>
+                              <tbody></tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
                       <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
                     </div>
                   </form>
@@ -235,40 +288,147 @@
                   var toast = new bootstrap.Toast(warningToast);
                 }
               });
-              $(document).ready(function() {
-                let t = $('#tableRiwayatRetur').DataTable({
-                  processing: true,
-                  serverSide: true,
-                  ajax: {
-                    url: '<?= base_url("retur/getDatatableReturGudang") ?>',
-                    type: 'POST'
-                  },
-                  columns: [{
-                      data: null,
-                      orderable: false,
-                      searchable: false
+              $(function() {
+                const tables = {};
+
+                function nomorUrut(dt) {
+                  dt.on('draw.dt', function() {
+                    const info = dt.page.info();
+                    dt.column(0, {
+                      page: 'current'
+                    }).nodes().each((cell, i) => {
+                      cell.innerHTML = info.start + i + 1;
+                    });
+                  });
+                }
+
+                function initHome() {
+                  if (tables.home) return;
+                  tables.home = $('#tableRiwayatRetur').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    responsive: true,
+                    ajax: {
+                      url: '<?= base_url("retur/getDatatableReturGudang") ?>',
+                      type: 'POST'
                     },
-                    {
-                      data: 'id_retur'
+                    columns: [{
+                        data: null,
+                        orderable: false,
+                        searchable: false
+                      },
+                      {
+                        data: 'id_retur'
+                      },
+                      {
+                        data: 'tgl_retur'
+                      },
+                      {
+                        data: 'nama_unit'
+                      },
+                      {
+                        data: 'status_retur',
+                        orderable: false,
+                        searchable: false,
+                        render: (d, t, r) => d ?? ''
+                      }
+                    ]
+                  });
+                  nomorUrut(tables.home);
+                }
+
+                function initRiwayat() {
+                  if (tables.riwayat) return;
+                  tables.riwayat = $('#tableRiwayatRetur2').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    responsive: true,
+                    ajax: {
+                      url: '<?= base_url("retur/getDatatableReturGudangRiwayat") ?>',
+                      type: 'POST'
                     },
-                    {
-                      data: 'tgl_retur'
-                    },
-                    {
-                      data: 'nama_unit'
-                    },
-                    {
-                      data: 'status_retur',
-                      orderable: false,
-                      searchable: false
+                    columns: [{
+                        data: null,
+                        orderable: false,
+                        searchable: false
+                      },
+                      {
+                        data: 'id_retur'
+                      },
+                      {
+                        data: 'tgl_retur'
+                      },
+                      {
+                        data: 'nama_unit'
+                      }
+                    ]
+                  });
+                  nomorUrut(tables.riwayat);
+                }
+
+                initHome();
+
+                document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(btn => {
+                  btn.addEventListener('shown.bs.tab', e => {
+                    const target = e.target.getAttribute('data-bs-target');
+                    if (target === '#navs-pills-top-home') {
+                      initHome();
+                      tables.home.columns.adjust().responsive.recalc();
+                    } else if (target === '#navs-pills-top-riwayat') {
+                      initRiwayat();
+                      tables.riwayat.columns.adjust().responsive.recalc();
                     }
-                  ],
-                  createdRow: function(row, data, dataIndex) {
-                    let pageInfo = t.page.info();
-                    $('td:eq(0)', row).html(pageInfo.start + dataIndex + 1);
-                  }
+                  });
                 });
               });
+
+              function viewRetur(retur_id) {
+                $.ajax({
+                  url: '<?= base_url("unit/retur/viewReturBarang") ?>',
+                  type: 'POST',
+                  dataType: 'json',
+                  data: {
+                    retur_id
+                  },
+                  success: function(res) {
+                    if (!res || !res.retur) {
+                      showErrorToast(res?.message || 'Gagal mengambil data retur');
+                      return;
+                    }
+                    const r = res.retur;
+                    $('#id_returV').val(r.retur_id);
+                    $('#tgl_returV').val(r.tgl_retur);
+
+                    if (r.status_retur == 2) {
+                      $('#status').val('Retur Sudah diproses gudang rumah tangga');
+                    }
+
+                    renderDetailRowsView(res.detailBarangRetur || []);
+                    $('#modalViewRetur').modal('show');
+                  },
+                  error: function() {
+                    showErrorToast('Terjadi kesalahan pada server');
+                  }
+                });
+              }
+
+              function renderDetailRowsView(detail) {
+                const $tb = $('#tableDetailReturView tbody').empty();
+
+                detail.forEach((it, i) => {
+                  const tr = `
+                          <tr>
+                            <td class="text-center">${i + 1}</td>
+                            <td>
+                              <strong>${it.kode_barang}</strong>
+                            </td>
+                            <td>${it.nama_barang ?? ''}</td>
+                            <td class="text-end">${parseInt(it.jml_retur || 0, 10)}</td>
+
+                          </tr>`;
+                  $tb.append(tr);
+                });
+              }
 
               function openProsesRetur(retur_id) {
                 $.ajax({

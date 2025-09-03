@@ -11,7 +11,13 @@
             <div class="navbar-nav align-items-center">
                 <div class="nav-item d-flex align-items-center">
                     <blockquote class="blockquote mt-3">
-                        <p class="mb-0"> Gudang Rumah Tangga <strong>RSUP Dr. M. Djamil</strong> || Unit <strong><mark><?php echo $this->session->userdata('unit_asal'); ?></mark></strong></p>
+                        <p class="mb-0"> Gudang Rumah Tangga <strong>RSUP Dr. M. Djamil</strong> || <strong><mark><?php
+                                                                                                                    if (empty($this->session->userdata('id_instalasi'))) {
+                                                                                                                        echo $this->session->userdata('unit_asal');
+                                                                                                                    } else {
+                                                                                                                        echo $this->session->userdata('nama_instalasi');
+                                                                                                                    }
+                                                                                                                    ?></mark></strong></p>
                     </blockquote>
                 </div>
             </div>
@@ -41,7 +47,11 @@
                                     </div>
                                     <div class="flex-grow-1">
                                         <span class="fw-semibold d-block"><?php echo $this->session->userdata('nama_pegawai'); ?></span>
-                                        <small class="text-muted"><?php echo $this->session->userdata('unit_asal'); ?></small>
+                                        <small class="text-muted"><?php if (empty($this->session->userdata('id_instalasi'))) {
+                                                                        echo $this->session->userdata('unit_asal');
+                                                                    } else {
+                                                                        echo $this->session->userdata('nama_instalasi');
+                                                                    } ?></small>
                                     </div>
                                 </div>
                             </a>
