@@ -105,4 +105,11 @@
 <?php endif; ?>
 </body>
 
+<div id="appSpinner" class="position-fixed start-0 top-0 w-100 h-100 d-none align-items-center justify-content-center">
+  <div class="text-center">
+    <i class="fa-regular fa-hourglass-half fa-beat fa-2x text-primary" aria-hidden="true"></i>
+    <div class="mt-2 fw-semibold small text-body">Memuat...</div>
+  </div>
+</div>
+
 </html>

@@ -20,6 +20,7 @@
 
                   <?php if ($this->session->userdata('level') == 'PPK' || $this->session->userdata('level') == 'Super Admin') : ?>
                     <a href="<?php echo base_url('kontrak/create') ?>" class="btn btn-success">Tambah Kontrak</a>
+                    <a href="<?php echo base_url('kontrak/adendum') ?>" class="btn btn-warning">Lihat Kontrak Adendum</a>
                   <?php endif; ?>
                   <!-- <a href="<?php echo base_url('kontrak/listRetur') ?>" class="btn btn-warning">Lihat Retur</a> -->
                   <?php if ($this->session->userdata('level') == 'TPHP' || $this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : ?>
@@ -123,14 +124,15 @@
             <div class="modal-content">
               <form id="formEditKontrak" enctype="multipart/form-data" method="post">
                 <div class="modal-header">
-                  <h5 class="modal-title" id="modalEditKontrakLabel">Edit Kontrak</h5>
+                  <h5 class="modal-title" id="modalEditKontrakLabel"></h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
 
                 <div class="modal-body">
                   <div class="row g-3">
                     <div class="col-md-6">
-                      <label class="form-label" for="no_kontrak">No Kontrak</label>
+                      <label class="form-label" for="no_kontrak" id="no_kontrakEditLabel"></label>
+                      <input type="hidden" class="form-control" id="modeEdit" name="modeEdit">
                       <input type="hidden" class="form-control" id="idEditKontrak" name="idEditKontrak">
                       <input type="hidden" class="form-control" id="no_kontrak_old" name="no_kontrak_old">
                       <input type="hidden" class="form-control" id="no_fakturEditKontrak" name="no_fakturEditKontrak">
@@ -199,14 +201,13 @@
                 </div>
 
                 <div class="modal-footer">
-                  <button type="submit" class="btn btn-success" id="btnEditKontrak">Perbaharui Kontrak</button>
+                  <button type="submit" class="btn btn-success" id="btnEditKontrak"></button>
                   <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
                 </div>
               </form>
             </div>
           </div>
         </div>
-
 
         <div class="modal fade" id="modalViewKontrak" tabindex="-1" aria-labelledby="modalViewKontrakLabel" aria-hidden="true">
           <div class="modal-dialog modal-xl">
@@ -278,7 +279,6 @@
           </div>
         </div>
 
-
         <div class="modal fade" id="modalEditTermin" tabindex="-1" aria-labelledby="modalEditTerminLabel" aria-hidden="true">
           <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -335,6 +335,77 @@
                 <div class="modal-footer">
                   <button type="submit" class="btn btn-success">Kirim</button>
                   <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Batal</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="modalAddAdendum" tabindex="-1" aria-labelledby="modalAddAdendumLabel" aria-hidden="true">
+          <div class="modal-dialog modal-md">
+            <div class="modal-content">
+              <form id="formAddAdendum" enctype="multipart/form-data" method="post">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalAddAdendumLabel">Buat Adendum</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-12">
+                      <label for="no_kontrakAdendum" class="form-label">Nomor Kontrak</label>
+                      <input type="hidden" id="id_kontrakAdendum" name="id_kontrakAdendum" />
+                      <input type="text" class="form-control" id="no_kontrakAdendum" name="no_kontrakAdendum" />
+                    </div>
+
+                    <div class="col-md-12">
+                      <label for="instalasiAdd" class="form-label">Nomor Adendum Kontrak</label>
+                      <input type="text" class="form-control" id="no_adendum" name="no_adendum" placeholder="Nomor Adendum" />
+                    </div>
+
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-success" id="btnAddAdendum">Simpan</button>
+                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="modalRiwayatAdendum" tabindex="-1" aria-labelledby="modalRiwayatAdendumLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+              <form id="formRiwayatAdendum" enctype="multipart/form-data" method="post">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalRiwayatAdendumLabel">List Riwayat Adendum</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body">
+                  <div class="row mt-3">
+                    <div class="col-12">
+                      <div class="table-responsive text-wrap">
+                        <table id="tableRiwayatAdendum" class="table table-hover table-bordered align-middle">
+                          <thead class="table-light">
+                            <tr>
+                              <th style="width:60px">No</th>
+                              <th style="width:130px">Nomor Adendum</th>
+                              <th style="width:130px">Nomor Kontrak Lama</th>
+                              <th style="width:130px">Masa Kontrak</th>
+                              <th style="width:130px">Jumlah Termin</th>
+                              <th style="width:130px">Created at</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
                 </div>
               </form>
             </div>
@@ -444,8 +515,100 @@
             }
 
 
+            // $('#formEditKontrak').on('submit', function(e) {
+            //   e.preventDefault();
+            //   var mode = $('#modeEdit').val();
+            //   if (mode === '1') {
+            //     // EDIT KONTRAK BIASA
+            //     const seen = new Set();
+            //     let dupKode = null;
+            //     $('#tableDetailKontrak tbody tr').each(function() {
+            //       const k = $(this).data('kode');
+            //       if (!k) return;
+            //       if (seen.has(k)) {
+            //         dupKode = k;
+            //         return false;
+            //       }
+            //       seen.add(k);
+            //     });
+            //     if (dupKode) {
+            //       toastWarn('Terdapat barang ganda: ' + dupKode + '.');
+            //       return;
+            //     }
+
+            //     $('#removedContainer').remove();
+            //     const $rc = $('<div id="removedContainer"></div>');
+            //     removedDetailIds.forEach(id => $rc.append(`<input type="hidden" name="delete_detail[]" value="${id}">`));
+            //     $(this).append($rc);
+
+            //     $.ajax({
+            //       url: '<?= base_url("kontrak/updateKontrak"); ?>',
+            //       type: 'POST',
+            //       dataType: 'json',
+            //       data: $(this).serialize(),
+            //       success: function(res) {
+            //         if (res && res.status) {
+            //           toastOK('Kontrak berhasil diperbarui');
+            //           $('#modalEditKontrak').modal('hide');
+            //           loadTable();
+            //         } else {
+            //           toastErr(res && res.message ? res.message : 'Gagal memperbarui kontrak');
+            //         }
+            //       },
+            //       error: function() {
+            //         toastErr('Koneksi gagal');
+            //       }
+            //     });
+            //   } else {
+            //     // EDIT ADENDUM
+            //     const seen = new Set();
+            //     let dupKode = null;
+            //     $('#tableDetailKontrak tbody tr').each(function() {
+            //       const k = $(this).data('kode');
+            //       if (!k) return;
+            //       if (seen.has(k)) {
+            //         dupKode = k;
+            //         return false;
+            //       }
+            //       seen.add(k);
+            //     });
+            //     if (dupKode) {
+            //       toastWarn('Terdapat barang ganda: ' + dupKode + '.');
+            //       return;
+            //     }
+            //     // inject removed ids as hidden inputs
+            //     $('#removedContainer').remove();
+            //     const $rc = $('<div id="removedContainer"></div>');
+            //     removedDetailIds.forEach(id => $rc.append(`<input type="hidden" name="delete_detail[]" value="${id}">`));
+            //     $(this).append($rc);
+
+            //     $.ajax({
+            //       url: '<?= base_url("kontrak/updateKontrakAdendum"); ?>',
+            //       type: 'POST',
+            //       dataType: 'json',
+            //       data: $(this).serialize(),
+            //       success: function(res) {
+            //         if (res && res.status) {
+            //           toastOK('Kontrak berhasil diperbarui');
+            //           $('#modalEditKontrak').modal('hide');
+            //           loadTable();
+            //         } else {
+            //           toastErr(res && res.message ? res.message : 'Gagal memperbarui kontrak');
+            //         }
+            //       },
+            //       error: function() {
+            //         toastErr('Koneksi gagal');
+            //       }
+            //     });
+            //   }
+            // });
+
             $('#formEditKontrak').on('submit', function(e) {
               e.preventDefault();
+
+              const $btn = $('#btnEditKontrak');
+              $btn.prop('disabled', true).text('Memproses...');
+
               const seen = new Set();
               let dupKode = null;
               $('#tableDetailKontrak tbody tr').each(function() {
@@ -461,28 +624,42 @@
                 toastWarn('Terdapat barang ganda: ' + dupKode + '.');
                 return;
               }
-              // inject removed ids as hidden inputs
+
               $('#removedContainer').remove();
               const $rc = $('<div id="removedContainer"></div>');
-              removedDetailIds.forEach(id => $rc.append(`<input type="hidden" name="delete_detail[]" value="${id}">`));
-              $(this).append($rc);
+
+              removedDetailIds.forEach(id => {
+                $rc.append(`<input type="hidden" name="delete_detail[]" value="${id}">`);
+              });
+
+              if ($('#modeEdit').val() === '2') {
+                const uniqKodes = Array.from(new Set(removedDetailKodes));
+                uniqKodes.forEach(kd => {
+                  $rc.append(`<input type="hidden" name="delete_kode_barang[]" value="${kd}">`);
+                });
+              }
+
+              $('#formEditKontrak').append($rc);
 
               $.ajax({
-                url: '<?= base_url("kontrak/updateKontrak"); ?>',
+                url: '<?= base_url("kontrak/saveEdit"); ?>',
                 type: 'POST',
                 dataType: 'json',
                 data: $(this).serialize(),
                 success: function(res) {
                   if (res && res.status) {
-                    toastOK('Kontrak berhasil diperbarui');
+                    toastOK(res.message || 'Tersimpan.');
                     $('#modalEditKontrak').modal('hide');
                     loadTable();
                   } else {
-                    toastErr(res && res.message ? res.message : 'Gagal memperbarui kontrak');
+                    toastErr(res && res.message ? res.message : 'Gagal menyimpan.');
                   }
                 },
                 error: function() {
                   toastErr('Koneksi gagal');
+                },
+                complete: function() {
+                  $btn.prop('disabled', false).text('Simpan');
                 }
               });
             });
@@ -570,6 +747,36 @@
                 }
               });
             });
+
+            $('#formAddAdendum').on('submit', function(e) {
+              e.preventDefault();
+
+              const $btn = $('#btnAddAdendum');
+              $btn.prop('disabled', true).text('Menyimpan...');
+
+              $.ajax({
+                url: '<?= base_url("kontrak/addAdendum") ?>',
+                type: 'POST',
+                data: $(this).serialize(),
+                dataType: 'json',
+                success: function(response) {
+                  if (response.status === true) {
+                    $('#modalAddAdendum').modal('hide');
+                    if (typeof loadTable === 'function') loadTable();
+                    showSuccessToast(response.message || 'Data Adendum berhasil disimpan');
+                  } else {
+                    showErrorToast('Gagal menyimpan Adendum: ' + (response.message || 'Unknown error'));
+                  }
+                },
+                error: function(xhr) {
+                  showErrorToast('Terjadi kesalahan saat memproses data. ' + (xhr.statusText || ''));
+                },
+                complete: function() {
+                  $btn.prop('disabled', false).text('Simpan');
+                }
+              });
+            });
+
           });
 
           function showWarningToast(message) {
@@ -596,7 +803,8 @@
             toast.show();
           }
 
-          let removedDetailIds = []; // staged delete id detail
+          let removedDetailIds = [];
+          let removedDetailKodes = [];
 
           function toastOK(t) {
             if (typeof showSuccessToast === 'function') showSuccessToast(t);
@@ -661,7 +869,6 @@
             $('#grandTotalView').text(formatMoney(total));
           }
 
-          // ====== INIT SELECT2: supplier & barang ======
           function initSelect2Kontrak() {
             // supplier
             const $sup = $('#id_supplierEditKontrak');
@@ -738,7 +945,6 @@
             ($row.find('.inp-qty')[0] || $row[0])?.focus();
           }
 
-          // ====== Tambah item baru (staged, belum ke server) ======
           function tambahBarang() {
             const $el = $('#kode_barangEditKontrak');
             const data = $el.data('select2') ? ($el.select2('data') || []) : [];
@@ -786,14 +992,21 @@
           }
 
 
-          // ====== Hapus baris (staged): jika existing → tambahkan ke removedDetailIds ======
           function hapusBaris(btn) {
             const $tr = $(btn).closest('tr');
             const type = $tr.data('type');
-            if (type === 'existing') {
-              const idd = parseInt($tr.data('id'), 10);
-              if (!isNaN(idd) && removedDetailIds.indexOf(idd) === -1) removedDetailIds.push(idd);
+            const idd = parseInt($tr.data('id'), 10);
+            const kode = String($tr.data('kode') || '').trim();
+            const mode = $('#modeEdit').val(); // '1' = kontrak, '2' = adendum
+
+            if (type === 'existing' && !isNaN(idd)) {
+              if (removedDetailIds.indexOf(idd) === -1) removedDetailIds.push(idd);
             }
+
+            if (mode === '2' && kode !== '') {
+              if (removedDetailKodes.indexOf(kode) === -1) removedDetailKodes.push(kode);
+            }
+
             $tr.fadeOut(120, function() {
               $(this).remove();
               renumberRows();
@@ -801,45 +1014,48 @@
             });
           }
 
-          // ====== Buka modal & load data ======
-          function editKontrak(id) {
-            removedDetailIds = [];
-            $('#tableDetailKontrak tbody').empty();
-            $('#formEditKontrak')[0].reset();
+          function editKontrak(id, mode) {
+            if (mode === '1') {
+              removedDetailIds = [];
+              $('#tableDetailKontrak tbody').empty();
+              $('#formEditKontrak')[0].reset();
 
-            $.ajax({
-              url: '<?= base_url("kontrak/getEditKontrak"); ?>',
-              type: 'POST',
-              dataType: 'json',
-              data: {
-                id: id
-              },
-              success: function(resp) {
-                if (!resp || !resp.header) {
-                  toastErr('Data tidak ditemukan');
-                  return;
-                }
+              $.ajax({
+                url: '<?= base_url("kontrak/getEditKontrak"); ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                  id: id
+                },
+                success: function(resp) {
+                  if (!resp || !resp.header) {
+                    toastErr('Data tidak ditemukan');
+                    return;
+                  }
 
-                // header
-                $('#idEditKontrak').val(resp.header.id);
-                $('#no_kontrakEditKontrak').val(resp.header.no_kontrak);
-                $('#no_kontrak_old').val(resp.header.no_kontrak);
-                $('#no_fakturEditKontrak').val(resp.header.no_faktur || '');
-                $('#kode_anggaranEditKontrak').val(resp.header.kode_anggaran || '');
-                $('#tgl_awal_kontrakEditKontrak').val(resp.header.tgl_kontrak_awal || '');
-                $('#tgl_akhir_kontrakEditKontrak').val(resp.header.tgl_kontrak_akhir || '');
+                  $('#modalEditKontrakLabel').text('Edit Kontrak');
+                  $('#no_kontrakEditLabel').text('Nomor Kontrak');
+                  $('#btnEditKontrak').text('Perbaharui Kontrak');
+                  $('#idEditKontrak').val(resp.header.id);
+                  $('#modeEdit').val('1');
+                  $('#no_kontrakEditKontrak').val(resp.header.no_kontrak);
+                  $('#no_kontrak_old').val(resp.header.no_kontrak);
+                  $('#no_fakturEditKontrak').val(resp.header.no_faktur || '');
+                  $('#kode_anggaranEditKontrak').val(resp.header.kode_anggaran || '');
+                  $('#tgl_awal_kontrakEditKontrak').val(resp.header.tgl_kontrak_awal || '');
+                  $('#tgl_akhir_kontrakEditKontrak').val(resp.header.tgl_kontrak_akhir || '');
 
-                // supplier (Select2) – set initial selection
-                initSelect2Kontrak();
-                if (resp.header.id_supplier && resp.header.nama_supplier) {
-                  const option = new Option(resp.header.nama_supplier, resp.header.id_supplier, true, true);
-                  $('#id_supplierEditKontrak').append(option).trigger('change');
-                }
+                  // supplier (Select2) – set initial selection
+                  initSelect2Kontrak();
+                  if (resp.header.id_supplier && resp.header.nama_supplier) {
+                    const option = new Option(resp.header.nama_supplier, resp.header.id_supplier, true, true);
+                    $('#id_supplierEditKontrak').append(option).trigger('change');
+                  }
 
-                // render detail
-                const $tb = $('#tableDetailKontrak tbody');
-                (resp.details || []).forEach(function(it, idx) {
-                  const row = `
+                  // render detail
+                  const $tb = $('#tableDetailKontrak tbody');
+                  (resp.details || []).forEach(function(it, idx) {
+                    const row = `
                               <tr data-type="existing" data-id="${it.id}" data-kode="${it.kode_barang}">
                                 <td>${idx+1}</td>
                                 <td><strong>${it.kode_barang}</strong>
@@ -862,25 +1078,110 @@
                                   </button>
                                 </td>
                               </tr>`;
-                  $tb.append(row);
-                });
+                    $tb.append(row);
+                  });
 
-                // hitung subtotal awal
-                $('#tableDetailKontrak tbody tr').each(function() {
-                  recalcRow($(this));
-                });
+                  // hitung subtotal awal
+                  $('#tableDetailKontrak tbody tr').each(function() {
+                    recalcRow($(this));
+                  });
 
-                // event input untuk hitung ulang
-                $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
-                  recalcRow($(this).closest('tr'));
-                });
+                  // event input untuk hitung ulang
+                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                    recalcRow($(this).closest('tr'));
+                  });
 
-                $('#modalEditKontrak').modal('show');
-              },
-              error: function() {
-                toastErr('Koneksi gagal');
-              }
-            });
+                  $('#modalEditKontrak').modal('show');
+                },
+                error: function() {
+                  toastErr('Koneksi gagal');
+                }
+              });
+            } else {
+
+              removedDetailIds = [];
+              $('#tableDetailKontrak tbody').empty();
+              $('#formEditKontrak')[0].reset();
+
+              $.ajax({
+                url: '<?= base_url("kontrak/getEditKontrak"); ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                  id: id
+                },
+                success: function(resp) {
+                  if (!resp || !resp.header) {
+                    toastErr('Data tidak ditemukan');
+                    return;
+                  }
+
+                  $('#modalEditKontrakLabel').text('Edit Adendum Kontrak');
+                  $('#no_kontrakEditLabel').text('Nomor Adendum Kontrak');
+                  $('#btnEditKontrak').text('Simpan Adendum');
+                  $('#modeEdit').val('2');
+                  $('#idEditKontrak').val(resp.header.id);
+                  $('#no_kontrakEditKontrak').val(resp.header.no_kontrak);
+                  $('#no_kontrak_old').val(resp.header.no_kontrak);
+                  $('#no_fakturEditKontrak').val(resp.header.no_faktur || '');
+                  $('#kode_anggaranEditKontrak').val(resp.header.kode_anggaran || '');
+                  $('#tgl_awal_kontrakEditKontrak').val(resp.header.tgl_kontrak_awal || '');
+                  $('#tgl_akhir_kontrakEditKontrak').val(resp.header.tgl_kontrak_akhir || '');
+
+                  // supplier (Select2) – set initial selection
+                  initSelect2Kontrak();
+                  if (resp.header.id_supplier && resp.header.nama_supplier) {
+                    const option = new Option(resp.header.nama_supplier, resp.header.id_supplier, true, true);
+                    $('#id_supplierEditKontrak').append(option).trigger('change');
+                  }
+
+                  // render detail
+                  const $tb = $('#tableDetailKontrak tbody');
+                  (resp.details || []).forEach(function(it, idx) {
+                    const row = `
+                              <tr data-type="existing" data-id="${it.id}" data-kode="${it.kode_barang}">
+                                <td>${idx+1}</td>
+                                <td><strong>${it.kode_barang}</strong>
+                                  <input type="hidden" name="id_detail[]" value="${it.id}">
+                                  <input type="hidden" name="jml_terima[]" value="${it.jml_brg_terima || 0}">
+                                  <input type="hidden" name="exist_kode_barang[]" value="${it.kode_barang}">
+                                </td>
+                                <td>${it.nama_barang || ''}</td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                </td>
+                                <td>${it.jml_brg_kontrak || 0}</td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm inp-qty" name="qty[]" min="0" step="1" value="${it.jml_brg_kontrak || 0}">
+                                </td>
+                                <td class="cell-subtotal">0,00</td>
+                                <td>
+                                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusBaris(this)">
+                                    <i class="fa-solid fa-trash"></i>
+                                  </button>
+                                </td>
+                              </tr>`;
+                    $tb.append(row);
+                  });
+
+                  // hitung subtotal awal
+                  $('#tableDetailKontrak tbody tr').each(function() {
+                    recalcRow($(this));
+                  });
+
+                  // event input untuk hitung ulang
+                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                    recalcRow($(this).closest('tr'));
+                  });
+
+                  $('#modalEditKontrak').modal('show');
+                },
+                error: function() {
+                  toastErr('Koneksi gagal');
+                }
+              });
+
+            }
           }
 
           function viewKontrak(id) {
@@ -947,6 +1248,126 @@
               },
               error: function() {
                 toastErr('Koneksi gagal');
+              }
+            });
+          }
+
+          function addAdendum(id) {
+            $.ajax({
+              url: '<?= base_url("kontrak/getEditKontrak"); ?>',
+              type: 'POST',
+              dataType: 'json',
+              data: {
+                id: id
+              },
+              success: function(resp) {
+                if (!resp || !resp.header) {
+                  toastErr('Data tidak ditemukan');
+                  return;
+                }
+                $('#id_kontrakAdendum').val(resp.header.id);
+                $('#no_kontrakAdendum').val(resp.header.no_kontrak);
+                $('#modalAddAdendum').modal('show');
+              },
+              error: function() {
+                toastErr('Koneksi gagal');
+              }
+            });
+          }
+
+          let dtRiwayatAdendum = null;
+          let currKontrakId = null;
+
+          function riwayatAdendum(idKontrak) {
+            currKontrakId = idKontrak || null;
+
+            const $modal = $('#modalRiwayatAdendum');
+            $modal.modal('show');
+
+            if (!$.fn.DataTable.isDataTable('#tableRiwayatAdendum')) {
+              initTableRiwayatAdendum(); // tanpa param
+            } else {
+              dtRiwayatAdendum.ajax.reload(null, true);
+            }
+
+            // fix lebar kolom saat modal ditampilkan
+            $modal.off('shown.bs.modal.dtRA').on('shown.bs.modal.dtRA', function() {
+              if (dtRiwayatAdendum) {
+                dtRiwayatAdendum.columns.adjust().responsive?.recalc();
+              }
+            });
+          }
+
+          function initTableRiwayatAdendum() {
+            dtRiwayatAdendum = $('#tableRiwayatAdendum').DataTable({
+              processing: true,
+              serverSide: true,
+              responsive: false,
+              paging: true,
+              pageLength: 25,
+              lengthMenu: [10, 25, 50, 100],
+              order: [], // ⟵ tidak pakai default ordering dari client
+              ajax: {
+                url: '<?= base_url("kontrak/getDatatableRiwayatAdendum"); ?>',
+                type: 'POST',
+                data: function(d) {
+                  d.id = currKontrakId; // ⟵ konsisten dengan controller (id kontrak)
+                  // d['<?= $this->security->get_csrf_token_name(); ?>'] = '<?= $this->security->get_csrf_hash(); ?>';
+                }
+              },
+              columns: [{
+                  data: 'no',
+                  className: 'text-center',
+                  width: '60px'
+                },
+                {
+                  data: 'no_adendum',
+                  className: 'text-nowrap'
+                },
+                {
+                  data: 'no_kontrak_lama',
+                  className: 'text-nowrap'
+                },
+                {
+                  data: 'tgl_kontrak_range',
+                  className: 'text-nowrap'
+                },
+                {
+                  data: 'jml_termin',
+                  className: 'text-center',
+                  render: (data, type, row) => (row.jumlah_termin ?? row.jml_termin ?? '-')
+                },
+                {
+                  data: 'created_at',
+                  className: 'text-nowrap',
+                  render: function(data, type) {
+                    if (type === 'display' || type === 'filter') {
+                      if (!data) return '-';
+                      const dt = new Date(data.replace(' ', 'T'));
+                      return isNaN(dt.getTime()) ? data : dt.toLocaleString('id-ID');
+                    }
+                    return data;
+                  }
+                }
+              ],
+              columnDefs: [{
+                targets: [0, 5],
+                orderable: false
+              }],
+              language: {
+                processing: 'Memuat...',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                zeroRecords: 'Tidak ada data',
+                info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+                infoEmpty: 'Menampilkan 0 data',
+                infoFiltered: '(disaring dari _MAX_ total data)',
+                search: 'Cari:',
+                paginate: {
+                  first: 'Pertama',
+                  last: 'Terakhir',
+                  next: '›',
+                  previous: '‹'
+                }
               }
             });
           }

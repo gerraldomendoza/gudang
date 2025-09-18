@@ -14,6 +14,6 @@ class Home extends CI_Controller
         {
                 $id_unit = $this->session->userdata('id_unit');
                 $data['dashboard_unit'] = $this->DashboardUnit_model->data_barang_unit($id_unit);
-                $this->load->view("unit/home", $data);
+                $this->load->view('unit/home', $data);
         }
 }

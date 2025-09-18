@@ -105,7 +105,7 @@ class Barang extends CI_Controller
                 $row['status'] =
                     '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" ' .
                     'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 1)">' .
-                    '<i class="fa-solid fa-toggle-off"></i>' .
+                    '<i class="fa-solid fa-toggle-on"></i>' .
                     '</a>';
             }
             $data[] = $row;

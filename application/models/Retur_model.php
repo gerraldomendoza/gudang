@@ -18,11 +18,12 @@ class Retur_model extends CI_Model
 
     private function _get_datatables_query_retur()
     {
+        $id_unit = $this->session->userdata('id_unit');
         $this->db->select('    
                             tbl_retur.retur_id
                             , tbl_retur.tgl_retur
+                            , tbl_retur.id_unit
                             , tbl_unit_name.nama_unit
-                            , tbl_retur.is_active
                             , tbl_retur.is_active
                             , tbl_retur.verif_at
                             , tbl_retur.status_retur
@@ -32,6 +33,7 @@ class Retur_model extends CI_Model
         $this->db->join('tbl_detail_retur', 'tbl_retur.retur_id = tbl_detail_retur.retur_id', 'left');
         $this->db->join('tbl_unit_name', 'tbl_retur.id_unit = tbl_unit_name.id', 'left');
         $this->db->join('tbl_user', 'tbl_retur.created_by = tbl_user.id_user', 'left');
+        $this->db->where('tbl_retur.id_unit', $id_unit);
         $this->db->where('tbl_retur.is_active', 'yes');
         $this->db->group_by('tbl_retur.retur_id');
         $this->db->order_by('tbl_retur.tgl_retur', 'DESC');
@@ -63,7 +65,9 @@ class Retur_model extends CI_Model
 
     public function getReturDatatable()
     {
+        $id_unit = $this->session->userdata('id_unit');
         $this->_get_datatables_query_retur();
+        $this->db->where('tbl_retur.id_unit', $id_unit);
         if ($_POST['length'] != -1)
             $this->db->limit($_POST['length'], $_POST['start']);
         return $this->db->get()->result();
@@ -71,14 +75,102 @@ class Retur_model extends CI_Model
 
     public function countAllRetur()
     {
+        $id_unit = $this->session->userdata('id_unit');
         $this->db->from('tbl_retur');
+        $this->db->where('tbl_retur.id_unit', $id_unit);
         return $this->db->count_all_results();
     }
 
     public function countFilteredRetur()
     {
+        $id_unit = $this->session->userdata('id_unit');
         $this->_get_datatables_query_retur();
+        $this->db->where('tbl_retur.id_unit', $id_unit);
         return $this->db->get()->num_rows();
+    }
+
+
+    private function _get_datatables_query_returINAP($id_instalasi)
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->select('    
+                            tbl_retur.retur_id
+                            , tbl_retur.tgl_retur
+                            , tbl_retur.id_unit
+                            , tbl_unit_name.nama_unit
+                            , tbl_retur.is_active
+                            , tbl_retur.verif_at
+                            , tbl_retur.status_retur
+                            , tbl_user.nama_pegawai
+                        ');
+        $this->db->from($this->table);
+        $this->db->join('tbl_detail_retur', 'tbl_retur.retur_id = tbl_detail_retur.retur_id', 'left');
+        $this->db->join('tbl_unit_name', 'tbl_retur.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_user', 'tbl_retur.created_by = tbl_user.id_user', 'left');
+        if ($id_instalasi == 1) {
+            $this->db->where('tbl_unit_name.instalasi', $id_instalasi);
+        } else {
+            $id_unit = $this->session->userdata('id_unit');
+            $this->db->where('tbl_detail_retur.id_unit', $id_unit);
+        }
+        $this->db->where('tbl_retur.is_active', 'yes');
+        $this->db->group_by('tbl_retur.retur_id');
+        $this->db->order_by('tbl_retur.tgl_retur', 'DESC');
+
+        $i = 0;
+        foreach ($this->column_search as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_search) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_order[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->order) {
+            $this->db->order_by(key($this->order), $this->order[key($this->order)]);
+        }
+    }
+
+    public function getReturDatatableINAP($id_instalasi)
+    {
+        $this->_get_datatables_query_returINAP($id_instalasi);
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllReturINAP($id_instalasi)
+    {
+        $this->_get_datatables_query_returINAP($id_instalasi);
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredReturINAP($id_instalasi)
+    {
+        $this->_get_datatables_query_returINAP($id_instalasi);
+        return $this->db->get()->num_rows();
+    }
+
+
+    public function getIdInstalasi($id_unit)
+    {
+        $this->db->select('tbl_unit_name.*, tbl_instalasi.nama_instalasi');
+        $this->db->from('tbl_unit_name');
+        $this->db->join('tbl_instalasi', 'tbl_instalasi.id = tbl_unit_name.instalasi', 'left');
+        $this->db->where('tbl_unit_name.id', $id_unit);
+        $query = $this->db->get();
+        return $query->row_array();
     }
 
 
@@ -416,6 +508,7 @@ class Retur_model extends CI_Model
         $this->db->join('tbl_barang_unit', 'tbl_barang_unit.kode_barang = tbl_detail_retur.kode_barang AND
         tbl_barang_unit.no_batch = tbl_detail_retur.no_batch', 'left');
         $this->db->where('tbl_detail_retur.retur_id', $retur_id);
+        $this->db->group_by('tbl_detail_retur.kode_barang, tbl_detail_retur.no_batch');
 
         $query = $this->db->get();
         return $query->result_array();

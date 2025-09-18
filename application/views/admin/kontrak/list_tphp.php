@@ -48,13 +48,18 @@
                   <ul class="nav nav-pills mb-3" role="tablist">
                     <li class="nav-item">
                       <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-home" aria-controls="navs-pills-top-home" aria-selected="true">
-                        <span class="bx-flashing-hover">Belum Proses</span>
+                        <span>Belum Proses</span>
                         </span>
                       </button>
                     </li>
                     <li class="nav-item">
+                      <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-retur" aria-controls="navs-pills-top-retur" aria-selected="false">
+                        <span>Retur Dari Gudang</span>
+                      </button>
+                    </li>
+                    <li class="nav-item">
                       <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-profile" aria-controls="navs-pills-top-profile" aria-selected="false">
-                        <span class="bx-flashing-hover">Riwayat</span>
+                        <span>Riwayat</span>
                       </button>
                     </li>
                   </ul>
@@ -76,7 +81,22 @@
                         </table>
                       </div>
                     </div>
-
+                    <div class="tab-pane fade" id="navs-pills-top-retur" role="tabpanel">
+                      <div class="table-responsive text" id="kontrakTableReturTphp">
+                        <table id="tblKontrakReturTphp" class="table table-hover custom-bordered">
+                          <thead>
+                            <tr>
+                              <th>No</th>
+                              <th>No Kontrak</th>
+                              <th>Jml Termin</th>
+                              <th>Supplier</th>
+                              <th>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
                     <div class="tab-pane fade" id="navs-pills-top-profile" role="tabpanel">
                       <div class="table-responsive text" id="kontrakTableTphp">
                         <table id="tblKontrakTerminRiwayat" class="table table-hover custom-bordered">
@@ -175,6 +195,79 @@
             </div>
           </div>
         </div>
+        <div class="modal fade" id="modalReturBarang" tabindex="-1" aria-labelledby="modalReturBarangLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+              <form id="formReturBarang" enctype="multipart/form-data" method="post">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalReturBarangLabel">Proses Retur Barang</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="row g-2">
+                    <div class="col-md-6">
+                      <label class="form-label" for="no_kontrak">No Kontrak</label>
+                      <input type="text" class="form-control" id="no_kontrakRetur" name="no_kontrakRetur" readonly>
+                      <input type="text" class="form-control" id="no_fakturRetur" name="no_fakturRetur" hidden>
+                      <input type="text" class="form-control" id="id_kontrakRetur" name="id_kontrakRetur" hidden>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="kode_anggaran">Kode Anggaran</label>
+                      <input type="text" class="form-control" id="kode_anggaranRetur" name="kode_anggaranRetur" readonly>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label" for="tgl_awalKontrak">Tanggal Awal Kontrak</label>
+                      <input readonly type="date" class="form-control" id="tgl_kontrak_awalRetur" name="tgl_kontrak_awalRetur" />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label" for="tgl_awalKontrak"> Tanggal Akhir Kontrak</label>
+                      <input readonly type="date" class="form-control" id="tgl_kontrak_akhirRetur" name="tgl_kontrak_akhirRetur" />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label" for="jml_termin">Jumlah Termin</label>
+                      <input type="text" class="form-control" id="jml_terminRetur" name="jml_terminRetur" readonly>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label" for="termin_ke">Termin Ke</label>
+                      <input type="text" class="form-control" id="termin_keRetur" name="termin_keRetur" readonly>
+                      <input type="text" class="form-control" id="id_terminRetur" name="id_terminRetur" hidden>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="nama_supplier">Supplier</label>
+                      <input type="text" class="form-control" id="nama_supplierRetur" name="nama_supplierRetur" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="tgl_barang_terima"> Tanggal Retur Barang</label>
+                      <input type="date" class="form-control" id="tgl_barang_terimaRetur" name="tgl_barang_terimaRetur">
+                    </div>
+                    <div class="col-md-12">
+                      <div class="table-responsive text-warp">
+                        <table id="tableDetailBarangRetur" class="table table-hover table-bordered">
+                          <thead>
+                            <tr>
+                              <th>No</th>
+                              <th>Kode Barang</th>
+                              <th>Nama Barang</th>
+                              <th>Jumlah Barang Dikontrak</th>
+                              <th>Jumlah Barang yang akan diretur</th>
+                              <th>Harga Satuan</th>
+                              <th>SubTotal</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-success" id="btnBarangRetur">Proses Retur</button>
+                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
         <div class="modal fade" id="modalViewKontrak" tabindex="-1" aria-labelledby="modalViewKontrakLabel" aria-hidden="true">
           <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -245,6 +338,8 @@
           </div>
         </div>
 
+
+
         <?php if ($this->session->flashdata('error')) : ?>
           <div id="errorToast" class="bs-toast toast toast-placement-ex m-2 fade bg-danger top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
             <div class="toast-header">
@@ -293,7 +388,6 @@
           $(function() {
             const BASE = '<?= base_url(); ?>';
 
-            // (Opsional) CSRF CI3
             const CSRF_NAME = '<?= $this->security->get_csrf_token_name() ?? "" ?>';
             const CSRF_HASH = '<?= $this->security->get_csrf_hash() ?? "" ?>';
             const useCSRF = CSRF_NAME !== "" && CSRF_HASH !== "";
@@ -314,7 +408,6 @@
               }
             };
 
-            // Kolom nomor urut otomatis
             const colNo = {
               data: null,
               orderable: false,
@@ -322,7 +415,6 @@
               render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
             };
 
-            // ========== BELUM PROSES ==========
             const dtBelum = $('#tblKontrakTermin').DataTable({
               processing: true,
               serverSide: true,
@@ -376,7 +468,6 @@
               }]
             });
 
-            // ========== RIWAYAT (lazy init) ==========
             let dtRiwayat = null;
 
             function initRiwayat() {
@@ -436,7 +527,64 @@
               });
             }
 
-            // Ganti tab → lazy init + perbaiki lebar kolom
+            let dtRetur = null;
+
+            function initRetur() {
+              if (dtRetur) return;
+              dtRetur = $('#tblKontrakReturTphp').DataTable({
+                processing: true,
+                serverSide: true,
+                deferRender: true,
+                responsive: true,
+                stateSave: true,
+                searchDelay: 400,
+                autoWidth: false,
+                pageLength: 25,
+                lengthMenu: [10, 25, 50, 100],
+                language: langID,
+                ajax: {
+                  url: BASE + 'kontrak/getDatatableRiwayatRetur',
+                  type: 'POST',
+                  data: function(d) {
+                    if (useCSRF) d[CSRF_NAME] = CSRF_HASH;
+                  },
+                  dataSrc: function(json) {
+                    if (json && typeof json.recordsFiltered !== 'undefined') {
+                      $('#badgeSudahProses').text(json.recordsFiltered);
+                    }
+                    return json.data || [];
+                  },
+                  error: function(xhr, status, err) {
+                    console.error('DT Riwayat Error:', status, err);
+                  }
+                },
+                columns: [
+                  colNo,
+                  {
+                    data: 'no_kontrak'
+                  },
+                  {
+                    data: 'jml_termin'
+                  },
+                  {
+                    data: 'nama_supplier'
+                  },
+                  {
+                    data: 'aksi',
+                    orderable: false,
+                    searchable: false
+                  }
+                ],
+                order: [
+                  [2, 'desc']
+                ],
+                columnDefs: [{
+                  targets: '_all',
+                  defaultContent: '-'
+                }]
+              });
+            }
+
             $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
               const target = $(e.target).data('bsTarget');
               if (target === '#navs-pills-top-profile') initRiwayat();
@@ -445,16 +593,104 @@
                   api: true
                 })
                 .columns.adjust().responsive.recalc();
+
+              if (target === '#navs-pills-top-retur') initRetur();
+              $.fn.dataTable.tables({
+                  visible: true,
+                  api: true
+                })
+                .columns.adjust().responsive.recalc();
             });
 
-            // ========= Select2 trigger (tetap dipakai seperti punyamu) =========
             $('#kode_barang').on('click', function() {
               $(this).select2('open');
             });
 
-            // ========= Submit barang masuk (validasi + simpan) =========
+            // $('#btnBarangMasuk').off('click').on('click', function(e) {
+            //   e.preventDefault();
+
+            //   const jumlahMasuk = [];
+            //   const kodeBarang = [];
+            //   const harga = [];
+            //   const jmlBrgKontrak = [];
+            //   const pesanErrors = [];
+
+            //   $('#tableDetailBarang tbody tr').each(function() {
+            //     const $tr = $(this);
+            //     const inputJumlah = $tr.find('input[name="jumlah_masuk[]"]');
+            //     const inputKode = $tr.find('input[name="kode_barang[]"]');
+            //     const inputHarga = $tr.find('input[name="harga[]"]');
+            //     const maxTermin = parseInt($tr.find('input[name="max_termin[]"]').val()) || 0;
+            //     const terminKe = parseInt($tr.find('input[name="termin_ke[]"]').val()) || 0;
+            //     const jmlKontrak = $tr.find('input[name="jumlah_brg_kontrak[]"]').val();
+
+            //     const jumlahStr = inputJumlah.val();
+            //     const jumlah = parseInt(jumlahStr);
+            //     const max = parseInt(inputJumlah.attr('max')) || 0;
+            //     const kode = inputKode.val();
+
+            //     if (jumlahStr === '' || isNaN(jumlah)) {
+            //       pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh kosong.`);
+            //     } else {
+            //       if (terminKe === maxTermin && jumlah < max) {
+            //         pesanErrors.push(`Ini adalah termin akhir, jumlah barang untuk ${kode} tidak boleh kurang dari sisa barang (${max}).`);
+            //       }
+            //       if (jumlah < 0) pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh negatif.`);
+            //       if (jumlah > max) pesanErrors.push(`Jumlah barang untuk ${kode} melebihi jumlah dikontrak (${max}).`);
+            //     }
+
+            //     jmlBrgKontrak.push(jmlKontrak);
+            //     jumlahMasuk.push(isNaN(jumlah) ? 0 : jumlah);
+            //     kodeBarang.push(kode);
+            //     harga.push(inputHarga.val());
+            //   });
+
+            //   if (pesanErrors.length) {
+            //     showErrorToast(pesanErrors.join('<br>'));
+            //     return;
+            //   }
+
+            //   const payload = {
+            //     id_kontrak: $('#id_kontrakProses').val(),
+            //     termin_ke: $('#termin_ke').val(),
+            //     id_termin: $('#id_termin').val(),
+            //     no_faktur: $('#no_fakturProses').val(),
+            //     tgl_terima: $('#tgl_barang_terimaProses').val(),
+            //     jml_brg_kontrak: jmlBrgKontrak,
+            //     jumlah_masuk: jumlahMasuk,
+            //     kode_barang: kodeBarang,
+            //     harga: harga
+            //   };
+            //   if (useCSRF) payload[CSRF_NAME] = CSRF_HASH;
+
+            //   $.ajax({
+            //     url: BASE + 'kontrak/simpanBarangMasukTermin',
+            //     type: 'POST',
+            //     dataType: 'json',
+            //     data: payload,
+            //     success: function(res) {
+            //       if (res.status === true) {
+            //         showSuccessToast('Data barang berhasil disimpan!');
+            //         $('#modalProsesBarang').modal('hide');
+            //         $('#formProsesBarang')[0].reset();
+            //         $('#tableDetailBarang tbody').empty();
+            //         dtBelum.ajax.reload(null, false); // refresh tanpa reset paging
+            //         if (dtRiwayat) dtRiwayat.ajax.reload(null, false);
+            //       } else {
+            //         showErrorToast(res.message || 'Gagal menyimpan barang!');
+            //       }
+            //     },
+            //     error: function() {
+            //       showErrorToast('Terjadi kesalahan saat menyimpan!');
+            //     }
+            //   });
+            // });
+
             $('#btnBarangMasuk').off('click').on('click', function(e) {
               e.preventDefault();
+
+              const $btn = $(this);
+              const originalHtml = $btn.html();
 
               const jumlahMasuk = [];
               const kodeBarang = [];
@@ -462,35 +698,41 @@
               const jmlBrgKontrak = [];
               const pesanErrors = [];
 
+              let adaMasukan = false;
+
               $('#tableDetailBarang tbody tr').each(function() {
                 const $tr = $(this);
-                const inputJumlah = $tr.find('input[name="jumlah_masuk[]"]');
-                const inputKode = $tr.find('input[name="kode_barang[]"]');
-                const inputHarga = $tr.find('input[name="harga[]"]');
-                const maxTermin = parseInt($tr.find('input[name="max_termin[]"]').val()) || 0;
-                const terminKe = parseInt($tr.find('input[name="termin_ke[]"]').val()) || 0;
-                const jmlKontrak = $tr.find('input[name="jumlah_brg_kontrak[]"]').val();
 
-                const jumlahStr = inputJumlah.val();
-                const jumlah = parseInt(jumlahStr);
-                const max = parseInt(inputJumlah.attr('max')) || 0;
-                const kode = inputKode.val();
+                const $inputJumlah = $tr.find('input[name="jumlah_masuk[]"]');
+                const $inputKode = $tr.find('input[name="kode_barang[]"]');
+                const $inputHarga = $tr.find('input[name="harga[]"]');
 
-                if (jumlahStr === '' || isNaN(jumlah)) {
-                  pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh kosong.`);
-                } else {
-                  if (terminKe === maxTermin && jumlah < max) {
-                    pesanErrors.push(`Ini adalah termin akhir, jumlah barang untuk ${kode} tidak boleh kurang dari sisa barang (${max}).`);
-                  }
-                  if (jumlah < 0) pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh negatif.`);
-                  if (jumlah > max) pesanErrors.push(`Jumlah barang untuk ${kode} melebihi jumlah dikontrak (${max}).`);
+                const jmlKontrak = parseInt($tr.find('input[name="jumlah_brg_kontrak[]"]').val(), 10) || 0;
+
+                const kode = ($inputKode.val() || '').trim();
+                const jumlahStr = ($inputJumlah.val() || '').trim();
+                const jumlah = jumlahStr === '' ? 0 : parseInt(jumlahStr, 10);
+
+                const maxSisa = parseInt($inputJumlah.attr('max'), 10) || 0;
+
+                if (!Number.isFinite(jumlah) || isNaN(jumlah) || jumlah < 0) {
+                  pesanErrors.push(`Jumlah untuk ${kode || '(tanpa kode)'} tidak valid atau negatif.`);
+                } else if (jumlah > maxSisa) {
+                  pesanErrors.push(`Jumlah untuk ${kode} melebihi sisa yang boleh diterima (${maxSisa}).`);
                 }
 
+                if (jumlah > 0) adaMasukan = true;
+
                 jmlBrgKontrak.push(jmlKontrak);
-                jumlahMasuk.push(isNaN(jumlah) ? 0 : jumlah);
+                jumlahMasuk.push(jumlah);
                 kodeBarang.push(kode);
-                harga.push(inputHarga.val());
+                const h = parseFloat($inputHarga.val());
+                harga.push(Number.isFinite(h) ? h : 0);
               });
+
+              if (!adaMasukan) {
+                pesanErrors.push('Minimal satu item harus > 0 untuk diproses.');
+              }
 
               if (pesanErrors.length) {
                 showErrorToast(pesanErrors.join('<br>'));
@@ -508,23 +750,72 @@
                 kode_barang: kodeBarang,
                 harga: harga
               };
-              if (useCSRF) payload[CSRF_NAME] = CSRF_HASH;
+              if (typeof useCSRF !== 'undefined' && useCSRF) {
+                payload[CSRF_NAME] = CSRF_HASH;
+              }
 
               $.ajax({
                 url: BASE + 'kontrak/simpanBarangMasukTermin',
                 type: 'POST',
                 dataType: 'json',
                 data: payload,
+                beforeSend: function() {
+                  $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Menyimpan...');
+                },
                 success: function(res) {
+                  if (res && res.csrf) {
+                    if (res.csrf.name) window.CSRF_NAME = res.csrf.name;
+                    if (res.csrf.hash) window.CSRF_HASH = res.csrf.hash;
+                  }
+
                   if (res.status === true) {
-                    showSuccessToast('Data barang berhasil disimpan!');
+                    showSuccessToast(res.message || 'Data barang berhasil disimpan!');
                     $('#modalProsesBarang').modal('hide');
                     $('#formProsesBarang')[0].reset();
                     $('#tableDetailBarang tbody').empty();
-                    dtBelum.ajax.reload(null, false); // refresh tanpa reset paging
-                    if (dtRiwayat) dtRiwayat.ajax.reload(null, false);
+
+                    if (typeof dtBelum !== 'undefined' && dtBelum) dtBelum.ajax.reload(null, false);
+                    if (typeof dtRiwayat !== 'undefined' && dtRiwayat) dtRiwayat.ajax.reload(null, false);
                   } else {
                     showErrorToast(res.message || 'Gagal menyimpan barang!');
+                  }
+                },
+                error: function() {
+                  showErrorToast('Terjadi kesalahan saat menyimpan!');
+                },
+                complete: function() {
+                  // Kembalikan tombol
+                  $btn.prop('disabled', false).html(originalHtml);
+                }
+              });
+            });
+
+
+            $('#btnBarangRetur').off('click').on('click', function(e) {
+              e.preventDefault();
+
+              const payload = {
+                id_kontrak: $('#id_kontrakRetur').val(),
+                no_kontrak: $('#no_kontrakRetur').val(),
+                tgl_retur: $('#tgl_barang_terimaRetur').val(),
+              };
+              if (useCSRF) payload[CSRF_NAME] = CSRF_HASH;
+
+              $.ajax({
+                url: BASE + 'kontrak/prosesAdendumToPPK',
+                type: 'POST',
+                dataType: 'json',
+                data: payload,
+                success: function(res) {
+                  if (res.status === true) {
+                    showSuccessToast('Kontrak berhasil diretur ke PPK!');
+                    $('#modalReturBarang').modal('hide');
+                    $('#formReturBarang')[0].reset();
+                    $('#tableDetailBarangRetur tbody').empty();
+                    dtRetur.ajax.reload(null, false);
+                    if (dtRiwayat) dtRiwayat.ajax.reload(null, false);
+                  } else {
+                    showErrorToast(res.message || 'Gagal retur kontrak!');
                   }
                 },
                 error: function() {
@@ -533,7 +824,6 @@
               });
             });
 
-            // ========= Proses modal (dipanggil dari kolom aksi) =========
             window.prosesBarangMasuk = function(id) {
               $('#tableDetailBarang tbody').empty();
               $.ajax({
@@ -553,7 +843,6 @@
                   const currentDate = new Date().toISOString().split('T')[0];
                   $('#tgl_barang_terimaProses').val(currentDate);
 
-                  // isi header modal
                   $('#no_fakturProses').val(resp.kontrak.no_faktur);
                   $('#no_kontrakProses').val(resp.kontrak.no_kontrak);
                   $('#id_kontrakProses').val(resp.kontrak.id_kontrak);
@@ -567,7 +856,6 @@
 
                   $('#nama_supplierProses').val(resp.dataSupplier.nama_supplier);
 
-                  // isi detail barang
                   const maxTermin = parseInt(resp.maxTermin.termin_ke) || 0;
                   const $tb = $('#tableDetailBarang tbody').empty();
 
@@ -608,7 +896,145 @@
               });
             };
 
-            // ====== Toast helpers (punyamu, dirapikan) ======
+            window.returToPpk = function(id) {
+              $('#tableDetailBarangRetur tbody').empty();
+              $.ajax({
+                url: BASE + 'kontrak/viewReturBarang',
+                type: 'POST',
+                dataType: 'json',
+                data: useCSRF ? {
+                  id,
+                  [CSRF_NAME]: CSRF_HASH
+                } : {
+                  id
+                },
+                success: function(resp) {
+                  $('#formReturBarang')[0].reset();
+                  $('#modalReturBarang').modal('show');
+
+                  const currentDate = new Date().toISOString().split('T')[0];
+                  $('#tgl_barang_terimaRetur').val(currentDate);
+
+                  $('#no_fakturRetur').val(resp.kontrak.no_faktur);
+                  $('#no_kontrakRetur').val(resp.kontrak.no_kontrak);
+                  $('#id_kontrakRetur').val(resp.kontrak.id_kontrak);
+                  $('#tgl_kontrak_awalRetur').val(resp.kontrak.tgl_kontrak_awal);
+                  $('#tgl_kontrak_akhirRetur').val(resp.kontrak.tgl_kontrak_akhir);
+                  $('#kode_anggaranRetur').val(resp.kontrak.kode_anggaran);
+
+                  $('#jml_terminRetur').val(resp.termin[0].jml_termin);
+                  $('#termin_keRetur').val(resp.termin_ke.termin_ke);
+                  $('#id_terminRetur').val(resp.termin_ke.id_termin);
+
+                  $('#nama_supplierRetur').val(resp.dataSupplier.nama_supplier);
+
+                  const maxTermin = parseInt(resp.maxTermin.termin_ke) || 0;
+                  const $tb = $('#tableDetailBarangRetur tbody').empty();
+
+                  $.each(resp.barang, function(i, item) {
+                    const subtotal = parseFloat(item.jml_brg_kontrak) * parseFloat(item.harga);
+                    const sisa = parseInt(item.sisa) || 0;
+                    const jmlKontrak = parseInt(item.jml_brg_kontrak) || 0;
+                    const jmlTerima = parseInt(item.jml_terima) || 0;
+
+                    let maxInput = sisa > 0 ? sisa : jmlKontrak;
+                    let initVal = (parseInt(item.termin_ke) === maxTermin) ? sisa : 0;
+
+                    const row = `
+                                  <tr>
+                                    <td>${i + 1}</td>
+                                    <td>${item.kode_barang}</td>
+                                    <td>${item.nama_barang}</td>
+                                    <td>${jmlKontrak}</td>
+                                    <td>${jmlKontrak}</td>
+                                    <td>${parseFloat(item.harga).toLocaleString('id-ID')}</td>
+                                    <td>${subtotal.toLocaleString('id-ID')}</td>
+                                      <input type="hidden" name="jumlah_brg_kontrakRetur[]" value="${jmlKontrak}">
+                                      <input type="hidden" name="jumlah_Retur[]" class="form-control jumlah_retur" min="0" max="${maxInput}" value="${jmlKontrak}">
+                                      <input type="hidden" name="kode_barangRetur[]" value="${item.kode_barang}">
+                                      <input type="hidden" name="termin_keRetur[]" value="${item.termin_ke}">
+                                      <input type="hidden" name="max_terminRetur[]" value="${maxTermin}">
+                                      <input type="hidden" name="hargaRetur[]" value="${item.harga}">
+                                  </tr>`;
+                    $tb.append(row);
+                  });
+                },
+                error: function() {
+                  showErrorToast('Gagal memuat detail barang.');
+                }
+              });
+            };
+
+
+            window.returToPpkfromGudang = function(id) {
+              $('#tableDetailBarangRetur tbody').empty();
+              $.ajax({
+                url: BASE + 'kontrak/viewReturBarangGudang',
+                type: 'POST',
+                dataType: 'json',
+                data: useCSRF ? {
+                  id,
+                  [CSRF_NAME]: CSRF_HASH
+                } : {
+                  id
+                },
+                success: function(resp) {
+                  $('#formReturBarang')[0].reset();
+                  $('#modalReturBarang').modal('show');
+
+                  const currentDate = new Date().toISOString().split('T')[0];
+                  $('#tgl_barang_terimaRetur').val(currentDate);
+
+                  $('#no_fakturRetur').val(resp.kontrak.no_faktur);
+                  $('#no_kontrakRetur').val(resp.kontrak.no_kontrak);
+                  $('#id_kontrakRetur').val(resp.kontrak.id_kontrak);
+                  $('#tgl_kontrak_awalRetur').val(resp.kontrak.tgl_kontrak_awal);
+                  $('#tgl_kontrak_akhirRetur').val(resp.kontrak.tgl_kontrak_akhir);
+                  $('#kode_anggaranRetur').val(resp.kontrak.kode_anggaran);
+
+                  $('#jml_terminRetur').val(resp.termin[0].jml_termin);
+                  $('#termin_keRetur').val(resp.termin_ke.termin_ke);
+                  $('#id_terminRetur').val(resp.termin_ke.id_termin);
+
+                  $('#nama_supplierRetur').val(resp.dataSupplier.nama_supplier);
+
+                  const maxTermin = parseInt(resp.maxTermin.termin_ke) || 0;
+                  const $tb = $('#tableDetailBarangRetur tbody').empty();
+
+                  $.each(resp.barang, function(i, item) {
+                    const subtotal = parseFloat(item.jml_brg_kontrak) * parseFloat(item.harga);
+                    const sisa = parseInt(item.sisa) || 0;
+                    const jmlKontrak = parseInt(item.jml_brg_kontrak) || 0;
+                    const jmlTerima = parseInt(item.jml_terima) || 0;
+
+                    let maxInput = sisa > 0 ? sisa : jmlKontrak;
+                    let initVal = (parseInt(item.termin_ke) === maxTermin) ? sisa : 0;
+
+                    const row = `
+                                  <tr>
+                                    <td>${i + 1}</td>
+                                    <td>${item.kode_barang}</td>
+                                    <td>${item.nama_barang}</td>
+                                    <td>${jmlKontrak}</td>
+                                    <td>${jmlKontrak}</td>
+                                    <td>${parseFloat(item.harga).toLocaleString('id-ID')}</td>
+                                    <td>${subtotal.toLocaleString('id-ID')}</td>
+                                      <input type="hidden" name="jumlah_brg_kontrakRetur[]" value="${jmlKontrak}">
+                                      <input type="hidden" name="jumlah_Retur[]" class="form-control jumlah_retur" min="0" max="${maxInput}" value="${jmlKontrak}">
+                                      <input type="hidden" name="kode_barangRetur[]" value="${item.kode_barang}">
+                                      <input type="hidden" name="termin_keRetur[]" value="${item.termin_ke}">
+                                      <input type="hidden" name="max_terminRetur[]" value="${maxTermin}">
+                                      <input type="hidden" name="hargaRetur[]" value="${item.harga}">
+                                  </tr>`;
+                    $tb.append(row);
+                  });
+                },
+                error: function() {
+                  showErrorToast('Gagal memuat detail barang.');
+                }
+              });
+            };
+
             window.showWarningToast = function(msg) {
               if (!msg) return;
               const el = $('#warningToast');

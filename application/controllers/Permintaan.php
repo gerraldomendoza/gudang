@@ -577,7 +577,7 @@ class Permintaan extends CI_Controller
                                 ';
             } elseif ($permintaanverif->stat_permintaan == '4') {
                 $row['aksi'] = '
-                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_bukti_pengeluaran/1/' . $permintaanverif->id_unit . '/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->tgl_permintaan) . '">
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_bukti_KonfirmasiPenerimaan/' . $permintaanverif->id_unit . '/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->tgl_permintaan) . '">
                                     <i class="fa-solid fa-print"></i></a>
 
                                 ';
@@ -606,6 +606,101 @@ class Permintaan extends CI_Controller
             "draw" => $_POST['draw'],
             "recordsTotal" => $this->permintaan_model->countAllPermintaanKonfirm(),
             "recordsFiltered" => $this->permintaan_model->countFilteredPermintaanKonfirm(),
+            "data" => $data,
+        ];
+        echo json_encode($output);
+    }
+
+
+    public function getDataPermintaanUnitKonfirmRiwayat()
+    {
+        $list = $this->permintaan_model->getPermintaanKonfirmRiwayatDatatable();
+        $data = [];
+        $no = $_POST['start'];
+        foreach ($list as $permintaanverif) {
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            if ($permintaanverif->stat_permintaan == '4') {
+                $row['view'] = '
+                                <a href="javascript:void(0)"  onclick="viewPermintaanVerif(\'' . $permintaanverif->id_permintaan . '\')">
+                                    <strong>' . $permintaanverif->id_permintaan . '</strong>
+                                </a>
+                            ';
+            } else {
+                $row['view'] = '<strong>' . $permintaanverif->id_permintaan . '</strong>';
+            }
+            $row['tgl_permintaan'] = date('d-m-Y', strtotime($permintaanverif->tgl_permintaan));
+            $row['jumlah_permintaan'] = $permintaanverif->jumlah_permintaan;
+
+            if ($permintaanverif->status == 'sudah') {
+            } else {
+            }
+            if ($permintaanverif->stat_permintaan == '1') {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_penerimaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit . '/' . $permintaanverif->tgl_pengeluaran) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda sudah diproses!!\');"><i class="bx bxs-check-shield bx-flashing-hover"></i>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '2') {
+
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_permintaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="showWarningToast(\'Permintaan anda tidak disetujui oleh gudang rumah tangga!!\');">
+                                    <i class="bx bxs-shield-x bx-flashing-hover"></i>
+                                    </span>
+
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '3') {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_permintaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            } elseif ($permintaanverif->stat_permintaan == '4') {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_bukti_KonfirmasiPenerimaan/' . $permintaanverif->id_unit . '/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->tgl_permintaan) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+
+                                ';
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Permintaan disetujui, mohon konfirmasi penerimaan barang\');"><i class="fa-solid fa-hourglass-start"></i></span>
+                                ';
+            } else {
+                $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_amprah_permintaan/' . $permintaanverif->id_permintaan . '/' . $permintaanverif->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
+                $row['status'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Mohon Tunggu! Permintaan anda sedang diproses oleh gudang rumah tangga!!\');">
+                                        <i class="bx bxs-up-arrow-circle bx-fade-up"></i>
+                                    </span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" onclick="return confirm(\'Are you sure you want to delete this item?\');" href="' . base_url('permintaan/delete/' . $permintaanverif->id_permintaan) . '">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+            }
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw" => $_POST['draw'],
+            "recordsTotal" => $this->permintaan_model->countAllPermintaanKonfirmRiwayat(),
+            "recordsFiltered" => $this->permintaan_model->countFilteredPermintaanKonfirmRiwayat(),
             "data" => $data,
         ];
         echo json_encode($output);

@@ -16,6 +16,7 @@
     $no = 1 + $page;
     foreach ($kontrak as $dk) {
       $st_kontrak = $dk['st_kontrak'];
+      $is_adendum = $dk['is_adendum'];
     ?>
       <tr>
         <td for="smallInput" class="form-label"><?php echo $no++; ?></td>
@@ -36,8 +37,8 @@
                 <i class='bx bxs-check-circle bx-tada-hover'></i>
               </a>
             </span>
-
           </td>
+          <td></td>
         <?php } ?>
         <?php if ($st_kontrak == 1) { ?>
           <td><span class="btn rounded-pill btn-icon btn-primary " onclick="showWarningToast('Belum Input Termin');">
@@ -51,12 +52,23 @@
               <button type="button" title="Tambah Termin" class="btn btn-icon btn-success " onclick="addTermin('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
                 <i class='bx bx-plus-medical'></i>
               </button>
-              <button type="button" title="Edit Kontrak" class="btn btn-icon btn-primary " onclick="editKontrak('<?php echo $dk['id']; ?>')">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
+              <!-- <?php if ($is_adendum == 'yes') { ?>
+                <button type="button" title="Edit Adendum Kontrak" class="btn btn-icon btn-warning " onclick="editKontrak('<?php echo $dk['id']; ?>', '2')">
+                  <i class="fa-solid fa-pencil"></i>
+                </button>
+              <?php } else { ?>
+                <button type="button" title="Edit Kontrak" class="btn btn-icon btn-primary " onclick="editKontrak('<?php echo $dk['id']; ?>', '1')">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+              <?php } ?>
               <button type="button" title="Hapus Kontrak" class="btn btn-icon btn-danger " onclick="hapusKontrak('<?= htmlspecialchars($dk['id'], ENT_QUOTES, 'UTF-8'); ?>','<?= htmlspecialchars($dk['no_kontrak'], ENT_QUOTES, 'UTF-8'); ?>')">
                 <i class="fa-solid fa-trash"></i>
               </button>
+              <?php if ($is_adendum == 'yes') { ?>
+                <button type="button" title="Riwayat Adendum" class="btn btn-icon btn-secondary " onclick="riwayatAdendum('<?php echo $dk['id']; ?>')">
+                  <i class="fa-solid fa-list-ul"></i>
+                </button>
+              <?php } ?> -->
             </div>
           </td>
         <?php } ?>
@@ -75,6 +87,14 @@
               <button type="button" title="Edit Termin" class="btn btn-icon btn-primary " onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
+              <!-- <?php if ($is_adendum == 'yes') { ?>
+                <button type="button" title="Adendum Kontrak" class="btn btn-icon btn-warning " onclick="addAdendum('<?php echo $dk['id']; ?>')">
+                  <i class="fa-solid fa-right-left"></i>
+                </button>
+                <button type="button" title="Riwayat Adendum" class="btn btn-icon btn-secondary " onclick="riwayatAdendum('<?php echo $dk['id']; ?>')">
+                  <i class="fa-solid fa-list-ul"></i>
+                </button>
+              <?php } ?> -->
             </div>
           </td>
         <?php } ?>
@@ -206,7 +226,7 @@
           if (typeof showSuccessToast === 'function') showSuccessToast('Data kontrak berhasil dihapus!');
           if (el) {
             $(el).closest('tr').remove();
-          } // opsional: hapus baris tabel
+          }
         } else {
           if (typeof showErrorToast === 'function') showErrorToast(res && res.message ? res.message : 'Gagal menghapus kontrak.');
         }

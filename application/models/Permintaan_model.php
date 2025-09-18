@@ -304,6 +304,74 @@ class Permintaan_model extends CI_Model
     }
 
 
+    private function _get_datatables_query_permintaan_konfirmRiwayat()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->select('tbl_detail_permintaan.id_permintaan,
+            tbl_detail_permintaan.tgl_permintaan AS tgl_permintaan,
+            SUM(tbl_detail_permintaan.jumlah_permintaan) AS jumlah_permintaan,
+            tbl_detail_permintaan.status,
+            tbl_detail_permintaan.id_user,
+            tbl_detail_permintaan.id_unit,
+            tbl_detail_permintaan.stat_permintaan,
+            tbl_pengeluaran.tgl_pengeluaran,
+            tbl_pengeluaran.id_pengeluaran');
+        $this->db->from($this->tableKonfirm);
+        $this->db->join('tbl_pengeluaran', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan', 'left');
+        $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_permintaan.kode_barang = tbl_detail_pengeluaran.kode_barang AND tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran', 'left');
+        $this->db->where('tbl_detail_permintaan.id_unit', $id_unit);
+        $this->db->group_by('tbl_detail_permintaan.id_permintaan, tbl_detail_permintaan.status, tbl_detail_permintaan.id_user, tbl_pengeluaran.tgl_pengeluaran');
+        $this->db->order_by('tbl_detail_permintaan.stat_permintaan', 'DESC');
+        $this->db->order_by('tbl_detail_permintaan.tgl_permintaan', 'DESC');
+
+        $i = 0;
+        foreach ($this->column_searchKonfirm as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_searchKonfirm) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_orderKonfirm[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->orderKonfirm) {
+            $this->db->order_by(key($this->orderKonfirm), $this->orderKonfirm[key($this->orderKonfirm)]);
+        }
+    }
+
+    public function getPermintaanKonfirmRiwayatDatatable()
+    {
+        $this->_get_datatables_query_permintaan_konfirmRiwayat();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllPermintaanKonfirmRiwayat()
+    {
+        $id_unit = $this->session->userdata('id_unit');
+        $this->db->from('tbl_detail_permintaan');
+        $this->db->where('id_unit', $id_unit);
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredPermintaanKonfirmRiwayat()
+    {
+        $this->_get_datatables_query_permintaan_konfirmRiwayat();
+        return $this->db->get()->num_rows();
+    }
+
+
     // public function get_detail_permintaan($id_permintaan)
     // {
     //     $this->db->select('tbl_detail_permintaan.kode_barang, tbl_barang.nama_barang, 

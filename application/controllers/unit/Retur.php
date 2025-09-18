@@ -360,70 +360,138 @@ class Retur extends CI_Controller
     public function getDatatableReturUnit()
     {
         $id_akses = $this->session->userdata('id_akses');
-        $level = $this->session->userdata('level');
-        $list = $this->retur_model->getReturDatatable();
-        $data = [];
-        $no = $_POST['start'];
-        foreach ($list as $retur) {
-            $no++;
-            $row = [];
-            $row['no'] = $no;
-            if ($id_akses == 6 && $retur->status_retur == '0') {
-                $row['id_retur'] = '
+        $id_unit = $this->session->userdata('id_unit');
+        $getId_instalasi = $this->retur_model->getIdInstalasi($id_unit);
+        $id_instalasi = $getId_instalasi['instalasi'];
+        if ($id_instalasi == 1) {
+            $list = $this->retur_model->getReturDatatableINAP($id_instalasi);
+            $data = [];
+            $no = $_POST['start'];
+            foreach ($list as $retur) {
+                $no++;
+                $row = [];
+                $row['no'] = $no;
+                if ($id_akses == 6 && $retur->status_retur == '0') {
+                    $row['id_retur'] = '
                                 <a href="javascript:void(0)"  onclick="openVerifikasiRetur(\'' . $retur->retur_id . '\')">
                                     <strong>' . $retur->retur_id . '</strong>
                                 </a>
                             ';
-            } else if ($id_akses == 3  && $retur->status_retur == '0') {
-                $row['id_retur'] = '
+                } else if ($id_akses == 3  && $retur->status_retur == '0') {
+                    $row['id_retur'] = '
                                 <a href="javascript:void(0)"  onclick="editRetur(\'' . $retur->retur_id . '\')">
                                     <strong>' . $retur->retur_id . '</strong>
                                 </a>
                             ';
-            } else {
-                $row['id_retur'] = '
+                } else {
+                    $row['id_retur'] = '
                                 <a href="javascript:void(0)"  onclick="viewRetur(\'' . $retur->retur_id . '\')">
                                     <strong>' . $retur->retur_id . '</strong>
                                 </a>
                             ';
-            }
-            $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
-            $row['nama_pegawai'] = $retur->nama_pegawai;
-            if ($retur->status_retur == '0') { // MENUNGGU VERIF KA INSTALASI
-                $row['status_retur'] = '
+                }
+                $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
+                $row['nama_pegawai'] = $retur->nama_pegawai;
+                if ($retur->status_retur == '0') { // MENUNGGU VERIF KA INSTALASI
+                    $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Pimpinan Unit!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
 
                                     <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"  onclick="openConfirmCancel(\'' . $retur->retur_id . '\')" href="javascript:void(0)">
                                         <i class="bx bxs-trash"></i>
                                     </a>
                                 ';
-            } elseif ($retur->status_retur == '1') { // SAMPAI GUDANG DAN MENUNGGU
-                $row['status_retur'] = '
+                } elseif ($retur->status_retur == '1') { // SAMPAI GUDANG DAN MENUNGGU
+                    $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Gudang Rumah Tangga!\');"><i class="fa-solid fa-hourglass-half"></i></span>
                                 ';
-            } elseif ($retur->status_retur == '2') { // RETUR ACC
-                $row['status_retur'] = '
+                } elseif ($retur->status_retur == '2') { // RETUR ACC
+                    $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Disetujui!\');"><i class="fa-regular fa-circle-check"></i></span>
                                 ';
-            } elseif ($retur->status_retur == '3') { // RETUR SELESAI
-                $row['status_retur'] = '
+                } elseif ($retur->status_retur == '3') { // RETUR SELESAI
+                    $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Selesai!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';
-            } elseif ($retur->status_retur == '4') { // RETUR DITOLAK
-                $row['status_retur'] = '
+                } elseif ($retur->status_retur == '4') { // RETUR DITOLAK
+                    $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Ditolak!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';
+                }
+                $data[] = $row;
             }
-            $data[] = $row;
-        }
 
-        $output = [
-            "draw" => $_POST['draw'],
-            "recordsTotal" => $this->retur_model->countAllRetur(),
-            "recordsFiltered" => $this->retur_model->countFilteredRetur(),
-            "data" => $data,
-        ];
-        echo json_encode($output);
+            $output = [
+                "draw" => $_POST['draw'],
+                "recordsTotal" => $this->retur_model->countAllReturINAP($id_instalasi),
+                "recordsFiltered" => $this->retur_model->countFilteredReturINAP($id_instalasi),
+                "data" => $data,
+            ];
+            echo json_encode($output);
+        } else {
+            $list = $this->retur_model->getReturDatatable();
+            $data = [];
+            $no = $_POST['start'];
+            foreach ($list as $retur) {
+                $no++;
+                $row = [];
+                $row['no'] = $no;
+                if ($id_akses == 6 && $retur->status_retur == '0') {
+                    $row['id_retur'] = '
+                                <a href="javascript:void(0)"  onclick="openVerifikasiRetur(\'' . $retur->retur_id . '\')">
+                                    <strong>' . $retur->retur_id . '</strong>
+                                </a>
+                            ';
+                } else if ($id_akses == 3  && $retur->status_retur == '0') {
+                    $row['id_retur'] = '
+                                <a href="javascript:void(0)"  onclick="editRetur(\'' . $retur->retur_id . '\')">
+                                    <strong>' . $retur->retur_id . '</strong>
+                                </a>
+                            ';
+                } else {
+                    $row['id_retur'] = '
+                                <a href="javascript:void(0)"  onclick="viewRetur(\'' . $retur->retur_id . '\')">
+                                    <strong>' . $retur->retur_id . '</strong>
+                                </a>
+                            ';
+                }
+                $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
+                $row['nama_pegawai'] = $retur->nama_pegawai;
+                if ($retur->status_retur == '0') { // MENUNGGU VERIF KA INSTALASI
+                    $row['status_retur'] = '
+                                    <span class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Pimpinan Unit!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
+
+                                    <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"  onclick="openConfirmCancel(\'' . $retur->retur_id . '\')" href="javascript:void(0)">
+                                        <i class="bx bxs-trash"></i>
+                                    </a>
+                                ';
+                } elseif ($retur->status_retur == '1') { // SAMPAI GUDANG DAN MENUNGGU
+                    $row['status_retur'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Gudang Rumah Tangga!\');"><i class="fa-solid fa-hourglass-half"></i></span>
+                                ';
+                } elseif ($retur->status_retur == '2') { // RETUR ACC
+                    $row['status_retur'] = '
+                                    <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Disetujui!\');"><i class="fa-regular fa-circle-check"></i></span>
+                                ';
+                } elseif ($retur->status_retur == '3') { // RETUR SELESAI
+                    $row['status_retur'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Selesai!\');"><i class="fa-solid fa-hourglass-start"></i></span>
+                                ';
+                } elseif ($retur->status_retur == '4') { // RETUR DITOLAK
+                    $row['status_retur'] = '
+                                    <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Ditolak!\');"><i class="fa-solid fa-hourglass-start"></i></span>
+                                ';
+                }
+                $data[] = $row;
+            }
+
+            $output = [
+                "draw" => $_POST['draw'],
+                "recordsTotal" => $this->retur_model->countAllRetur(),
+                "recordsFiltered" => $this->retur_model->countFilteredRetur(),
+                "data" => $data,
+            ];
+            echo json_encode($output);
+        }
     }
 
     public function cancelRetur()
@@ -584,7 +652,8 @@ class Retur extends CI_Controller
         $tgl_retur_raw = trim($this->input->post('tgl_retur', true));
         $items_json    = $this->input->post('items');
         $items         = json_decode($items_json, true);
-
+        // var_dump($items_json, $items); // debug
+        // die;
         if (!$items || !is_array($items) || count($items) === 0) {
             echo json_encode(['status' => 'fail', 'message' => 'Daftar retur kosong']);
         }
@@ -596,13 +665,17 @@ class Retur extends CI_Controller
 
         $detail_map = [];
         foreach ($items as $row) {
-            $kode = isset($row['kode_barang']) ? trim($row['kode_barang']) : null;
+            $kode    = isset($row['kode_barang']) ? trim($row['kode_barang']) : null;
             $noBatch = isset($row['no_batch']) ? trim($row['no_batch']) : null;
-            $qty  = isset($row['jumlah_retur']) ? (float) $row['jumlah_retur'] : 0;
+            $qty     = isset($row['jumlah_retur']) ? (float)$row['jumlah_retur'] : 0;
 
             if (!$kode || !$noBatch || $qty <= 0) continue;
-            if (!isset($detail_map[$kode])) $detail_map[$kode] = 0.0;
-            $detail_map[$kode] += $qty;
+
+            $key = $kode . '|' . $noBatch;
+            if (!isset($detail_map[$key])) {
+                $detail_map[$key] = ['kode_barang' => $kode, 'no_batch' => $noBatch, 'qty' => 0.0];
+            }
+            $detail_map[$key]['qty'] += $qty;
         }
         if (empty($detail_map)) {
             echo json_encode(['status' => 'fail', 'message' => 'Tidak ada item retur yang valid']);
@@ -650,12 +723,12 @@ class Retur extends CI_Controller
         }
 
         $detail_rows = [];
-        foreach ($detail_map as $kode => $qty) {
+        foreach ($detail_map as $key => $data) {
             $detail_rows[] = [
                 'retur_id'    => $retur_id,
-                'kode_barang' => $kode,
-                'no_batch'    => $noBatch,
-                'jml_retur'   => number_format((float)$qty, 2, '.', '')
+                'kode_barang' => $data['kode_barang'],
+                'no_batch'    => $data['no_batch'], // ← tidak lagi pakai $noBatch "terakhir"
+                'jml_retur'   => (string)round((float)$data['qty'], 2) // hindari number_format untuk simpan
             ];
         }
 
@@ -667,12 +740,14 @@ class Retur extends CI_Controller
                     'status'  => 'fail',
                     'message' => 'Gagal menyimpan retur (detail): ' . $this->db->_error_message()
                 ]);
+                return;
             }
         }
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
             echo json_encode(['status' => 'fail', 'message' => 'Transaksi gagal dibatalkan']);
+            return;
         }
 
         $this->db->trans_commit();

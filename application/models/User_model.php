@@ -72,7 +72,12 @@ class User_model extends CI_Model
 
     public function get_user($id_user)
     {
-        return $this->db->get_where('tbl_user', array('id_user' => $id_user))->row_array();
+        $this->db->select('tbl_user.*, tbl_instalasi.nama_instalasi');
+        $this->db->from('tbl_user');
+        $this->db->join('tbl_instalasi', 'tbl_user.id_instalasi = tbl_instalasi.id', 'left');
+        $this->db->where('tbl_user.id_user', $id_user);
+        $query = $this->db->get();
+        return $query->row_array();
     }
 
     public function insert_user($data)

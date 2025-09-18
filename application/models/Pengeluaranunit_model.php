@@ -471,20 +471,19 @@ class Pengeluaranunit_model extends CI_Model
         return $query->result_array();
     }
 
-    public function ajax_get_stok_unit($id_user, $kode_barang)
+    public function ajax_get_stok_unit($id_unit, $kode_barang)
     {
         $this->db->select('
-        tbl_barang_unit.kode_barang,
-        tbl_barang.nama_barang,
-        tbl_barang_unit.stok_unit,
-        tbl_barang_unit.id_user,
-        tbl_user.unit_asal,
-        tbl_barang.satuan
+                        tbl_barang_unit.kode_barang
+                        , tbl_barang.nama_barang
+                        , tbl_barang_unit.stok_unit
+                        , tbl_barang_unit.id_unit
+                        , tbl_unit_name.nama_unit
         ');
         $this->db->from('tbl_barang_unit');
+        $this->db->join('tbl_unit_name', 'tbl_barang_unit.id_unit = tbl_unit_name.id', 'left');
         $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left');
-        $this->db->join('tbl_user', 'tbl_user.id_user = tbl_barang_unit.id_user', 'left');
-        $this->db->where('tbl_barang_unit.id_user', $id_user);
+        $this->db->where('tbl_barang_unit.id_unit', $id_unit);
         $this->db->where('tbl_barang_unit.kode_barang', $kode_barang);
 
         $query = $this->db->get();
@@ -585,12 +584,12 @@ class Pengeluaranunit_model extends CI_Model
         return FALSE;
     }
 
-    public function viewStokUnit($kode_barang, $id_user)
+    public function viewStokUnit($kode_barang, $id_unit)
     {
         $this->db->select('stok_unit');
         $this->db->from('tbl_barang_unit');
         $this->db->where('kode_barang', $kode_barang);
-        $this->db->where('id_user', $id_user);
+        $this->db->where('id_unit', $id_unit);
 
         $query = $this->db->get();
         if ($query->num_rows() > 0) {

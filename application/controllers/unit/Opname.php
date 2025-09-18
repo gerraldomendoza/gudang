@@ -236,7 +236,7 @@ class Opname extends CI_Controller
 
         foreach ($dataBarang as $item) {
             $kode_barang = $item->kode_barang;
-            $stok_unit   = $item->stok_unit; // stok sistem
+            $stok_unit   = $item->stok_unit;
             $tgl_opname  = date('Y-m-d H:i:s');
 
             $key = $kode_barang . '_' . $id_unit;
@@ -260,9 +260,9 @@ class Opname extends CI_Controller
                     $tgl_opname
                 );
             }
-
+            $id_opname = $this->Opname_model->generateNewIdUnit();
             $this->Opname_model->simpanSatuRecordOpnameUnit([
-                'id_opname'     => $this->Opname_model->generateNewIdUnit(),
+                'id_opname'     => $id_opname,
                 'id_unit'       => $id_unit,
                 'id_ses_opname' => $id_session,
                 'kode_barang'   => $kode_barang,
@@ -295,6 +295,7 @@ class Opname extends CI_Controller
                 'id_trans' => $new_id,
                 'jenis_trans' => '3',
                 'tgl_trans' => date('Y-m-d'),
+                'id_opname' => $id_opname,
                 'id_unit' => $id_unit,
                 'id_user' => $id_user,
                 'kode_barang' => $kode_barang,

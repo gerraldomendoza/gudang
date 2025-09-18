@@ -33,6 +33,18 @@
           <div data-i18n="Basic">User</div>
         </a>
       </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('unitmaster/instalasi') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons fa-solid fa-hospital"></i>
+          <div data-i18n="Basic">Instalasi</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('unitmaster/unit') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons fa-solid fa-building-un"></i>
+          <div data-i18n="Basic">Unit</div>
+        </a>
+      </li>
     <?php endif; ?>
     <?php
 

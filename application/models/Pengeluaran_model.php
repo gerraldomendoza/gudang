@@ -455,30 +455,74 @@ class Pengeluaran_model extends CI_Model
 
     public function simpanDataPengeluaran($keranjang_pengeluaran, $data_pengeluaran)
     {
-        $this->db->trans_start();
-
         foreach ($keranjang_pengeluaran as $item) {
-            $kode_barang = $item['kode_barang'];
-            $jumlah_pengeluaran = $item['jumlahDisetujui'];
-            $stok_sufficient = $this->cekStokBatch($kode_barang, $jumlah_pengeluaran);
-            if (!$stok_sufficient) {
-                $this->db->trans_rollback();
-                return FALSE;
+            $kode = $item['kode_barang'] ?? null;
+            $qty  = isset($item['jumlahDisetujui']) ? (int)$item['jumlahDisetujui'] : 0;
+
+            if (!$kode) return false;
+            if ($qty <= 0) continue;
+
+            if (!$this->cekStokBatch($kode, $qty)) {
+                return false;
             }
         }
 
         $this->db->insert('tbl_pengeluaran', $data_pengeluaran);
-
-        $this->db->trans_complete();
-
-        if ($this->db->trans_status() === FALSE) {
-            $this->db->trans_rollback();
-            return FALSE;
-        } else {
-            $this->db->trans_commit();
-            return TRUE;
+        if ($this->db->error()['code']) {
+            return false;
         }
+
+        return true;
     }
+
+    // public function simpanDataPengeluaran(array $keranjang_pengeluaran, array $data_pengeluaran)
+    // {
+    //     $valid = [];
+    //     foreach ($keranjang_pengeluaran as $it) {
+    //         $kode = $it['kode_barang'] ?? null;
+    //         $qty  = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : 0;
+    //         if (!$kode || $qty <= 0) continue;
+    //         $valid[] = ['kode_barang' => $kode, 'jumlah_pengeluaran' => $qty];
+    //     }
+
+    //     if (empty($valid)) {
+    //         log_message('error', 'simpanDataPengeluaran: tidak ada item valid .');
+    //         return false;
+    //     }
+
+    //     // 2) Cek stok cukup untuk semua item (sebelum insert)
+    //     foreach ($valid as $row) {
+    //         if (!$this->cekStokBatch($row['kode_barang'], $row['jumlah_pengeluaran'])) {
+    //             log_message('error', 'simpanDataPengeluaran: stok kurang untuk ' . $row['kode_barang'] . ' qty=' . $row['jumlah_pengeluaran']);
+    //             return false;
+    //         }
+    //     }
+
+    //     // 3) Insert header
+    //     $this->db->insert('tbl_pengeluaran', $data_pengeluaran);
+    //     if ($this->db->error()['code']) {
+    //         log_message('error', 'simpanDataPengeluaran: header ERR ' . json_encode($this->db->error()));
+    //         return false;
+    //     }
+
+    //     // 4) Insert detail
+    //     foreach ($valid as $row) {
+    //         $detail = [
+    //             'id_pengeluaran'     => $data_pengeluaran['id_pengeluaran'],
+    //             'kode_barang'        => $row['kode_barang'],
+    //             'jumlah_pengeluaran' => $row['jumlah_pengeluaran'],
+    //             // tambahkan kolom lain jika ada: harga, satuan, dsb.
+    //         ];
+    //         $this->db->insert('tbl_detail_pengeluaran', $detail);
+    //         if ($this->db->error()['code']) {
+    //             log_message('error', 'simpanDataPengeluaran: detail ERR ' . json_encode($this->db->error()) . ' last_q=' . $this->db->last_query());
+    //             return false;
+    //         }
+    //     }
+
+    //     return true;
+    // }
+
 
     public function getStatPermintaanBef($id_permintaan)
     {
@@ -712,20 +756,20 @@ class Pengeluaran_model extends CI_Model
 
     public function cekStokBatch($kode_barang, $jumlah_pengeluaran)
     {
-        $query = $this->db->select('SUM(stok_batch) as total_stok')
+        $qty = (int)$jumlah_pengeluaran;
+        if ($qty <= 0) {
+            return TRUE; // qty 0 tidak perlu cek stok
+        }
+
+        $row = $this->db->select('COALESCE(SUM(stok_batch),0) AS total_stok', false)
             ->from('tbl_batch')
             ->where('kode_barang', $kode_barang)
             ->where('stok_batch >', 0)
-            ->get();
+            ->get()
+            ->row();
 
-        if ($query->num_rows() > 0) {
-            $row = $query->row();
-            $total_stok = $row->total_stok;
-            if ($total_stok >= $jumlah_pengeluaran) {
-                return TRUE;
-            }
-        }
-        return FALSE;
+        $total_stok = (int)($row->total_stok ?? 0);
+        return $total_stok >= $qty;
     }
 
 
@@ -752,6 +796,43 @@ class Pengeluaran_model extends CI_Model
         $this->db->set('stok_global', 'stok_global - ' . $jumlah_pengeluaran, false)
             ->where('kode_barang', $kode_barang)
             ->update('tbl_barang');
+    }
+
+
+    public function cekKekuranganStokKeranjangSimple(array $keranjang): array
+    {
+        $items = [];
+
+        foreach ($keranjang as $it) {
+            $kode = $it['kode_barang'] ?? null;
+            $jml  = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : 0;
+            if (!$kode || $jml <= 0) continue;
+
+            // total stok tersedia (sum stok_batch > 0)
+            $row  = $this->db->select_sum('stok_batch', 'stok')
+                ->from('tbl_batch')
+                ->where('kode_barang', $kode)
+                ->where('stok_batch >', 0)
+                ->get()->row();
+            $stok = (int)($row->stok ?? 0);
+
+            if ($stok < $jml) {
+                $items[] = [
+                    'nama_barang' => $this->getNamaBarang($kode) ?: $kode,
+                    'keterangan'  => 'Stok gudang tidak cukup, harap kembalikan ke gudang'
+                ];
+            }
+        }
+
+        return $items; // kosong = aman
+    }
+
+    public function getNamaBarang($kode_barang): string
+    {
+        return (string) $this->db->select('nama_barang')
+            ->from('tbl_barang')
+            ->where('kode_barang', $kode_barang)
+            ->get()->row('nama_barang');
     }
 
 

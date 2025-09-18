@@ -31,25 +31,54 @@
                             <div class="card">
                                 <h5 class="card-header"><strong>Konfirmasi Penerimaan Barang Unit <?php echo $this->session->userdata('unit_asal'); ?></strong></h5>
                                 <div class="card-body">
-                                    <form id="searchForm" class="form-inline">
-                                        <div class="row mb-3">
-
+                                    <ul class="nav nav-pills mb-3" role="tablist">
+                                        <li class="nav-item">
+                                            <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-home" aria-controls="navs-pills-top-home" aria-selected="true">
+                                                <span>Belum Konfirmasi</span>
+                                                </span>
+                                            </button>
+                                        </li>
+                                        <li class="nav-item">
+                                            <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-top-profile" aria-controls="navs-pills-top-profile" aria-selected="false">
+                                                <span>Riwayat</span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content">
+                                        <div class="tab-pane fade show active" id="navs-pills-top-home" role="tabpanel">
+                                            <div class="table-responsive text-nowrap">
+                                                <table class="table table-hover" id="permintaanVerifTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>No</th>
+                                                            <th>ID Permintaan</th>
+                                                            <th>Tanggal Permintaan </th>
+                                                            <th>Jumlah Permintaan</th>
+                                                            <th>Cetak</th>
+                                                            <th>Status||Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody></tbody>
+                                                </table>
+                                            </div>
                                         </div>
-                                    </form>
-                                    <div class="table-responsive text-nowrap">
-                                        <table class="table table-hover" id="permintaanVerifTable">
-                                            <thead>
-                                                <tr>
-                                                    <th>No</th>
-                                                    <th>ID Permintaan</th>
-                                                    <th>Tanggal Permintaan </th>
-                                                    <th>Jumlah Permintaan</th>
-                                                    <th>Cetak</th>
-                                                    <th>Status||Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody></tbody>
-                                        </table>
+                                        <div class="tab-pane fade" id="navs-pills-top-profile" role="tabpanel">
+                                            <div class="table-responsive text">
+                                                <table id="permintaanVerifTableRiwayat" class="table table-hover custom-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>No</th>
+                                                            <th>ID Permintaan</th>
+                                                            <th>Tanggal Permintaan </th>
+                                                            <th>Jumlah Permintaan</th>
+                                                            <th>Cetak</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -131,18 +160,64 @@
 
                 <script>
                     $(document).ready(function() {
-                        let t = $('#permintaanVerifTable').DataTable({
+                        const BASE = '<?= base_url(); ?>';
+
+                        const CSRF_NAME = '<?= $this->security->get_csrf_token_name() ?? "" ?>';
+                        const CSRF_HASH = '<?= $this->security->get_csrf_hash() ?? "" ?>';
+                        const useCSRF = CSRF_NAME !== "" && CSRF_HASH !== "";
+
+                        const langID = {
+                            sProcessing: "Memproses...",
+                            sLengthMenu: "Tampilkan _MENU_ data",
+                            sZeroRecords: "Tidak ada data",
+                            sInfo: "Menampilkan _START_–_END_ dari _TOTAL_ data",
+                            sInfoEmpty: "Menampilkan 0–0 dari 0 data",
+                            sInfoFiltered: "(disaring dari _MAX_ data)",
+                            sSearch: "Cari:",
+                            oPaginate: {
+                                sFirst: "Pertama",
+                                sPrevious: "Sebelum",
+                                sNext: "Berikut",
+                                sLast: "Terakhir"
+                            }
+                        };
+
+                        const colNo = {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+                        };
+
+                        const dtBelum = $('#permintaanVerifTable').DataTable({
                             processing: true,
                             serverSide: true,
+                            deferRender: true,
+                            responsive: true,
+                            stateSave: true,
+                            searchDelay: 400,
+                            autoWidth: false,
+                            pageLength: 25,
+                            lengthMenu: [10, 25, 50, 100],
+                            language: langID,
                             ajax: {
-                                url: '<?= base_url("permintaan/getDataPermintaanUnitKonfirm") ?>',
-                                type: 'POST'
-                            },
-                            columns: [{
-                                    data: null,
-                                    orderable: false,
-                                    searchable: false
+                                url: BASE + 'permintaan/getDataPermintaanUnitKonfirm',
+                                type: 'POST',
+                                data: function(d) {
+                                    if (useCSRF) d[CSRF_NAME] = CSRF_HASH;
                                 },
+                                dataSrc: function(json) {
+                                    if (json && typeof json.recordsFiltered !== 'undefined') {
+                                        $('#badgeBelumProses').text(json.recordsFiltered);
+                                    }
+                                    return json.data || [];
+                                },
+                                error: function(xhr, status, err) {
+                                    console.error('DT Belum Error:', status, err);
+                                }
+                            },
+                            columns: [
+                                colNo,
                                 {
                                     data: 'view',
                                     orderable: false,
@@ -165,11 +240,93 @@
                                     searchable: false
                                 }
                             ],
-                            createdRow: function(row, data, dataIndex) {
-                                let pageInfo = t.page.info();
-                                $('td:eq(0)', row).html(pageInfo.start + dataIndex + 1);
-                            }
+                            order: [
+                                [2, 'desc']
+                            ],
+                            columnDefs: [{
+                                targets: '_all',
+                                defaultContent: '-'
+                            }]
                         });
+
+                        let dtRiwayat = null;
+
+                        function initRiwayat() {
+                            if (dtRiwayat) return;
+                            dtRiwayat = $('#permintaanVerifTableRiwayat').DataTable({
+                                processing: true,
+                                serverSide: true,
+                                deferRender: true,
+                                responsive: true,
+                                stateSave: true,
+                                searchDelay: 400,
+                                autoWidth: false,
+                                pageLength: 25,
+                                lengthMenu: [10, 25, 50, 100],
+                                language: langID,
+                                ajax: {
+                                    url: BASE + 'permintaan/getDataPermintaanUnitKonfirmRiwayat',
+                                    type: 'POST',
+                                    data: function(d) {
+                                        if (useCSRF) d[CSRF_NAME] = CSRF_HASH;
+                                    },
+                                    dataSrc: function(json) {
+                                        if (json && typeof json.recordsFiltered !== 'undefined') {
+                                            $('#badgeSudahProses').text(json.recordsFiltered);
+                                        }
+                                        return json.data || [];
+                                    },
+                                    error: function(xhr, status, err) {
+                                        console.error('DT Riwayat Error:', status, err);
+                                    }
+                                },
+                                columns: [
+                                    colNo,
+                                    {
+                                        data: 'view',
+                                        orderable: false,
+                                        searchable: false
+                                    },
+                                    {
+                                        data: 'tgl_permintaan'
+                                    },
+                                    {
+                                        data: 'jumlah_permintaan'
+                                    },
+                                    {
+                                        data: 'aksi',
+                                        orderable: false,
+                                        searchable: false
+                                    },
+                                    {
+                                        data: 'status',
+                                        orderable: false,
+                                        searchable: false
+                                    }
+                                ],
+                                order: [
+                                    [2, 'desc']
+                                ],
+                                columnDefs: [{
+                                    targets: '_all',
+                                    defaultContent: '-'
+                                }]
+                            });
+                        }
+
+                        $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+                            const target = $(e.target).data('bsTarget');
+                            if (target === '#navs-pills-top-profile') initRiwayat();
+                            $.fn.dataTable.tables({
+                                    visible: true,
+                                    api: true
+                                })
+                                .columns.adjust().responsive.recalc();
+                        });
+
+
+
+
                     });
                     document.addEventListener('DOMContentLoaded', function() {
                         var errorToast = document.getElementById('errorToast');
@@ -242,59 +399,87 @@
                             $(el).closest('tr').remove();
                         }
                     }
+                    let isSubmittingKonfirm = false;
+
+                    function buildMessageHTML(res) {
+                        let html = (res && res.message) ? String(res.message) : 'Terjadi kesalahan';
+                        const alreadyHasList = /<li>/i.test(html);
+
+                        if (Array.isArray(res?.items) && res.items.length && !alreadyHasList) {
+                            // dedup by nama_barang + tgl_pengadaan
+                            const seen = new Set();
+                            const rows = [];
+                            for (const x of res.items) {
+                                const key = `${x.nama_barang}__${x.tgl_pengadaan || ''}`;
+                                if (seen.has(key)) continue;
+                                seen.add(key);
+                                const tgl = x.tgl_pengadaan ? ` <small>(tgl_pengadaan: ${x.tgl_pengadaan})</small>` : '';
+                                rows.push(`<li><strong>${x.nama_barang}</strong>${tgl} — Stok gudang tidak cukup, harap kembalikan ke gudang</li>`);
+                            }
+                            if (rows.length) {
+                                html += `<ul class="mb-0 ps-3">${rows.join('')}</ul>`;
+                            }
+                        }
+                        return html;
+                    }
+
 
                     $('#btnKonfirmBarang').off('click').on('click', function(e) {
                         e.preventDefault();
+                        if (isSubmittingKonfirm) return;
+                        isSubmittingKonfirm = true;
 
-                        // let jumlahPermintaan = [];
-                        // let kodeBarang = [];
-                        // let jumlahDisetujui = [];
-                        let keranjang_pengeluaran = [];
+                        const $btn = $(this);
+                        const originalHtml = $btn.html();
 
-                        $('#tableDetailPermintaan tbody tr').each(function(index) {
-                            const inputJumlah = $(this).find('input[name="jumlah_permintaan[]"]');
-                            const inputDisetujui = $(this).find('input[name="jumlah_disetujui[]"]');
-                            const inputKode = $(this).find('input[name="kode_barang[]"]');
+                        $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Memproses...');
+                        $('#formVerifPermintaan :input').prop('disabled', true);
 
-                            // jumlahPermintaan.push(inputJumlah.val());
-                            // jumlahDisetujui.push(inputDisetujui.val());
-                            // kodeBarang.push(inputKode.val());
-
+                        const keranjang_pengeluaran = [];
+                        $('#tableDetailPermintaan tbody tr').each(function() {
                             keranjang_pengeluaran.push({
-                                kode_barang: inputKode.val(),
-                                jumlahPermintaan: inputJumlah.val(),
-                                jumlahDisetujui: inputDisetujui.val()
+                                kode_barang: $(this).find('input[name="kode_barang[]"]').val(),
+                                jumlahPermintaan: $(this).find('input[name="jumlah_permintaan[]"]').val(),
+                                jumlahDisetujui: $(this).find('input[name="jumlah_disetujui[]"]').val()
                             });
                         });
-
-                        let id_permintaan = $('#id_permintaan').val();
-                        let tgl_konfirmasi = $('#tgl_verifikasi').val();
 
                         $.ajax({
                             url: '<?= base_url("pengeluaran/konfirmPermintaanUnit") ?>',
                             type: 'POST',
                             dataType: 'json',
                             data: {
-                                id_permintaan: id_permintaan,
-                                tgl_konfirmasi: tgl_konfirmasi,
+                                id_permintaan: $('#id_permintaan').val(),
+                                tgl_konfirmasi: $('#tgl_verifikasi').val(),
                                 keranjang_pengeluaran: JSON.stringify(keranjang_pengeluaran)
-                                // jumlahPermintaan: jumlahPermintaan,
-                                // jumlahDisetujui: jumlahDisetujui,
-                                // kode_barang: kodeBarang,
                             },
-                            success: function(response) {
-                                if (response.status === true) {
-                                    showSuccessToast('Permintaan berhasil diverifikasi!');
+                            success: function(res) {
+                                if (res.status === true) {
+                                    showSuccessToast(res.message || 'Permintaan berhasil diverifikasi!');
                                     $('#modalVerifPermintaan').modal('hide');
                                     $('#formVerifPermintaan')[0].reset();
                                     $('#tableDetailPermintaan tbody').empty();
-                                    $('#permintaanVerifTable').DataTable().ajax.reload();
+                                    $('#permintaanVerifTable').DataTable().ajax.reload(null, false);
                                 } else {
-                                    showErrorToast(response.message || 'Gagal melakukan verifikasi!');
+                                    // status=false tapi HTTP 200 (jarang), tetap render sekali
+                                    showErrorToast(buildMessageHTML(res));
                                 }
                             },
-                            error: function() {
-                                showErrorToast('Terjadi kesalahan saat verifikasi!');
+                            error: function(xhr) {
+                                let res;
+                                try {
+                                    res = JSON.parse(xhr.responseText);
+                                } catch {
+                                    res = {
+                                        message: 'Terjadi kesalahan saat verifikasi!'
+                                    };
+                                }
+                                showErrorToast(buildMessageHTML(res));
+                            },
+                            complete: function() {
+                                isSubmittingKonfirm = false;
+                                $btn.prop('disabled', false).html(originalHtml);
+                                $('#formVerifPermintaan :input').prop('disabled', false);
                             }
                         });
                     });
@@ -328,7 +513,7 @@
                         let tgl_konfirmasi = $('#tgl_verifikasi').val();
 
                         $.ajax({
-                            url: '<?= base_url("pengeluaran/konfirmPermintaanUnit") ?>',
+                            url: '<?= base_url("pengeluaran/updateCancelPermintaan") ?>',
                             type: 'POST',
                             dataType: 'json',
                             data: {
@@ -341,11 +526,11 @@
                             },
                             success: function(response) {
                                 if (response.status === true) {
-                                    showSuccessToast('Permintaan berhasil diverifikasi!');
+                                    showSuccessToast('Permintaan dikembalikan ke Gudang Rumah Tangga!');
                                     $('#modalVerifPermintaan').modal('hide');
                                     $('#formVerifPermintaan')[0].reset();
                                     $('#tableDetailPermintaan tbody').empty();
-                                    $('#permintaanVerifTable').DataTable().ajax.reload();
+                                    dtBelum.ajax.reload(null, false);
                                 } else {
                                     showErrorToast(response.message || 'Gagal melakukan verifikasi!');
                                 }

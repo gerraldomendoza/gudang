@@ -88,6 +88,12 @@
                             <input type="text" class="form-control" id="unit_asal" name="unit_asal" hidden />
                           </div>
 
+                          <div class="col-md-12">
+                            <label for="instalasiView" class="form-label">Instalasi</label>
+                            <select class="form-select" id="instalasiView" name="instalasiView">
+                            </select>
+                          </div>
+
 
                           <h6 class="mt-5">Data Login Akun</h6>
                           <hr class="mt-0" />
@@ -467,7 +473,11 @@
             $('#nama_pegawai').val(data.nama_pegawai);
             $('#jabatan').append(`<option value="${data.id_jabatan}" selected>${data.jabatan}</option>`);
             $('#jabatan_text').val(data.jabatan);
-
+            if (data.id_instalasi == null) {
+              $('#instalasiView').val(null).trigger('change');
+            } else {
+              $('#instalasiView').append(`<option value="${data.id_instalasi}" selected>${data.nama_instalasi}</option>`);
+            }
             $('#id_unit').append(`<option value="${data.id_unit}" selected>${data.unit_asal}</option>`);
             $('#unit_asal').val(data.unit_asal);
 
@@ -476,7 +486,27 @@
             $('#username').val(data.username);
             $('#unit_asal').val(data.unit_asal);
             $('#password').val('');
-
+            $('#instalasiView').select2({
+              width: '100%',
+              dropdownParent: $('#modalEditUser'),
+              placeholder: 'Ketik nama instalasi',
+              ajax: {
+                url: '<?php echo base_url('unitmaster/search_instalasi'); ?>',
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                  return {
+                    q: params.term
+                  };
+                },
+                processResults: function(data) {
+                  return {
+                    results: data.results
+                  };
+                },
+                cache: true
+              },
+            });
             $('#id_unit').select2({
               placeholder: 'Ketik nama unit',
               dropdownParent: $('#modalEditUser'),

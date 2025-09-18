@@ -28,10 +28,10 @@ class Pengeluaran extends CI_Controller
     public function ajax_get_stok()
     {
         $kode_barang = $this->input->post('kode_barang');
-        $user_id = $this->session->userdata('id_user');
+        $id_unit = $this->session->userdata('id_unit');
         $status = '1';
-        $data['stok_unit'] = $this->Pengeluaranunit_model->ajax_get_stok_unit($user_id, $kode_barang);
-        $data_ajax_stok = $this->Pengeluaranunit_model->ajax_get_stok_unit($user_id, $kode_barang);
+        $data['stok_unit'] = $this->Pengeluaranunit_model->ajax_get_stok_unit($id_unit, $kode_barang);
+        $data_ajax_stok = $this->Pengeluaranunit_model->ajax_get_stok_unit($id_unit, $kode_barang);
         echo json_encode($data_ajax_stok);
     }
 
@@ -249,42 +249,72 @@ class Pengeluaran extends CI_Controller
             $insert_pengeluaran = $this->Pengeluaranunit_model->simpanDataPengeluaran($data_pengeluaran);
 
             if ($insert_pengeluaran) {
+                // stok berjalan per kode_barang
+                $runningStok = [];
+
+                // siapkan dasar pembuatan id_trans unik per baris
+                $timestamp_part = substr(time(), 0, 5);
+                $base_last_id = (int) $this->Pengeluaranunit_model->get_last_id_trans_unit();
+                $seq = 0;
+
                 foreach ($detail_pengeluaran_unit as $detail) {
-                    $kode_barang = $detail['kode_barang'];
-                    $jml_pengeluaran = $detail['jml_pengeluaran'];
-                    $jml_masuk = $detail['stok_unit'];
+                    $kode = $detail['kode_barang'];
+                    $keluar = (int) $detail['jml_pengeluaran'];
                     $ket = $detail['ket'];
-                    $sisa = $jml_masuk - $jml_pengeluaran;
+                    $tgl_row = $detail['tgl_pengeluaran'];
 
+                    // stok_awal untuk baris ini:
+                    // - kalau sudah ada runningStok utk kode tsb, pakai itu
+                    // - kalau belum, fallback ke stok_unit dari detail (atau bisa ambil dari DB sesuai kebutuhanmu)
+                    $stok_awal = array_key_exists($kode, $runningStok)
+                        ? (int)$runningStok[$kode]
+                        : (int)$detail['stok_unit'];
 
-                    $data_trans_unit = array(
-                        'id_trans' => $id_trans_unit,
-                        'id_pl_unit' => $id_pl_unit,
-                        'tgl_trans' => $detail['tgl_pengeluaran'],
-                        'id_user' => $user_id,
-                        'id_unit' => $id_unit,
-                        'stok_awal' => $detail['stok_unit'],
-                        'kode_barang' => $detail['kode_barang'],
-                        'jml_masuk' => 0,
-                        'jml_pengeluaran' => $detail['jml_pengeluaran'],
-                        'ket' => $ket,
-                        'sisa' => $sisa
-                    );
+                    // guard sederhana (opsional)
+                    if ($stok_awal < $keluar) {
+                        $this->session->set_flashdata('error', 'Stok tidak mencukupi untuk ' . $kode);
+                        redirect('unit/pengeluaran/create');
+                        return;
+                    }
 
+                    // hitung sisa & update runningStok
+                    $sisa = $stok_awal - $keluar;
+                    $runningStok[$kode] = $sisa;
+
+                    // id_trans unik per baris
+                    $seq++;
+                    $id_trans_unit_row = 'TRU' . $timestamp_part . str_pad($base_last_id + $seq, 5, '0', STR_PAD_LEFT);
+
+                    // insert ke tbl_trans_unit (pakai stok_awal berjalan & sisa yg baru)
+                    $data_trans_unit = [
+                        'id_trans'        => $id_trans_unit_row,
+                        'id_pl_unit'      => $id_pl_unit,
+                        'tgl_trans'       => $tgl_row,
+                        'id_user'         => $user_id,
+                        'id_unit'         => $id_unit,
+                        'stok_awal'       => $stok_awal,
+                        'kode_barang'     => $kode,
+                        'jml_masuk'       => 0,
+                        'jml_pengeluaran' => $keluar,
+                        'ket'             => $ket,
+                        'sisa'            => $sisa,
+                        'jenis_trans'     => '2' // kalau kolom ini memang ada di tabelmu
+                    ];
                     $this->Pengeluaranunit_model->insert_trans_unit($data_trans_unit);
 
-                    $data_detail_pengeluaran = array(
-                        'id_pl_unit' => $id_pl_unit,
-                        'kode_barang' => $detail['kode_barang'],
-                        'jml_pengeluaran' => $detail['jml_pengeluaran'],
-                        'id_user' => $user_id,
-                        'id_unit' => $id_unit,
-                        'ket' => $ket
-
-                    );
-
+                    // detail pengeluaran (tetap)
+                    $data_detail_pengeluaran = [
+                        'id_pl_unit'      => $id_pl_unit,
+                        'kode_barang'     => $kode,
+                        'jml_pengeluaran' => $keluar,
+                        'id_user'         => $user_id,
+                        'id_unit'         => $id_unit,
+                        'ket'             => $ket
+                    ];
                     $this->Pengeluaranunit_model->insert_batch($id_pl_unit, $data_detail_pengeluaran);
-                    $this->Pengeluaranunit_model->kurangiStokBatch($kode_barang, $id_unit, $jml_pengeluaran);
+
+                    // kurangi stok unit/batch (fungsi milikmu)
+                    $this->Pengeluaranunit_model->kurangiStokBatch($kode, $id_unit, $keluar);
                 }
             } else {
                 $this->session->set_flashdata('error', 'Gagal melakukan proses pengeluaran barang!!.');

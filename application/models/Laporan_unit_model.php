@@ -1,14 +1,17 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Laporan_unit_model extends CI_Model {
+class Laporan_unit_model extends CI_Model
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->load->database();
     }
 
-    public function get_pengadaan_report($tgl_awal, $tgl_akhir) {
+    public function get_pengadaan_report($tgl_awal, $tgl_akhir)
+    {
         $this->db->select('
             tbl_detail_pengadaan.kode_barang,
             tbl_barang.nama_barang,
@@ -36,11 +39,12 @@ class Laporan_unit_model extends CI_Model {
         return $query->result();
     }
 
-    
 
 
 
-    public function get_pengeluaran_unit_details($kode_barang, $tgl_awal, $tgl_akhir, $id_user) {
+
+    public function get_pengeluaran_unit_details($kode_barang, $tgl_awal, $tgl_akhir, $id_user)
+    {
         $this->db->select('
             tbl_detail_pengeluaran_unit.kode_barang,
             tbl_barang.nama_barang,
@@ -64,7 +68,8 @@ class Laporan_unit_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function get_barang_unit($id_user) {
+    public function get_barang_unit($id_user)
+    {
         $this->db->select('
                             `tbl_barang_unit`.`kode_barang`
                             , `tbl_barang`.`nama_barang`
@@ -84,7 +89,8 @@ class Laporan_unit_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function get_penerimaan_unit_details($kode_barang, $tgl_awal, $tgl_akhir, $id_user) {
+    public function get_penerimaan_unit_details($kode_barang, $tgl_awal, $tgl_akhir, $id_user)
+    {
         $this->db->select('
             tbl_detail_penerimaan_unit.kode_barang,
             tbl_barang.nama_barang,
@@ -107,11 +113,82 @@ class Laporan_unit_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $id_user, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output) {
+    public function stok_periode($tgl_awal, $tgl_akhir, $id_unit = null)
+    {
+        $sql = "
+        SELECT
+          b.nama_barang,
+          COALESCE(b.satuan,'')             AS stn,
+          COALESCE(mov.barang_masuk, 0)     AS barang_masuk,
+          COALESCE(mov.barang_keluar, 0)    AS barang_keluar,
+          COALESCE(last_sum.sisa_akhir, 0)  AS sisa_akhir
+        FROM
+        (
+          /* HEAD: ambil daftar kode_barang dari stok unit */
+          SELECT DISTINCT bu.kode_barang
+          FROM tbl_barang_unit bu
+          WHERE (? IS NULL OR bu.id_unit = ?)
+        ) base
+        JOIN tbl_barang b
+          ON b.kode_barang = base.kode_barang
+        LEFT JOIN
+        (
+          /* AGREGAT MUTASI DALAM PERIODE */
+          SELECT t.kode_barang,
+                 SUM(t.jml_masuk)       AS barang_masuk,
+                 SUM(t.jml_pengeluaran) AS barang_keluar
+          FROM tbl_trans_unit t
+          WHERE t.tgl_trans BETWEEN ? AND ?
+            AND (? IS NULL OR t.id_unit = ?)
+          GROUP BY t.kode_barang
+        ) mov
+          ON mov.kode_barang = base.kode_barang
+        LEFT JOIN
+        (
+          /* SISA AKHIR s.d. tgl_akhir = jumlah sisa terakhir tiap unit per barang */
+          SELECT lu.kode_barang, SUM(lu.sisa) AS sisa_akhir
+          FROM (
+            SELECT t1.id_unit, t1.kode_barang, t1.sisa
+            FROM tbl_trans_unit t1
+            WHERE t1.tgl_trans <= ?
+              AND (? IS NULL OR t1.id_unit = ?)
+              AND NOT EXISTS (
+                SELECT 1
+                FROM tbl_trans_unit t2
+                WHERE t2.id_unit = t1.id_unit
+                  AND t2.kode_barang = t1.kode_barang
+                  AND t2.tgl_trans <= ?
+                  AND (t2.tgl_trans > t1.tgl_trans
+                       OR (t2.tgl_trans = t1.tgl_trans AND t2.id > t1.id))
+              )
+          ) lu
+          GROUP BY lu.kode_barang
+        ) last_sum
+          ON last_sum.kode_barang = base.kode_barang
+        ORDER BY b.nama_barang ASC
+        ";
+
+        $binds = [
+            // base (tbl_barang_unit)
+            $id_unit, $id_unit,
+
+            // mov (trans periode)
+            $tgl_awal, $tgl_akhir, $id_unit, $id_unit,
+
+            // last_sum (snapshot s.d. akhir)
+            $tgl_akhir, $id_unit, $id_unit, $tgl_akhir
+        ];
+
+        return $this->db->query($sql, $binds)->result_array();
+    }
+
+
+    public function cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $id_user, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output)
+    {
         $current_date = new DateTime($tgl_akhir_output);
         $start_date = new DateTime($tgl_awal_output);
         $start_year = (new DateTime($tgl_awal_output))->format('Y-01-01');
-    
+
         $this->db->select('
             tbl_detail_penerimaan_unit.kode_barang,
             tbl_barang.nama_barang,
@@ -130,14 +207,14 @@ class Laporan_unit_model extends CI_Model {
         $this->db->where('tbl_penerimaan_unit.id_user', $id_user);
         $this->db->order_by('tbl_penerimaan_unit.tgl_masuk', 'DESC');
         $pengadaan_query = $this->db->get();
-    
+
         if ($pengadaan_query->num_rows() > 0) {
             $pengadaan_result = $pengadaan_query->row_array();
-            $sisa_akhir = $pengadaan_result['sisa_akhir'];            
+            $sisa_akhir = $pengadaan_result['sisa_akhir'];
         } else {
-            $sisa_akhir = 0; 
+            $sisa_akhir = 0;
         }
-    
+
         while ($current_date >= new DateTime($start_year)) {
             $this->db->select('
                 tbl_trans_unit.kode_barang,
@@ -156,17 +233,17 @@ class Laporan_unit_model extends CI_Model {
             $this->db->where('tbl_trans_unit.tgl_trans >=', $start_date->format('Y-m-d'));
             $this->db->where('tbl_trans_unit.tgl_trans <=', $current_date->format('Y-m-d'));
             $this->db->order_by('tbl_trans_unit.tgl_trans', 'DESC');
-    
+
             $query = $this->db->get();
-    
+
             if ($query->num_rows() > 0) {
                 $trans_result = $query->row_array();
                 return $trans_result;
             }
-    
+
             $current_date->modify('-1 month');
         }
-    
+
         return [
             'kode_barang' => $kode_barang,
             'id_user' => $id_user,
@@ -174,7 +251,8 @@ class Laporan_unit_model extends CI_Model {
         ];
     }
 
-    public function get_total_masuk_keluar($kode_barang, $id_user, $tgl_trans) {
+    public function get_total_masuk_keluar($kode_barang, $id_user, $tgl_trans)
+    {
         $this->db->select('
             SUM(dp.jml_masuk) AS total_masuk,
             SUM(tp.jml_pengeluaran) AS total_keluar
@@ -189,7 +267,8 @@ class Laporan_unit_model extends CI_Model {
         return $query->row_array();
     }
 
-    public function get_detail_penerimaan($kode_barang, $id_user, $tgl_awal, $tgl_akhir) {
+    public function get_detail_penerimaan($kode_barang, $id_user, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('
             tbl_detail_penerimaan_unit.kode_barang,
             tbl_barang.nama_barang,
@@ -211,7 +290,8 @@ class Laporan_unit_model extends CI_Model {
         return $query->result_array();
     }
 
-    public function get_detail_pengeluaran($kode_barang, $id_user, $tgl_awal, $tgl_akhir) {
+    public function get_detail_pengeluaran($kode_barang, $id_user, $tgl_awal, $tgl_akhir)
+    {
         $this->db->select('
             tbl_detail_pengeluaran_unit.kode_barang,
             tbl_barang.nama_barang,
@@ -232,6 +312,4 @@ class Laporan_unit_model extends CI_Model {
         $query = $this->db->get();
         return $query->result_array();
     }
-
-
 }

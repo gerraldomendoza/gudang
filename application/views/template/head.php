@@ -84,6 +84,7 @@
 <!-- PDF (opsional) -->
 <script src="<?php echo base_url('/assets/vendor/libs/pdfmake/pdfmake.min.js') ?>"></script>
 <script src="<?php echo base_url('/assets/vendor/libs/pdfmake/vfs_fonts.js') ?>"></script>
+<script src="<?php echo base_url('/assets/vendor/js/loading-helper.js') ?>"></script>
 
 <!-- FixedColumns (opsional; kalau dipakai WAJIB aktifkan scrollX di init) -->
 <link  href="<?php echo base_url('/assets/vendor/css/fixedColumns.bootstrap5.min.css') ?>" rel="stylesheet">
@@ -130,6 +131,38 @@
         }
         .select2-container--default .select2-selection--single {
             border-color: #d9dee3; /* Ganti dengan warna border yang diinginkan */
+        }
+
+        #appSpinner {
+          z-index: 2000;                /* > modal (1050) supaya selalu di atas */
+          background: rgba(0,0,0,.35);
+          backdrop-filter: blur(2px);
+        }
+
+        /* Element-level overlay untuk block per-card/per-section */
+        .spinner-overlay {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: .5rem;
+          z-index: 10;
+          border-radius: inherit;        /* mengikuti rounded card Sneat */
+          background: rgba(0,0,0,.04);
+          backdrop-filter: blur(1px);
+        }
+
+        /* Sedikit tweak warna untuk dark mode Sneat */
+        [data-bs-theme="dark"] .spinner-overlay {
+          background: rgba(255,255,255,.05);
+        }
+
+        /* Pastikan container yang diblock bisa di-overlay */
+        .spinner-blockable,
+        .card.spinner-blockable {
+          position: relative;            /* penting untuk absolute overlay */
         }
     </style>
   </head>

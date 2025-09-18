@@ -86,7 +86,16 @@ class Penerimaan extends CI_Controller
             $row['tgl_kontrak_range'] = date('d-m-Y', strtotime($penerimaan->tgl_kontrak_awal)) . ' s/d ' . date('d-m-Y', strtotime($penerimaan->tgl_kontrak_akhir));
             $row['keterangan'] = $penerimaan->keterangan;
             $row['termin_ke'] = $penerimaan->termin_ke;
-            $row['aksi'] = '<button class="btn btn-sm btn-primary" onclick="prosesPenerimaanGudang(\'' . $penerimaan->id_kontrak . '\', \'' . $penerimaan->termin_ke . '\')">Proses</button>';
+            $row['aksi'] = '<div class="btn-group" role="group" aria-label="Aksi">
+                            <button type="button" title="Terima Barang" class="btn btn-icon btn-success"
+                                onclick="prosesPenerimaanGudang(this, \'' . htmlspecialchars($penerimaan->id_kontrak, ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($penerimaan->termin_ke, ENT_QUOTES, 'UTF-8') . '\')">
+                                <i class="fa-solid fa-box-open"></i>
+                            </button>
+                            <button type="button" title="Retur ke PPK" class="btn btn-icon btn-warning"
+                                onclick="returToTphp(this, \'' . htmlspecialchars($penerimaan->id_kontrak, ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($penerimaan->termin_ke, ENT_QUOTES, 'UTF-8') . '\')">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                            </button>
+                            </div>';
             $data[] = $row;
         }
 
@@ -402,146 +411,32 @@ class Penerimaan extends CI_Controller
         echo json_encode(['status' => true, 'message' => 'Proses penerimaan barang berhasil.']);
     }
 
-    // public function prosesPengadaan1()
-    // {
-    //     $user_id = $this->session->userdata('id_user');
-    //     $id_pengadaan = $this->input->post('id_pengadaan');
-    //     $no_batch = $this->input->post('no_batch');
-    //     $no_kontrak = $this->input->post('no_kontrak');
-    //     $no_faktur = $this->input->post('no_faktur');
-    //     // $id_supplier = $this->input->post('id_supplier');
-    //     $tgl_pengadaan = $this->input->post('tgl_terima');
-    //     $kode_barang = $this->input->post('kode_barang');
-    //     $harga = $this->input->post('harga');
-    //     $jumlahPengadaan = $this->input->post('jml_pengadaan');
-    //     $detail_pengadaan_json = $this->input->post('dataBarangDiterima');
-    //     $st_kontrak = '';
-    //     $modeGudang = '1';
-    //     $detail_pengadaan = json_decode($detail_pengadaan_json, true);
+    public function prosesReturTPHP()
+    {
+        $user_id         = $this->session->userdata('id_user');
+        $id_pengadaan    = $this->input->post('id_pengadaan');
+        $no_batch        = $this->input->post('no_batch');
+        $no_kontrak      = $this->input->post('no_kontrak');
+        $no_faktur       = $this->input->post('no_faktur');
+        $id_termin       = $this->input->post('id_termin');
+        $tgl_pengadaan   = $this->input->post('tgl_terima');
+        $kode_barang     = $this->input->post('kode_barang');
+        $harga           = $this->input->post('harga');
+        $jumlahPengadaan = $this->input->post('jml_pengadaan');
+        $termin_ke       = $this->input->post('termin_ke');
+        $st_kontrak      = '8';
+        $modeGudang      = '1';
 
-    //     $opname_aktif = $this->opname_model->cekSesiAktifHariIniGudang($modeGudang);
+        if ($this->opname_model->cekSesiAktifHariIniGudang($modeGudang)) {
+            echo json_encode(['status' => false, 'message' => 'Tidak dapat memproses. Sedang stok opname.']);
+            return;
+        }
 
-    //     if ($opname_aktif) {
-    //         $this->session->set_flashdata('error', 'Tidak dapat melakukan proses penerimaan. Sedang melakukan Stok Opname.');
-    //         redirect('penerimaan/proses/' . $this->input->post('no_faktur'));
-    //         return;
-    //     }
+        $this->penerimaan_model->updateStatusKontrakRetur($no_faktur, $st_kontrak);
+        $this->penerimaan_model->updateStatusTerminRetur($id_termin, $termin_ke);
 
-    //     if (empty($detail_pengadaan)) {
-    //         $this->session->set_flashdata('error', 'Belum ada barang yang ditambahkan!!.');
-    //         redirect('penerimaan/proses/' . $no_faktur);
-    //         return;
-    //     }
-
-    //     $this->form_validation->set_rules('tgl_pengadaan', 'Tanggal Pengadaan', 'required');
-    //     $this->form_validation->set_rules('id_supplier', 'ID Supplier', 'required');
-
-    //     if ($this->form_validation->run() == FALSE) {
-    //         $this->session->set_flashdata('error', validation_errors());
-    //         redirect('penerimaan/proses/' . $no_faktur);
-    //     } else {
-
-    //         $data_pengadaan = array(
-    //             'id_pengadaan' => $id_pengadaan,
-    //             'tgl_pengadaan' => $tgl_pengadaan,
-    //             'id_supplier' => $id_supplier,
-    //             'no_batch' => $no_batch,
-    //             'id_user' => $user_id
-    //         );
-
-    //         $ins_pengadaan = $this->pengadaan_model->insert_pengadaan($data_pengadaan);
-
-    //         if (!$ins_pengadaan) {
-    //             $this->session->set_flashdata('error', 'Gagal menyimpan data pengadaan 1.');
-    //             log_message('error', 'Gagal menyimpan data pengadaan 1: ' . json_encode($ins_pengadaan));
-    //             redirect('penerimaan/proses/' . $no_faktur);
-    //             return;
-    //         }
-
-
-    //         foreach ($detail_pengadaan as $detail) {
-
-    //             $data_detail_pengadaan = array(
-    //                 'id_pengadaan' => $ins_pengadaan,
-    //                 'kode_barang' => $detail['kode_barang'],
-    //                 'jml_pengadaan' => $detail['jml_pengadaan'],
-    //                 'no_faktur' => $no_faktur,
-    //                 'harga' => $detail['harga'],
-    //                 'no_batch' => $no_batch,
-    //                 'no_kontrak' => $no_kontrak,
-    //             );
-
-    //             $insert_batch_pengadaan = $this->pengadaan_model->insert_detail_pengadaan($id_pengadaan, $data_detail_pengadaan);
-    //             if (!$insert_batch_pengadaan) {
-    //                 $this->session->set_flashdata('error', 'Gagal menyimpan data pengadaan 1.');
-    //                 log_message('error', 'Gagal menyimpan data pengadaan 2: ' . json_encode($insert_batch_pengadaan));
-    //                 redirect('penerimaan/proses/' . $no_faktur);
-    //                 return;
-    //             }
-
-
-    //             $id_transaksi = $this->penerimaan_model->get_idTrans();
-    //             if ($id_transaksi) {
-    //                 $tahun = date('Y');
-    //                 $tahundb = substr($id_transaksi->id, 0, 4);
-    //                 $id = substr($id_transaksi->id, 4);
-    //                 if ($tahun == $tahundb) {
-    //                     $id_transaksi = (int)$id_transaksi->id + 1;
-    //                 } else {
-    //                     $id_transaksi = date('Y') . '00000001';
-    //                     //$code = date('Y') . sprintf("%08s", (int)$id + 1);
-    //                 }
-    //             } else {
-    //                 $id_transaksi = date('Y') . '00000001';
-    //             }
-
-    //             $dataTransMasuk = array(
-    //                 'id_trans' => $id_transaksi,
-    //                 'id_pengadaan' => $id_pengadaan,
-    //                 'tgl_trans' => $data_pengadaan['tgl_pengadaan'],
-    //                 'no_batch' => $no_batch,
-    //                 'kode_barang' => $detail['kode_barang'],
-    //                 'stok_batch' => $detail['jml_pengadaan'],
-    //                 'jml_masuk' => $detail['jml_pengadaan'],
-    //                 'jenis_trans' => '1',
-    //             );
-
-    //             $this->pengadaan_model->insertTransBarangMasuk($dataTransMasuk);
-
-    //             $total_jml_brg_terima = '0';
-    //             $total_jml_brg_kontrak = '0';
-    //             $dataTerimaBarang = $this->penerimaan_model->get_kontrak_by_no_faktur($no_faktur);
-    //             // $query_str = $this->db->last_query();
-    //             // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
-    //             foreach ($dataTerimaBarang as $dtb) {
-    //                 $total_jml_brg_terima = $dtb['jml_brg_terima'];
-    //                 $total_jml_brg_kontrak = $dtb['jml_brg_kontrak'];
-    //             }
-
-    //             if ($total_jml_brg_terima >= $total_jml_brg_kontrak) {
-    //                 $st_kontrak = '4';
-    //             } else {
-    //                 $st_kontrak = '5';
-    //             }
-
-    //             $this->penerimaan_model->updateStatusKontrak($no_faktur, $st_kontrak);
-    //             $data_batch = array(
-    //                 'id_pengadaan' => $ins_pengadaan,
-    //                 'no_batch' => $no_batch,
-    //                 'tgl_pengadaan' => $tgl_pengadaan,
-    //                 'kode_barang' => $detail['kode_barang'],
-    //                 'stok_batch' => $detail['jml_pengadaan'],
-    //                 'harga' => $detail['harga']
-    //             );
-
-    //             $this->pengadaan_model->insert_batch($id_pengadaan, $data_batch);
-    //             $this->barang_model->update_stok_global($detail['kode_barang'], $detail['jml_pengadaan']);
-    //         }
-
-    //         $this->session->set_flashdata('success', 'Data Pengadaan Berhasil Tersimpan.');
-    //         redirect('penerimaan/index');
-    //     }
-    // }
+        echo json_encode(['status' => true, 'message' => 'Proses penerimaan barang berhasil.']);
+    }
 
     public function getBadgeCountPenerimaan()
     {

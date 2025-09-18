@@ -12,8 +12,8 @@ class Penerimaan_model extends CI_Model
     }
 
     var $table = 'tbl_kontrak';
-    var $column_order = ['id_tbl_termin', 'no_kontrak', 'termin_ke', null];
-    var $column_search = ['no_kontrak'];
+    var $column_order = ['id_tbl_termin', 'tbl_termin.no_kontrak', 'termin_ke', null];
+    var $column_search = ['tbl_termin.no_kontrak'];
     var $order = ['id_tbl_termin' => 'desc'];
 
     private function _get_datatables_query_penerimaan()
@@ -29,7 +29,7 @@ class Penerimaan_model extends CI_Model
                             , tbl_termin.status');
         $this->db->from($this->table);
         $this->db->join('tbl_termin', 'tbl_kontrak.id_termin = tbl_termin.id_termin', 'left');
-        $this->db->where('tbl_termin.status', 0);
+        $this->db->where_in('tbl_termin.status', [0, 4]);
 
         $i = 0;
         foreach ($this->column_search as $item) {
@@ -323,12 +323,29 @@ class Penerimaan_model extends CI_Model
         ]);
     }
 
+    public function updateStatusKontrakRetur($no_faktur, $st_kontrak)
+    {
+        $this->db->where('no_faktur', $no_faktur);
+        $this->db->update('tbl_kontrak', [
+            'st_kontrak' => $st_kontrak
+        ]);
+    }
+
     public function updateStatusTermin($id_termin, $termin_ke)
     {
         $this->db->where('id_termin', $id_termin);
         $this->db->where('termin_ke', $termin_ke);
         $this->db->update('tbl_termin', [
             'status' => 2
+        ]);
+    }
+
+    public function updateStatusTerminRetur($id_termin, $termin_ke)
+    {
+        $this->db->where('id_termin', $id_termin);
+        $this->db->where('termin_ke', $termin_ke);
+        $this->db->update('tbl_termin', [
+            'status' => '-1'
         ]);
     }
     public function countDetailKontrak($search = '')

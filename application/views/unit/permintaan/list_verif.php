@@ -384,53 +384,6 @@
             }
           }
 
-          // $('#btnVerifBarang').off('click').on('click', function(e) {
-          //   e.preventDefault();
-
-          //   let jumlahPermintaan = [];
-          //   let kodeBarang = [];
-          //   let id = [];
-
-          //   $('#tableDetailPermintaan tbody tr').each(function(index) {
-          //     const inputJumlah = $(this).find('input[name="jumlah_permintaan[]"]');
-          //     const inputKode = $(this).find('input[name="kode_barang[]"]');
-          //     const inputid = $(this).find('input[name="id_detail[]"]');
-
-          //     id.push(inputid.val());
-          //     jumlahPermintaan.push(inputJumlah.val());
-          //     kodeBarang.push(inputKode.val());
-          //   });
-
-          //   let id_permintaan = $('#id_permintaan').val();
-
-          //   $.ajax({
-          //     url: '<?= base_url("permintaan/updateVerifPermintaan") ?>',
-          //     type: 'POST',
-          //     dataType: 'json',
-          //     data: {
-          //       id_permintaan: id_permintaan,
-          //       jumlahPermintaan: jumlahPermintaan,
-          //       kode_barang: kodeBarang,
-          //       id: id,
-          //       hapus: daftarHapus // kirim daftar hapus
-          //     },
-          //     success: function(response) {
-          //       if (response.status === true) {
-          //         showSuccessToast('Permintaan berhasil diverifikasi!');
-          //         $('#modalVerifPermintaan').modal('hide');
-          //         $('#formVerifPermintaan')[0].reset();
-          //         $('#tableDetailPermintaan tbody').empty();
-          //         $('#permintaanVerifTable').DataTable().ajax.reload();
-          //       } else {
-          //         showErrorToast(response.message || 'Gagal melakukan verifikasi!');
-          //       }
-          //     },
-          //     error: function() {
-          //       showErrorToast('Terjadi kesalahan saat verifikasi!');
-          //     }
-          //   });
-          // });
-
           $('#btnVerifBarang').off('click').on('click', function(e) {
             e.preventDefault();
 
@@ -525,10 +478,6 @@
               }
             });
           });
-
-
-
-
 
           function showWarningToast(message) {
             if (!message) return;

@@ -75,9 +75,12 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
+	'hostname' => 'backoffice.rsdjamil.co.id',
+	'username' => 'gerry',
+	'password' => 'ger$imr525#',
+	// 'hostname' => 'localhost',
+	// 'username' => 'root',
+	// 'password' => '',
 	'database' => 'gudang-rsmdj_dev',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',

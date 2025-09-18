@@ -203,6 +203,7 @@ class User extends CI_Controller
             'username'     => $post['username'],
             'id_jabatan'   => $post['jabatan'],
             'id_akses'   => $post['id_akses'],
+            'id_instalasi'   => $post['instalasiView'],
             'jabatan'      => $post['jabatan_text'],
             'level'        => $post['level']
         ];

@@ -287,19 +287,10 @@ class Pengeluaran extends CI_Controller
         $tgl_verifikasi = date('Y-m-d H:i:s');
 
         $this->db->trans_start();
-
-        if (!empty($id_detail)) {
-            foreach ($id_detail as $key => $id) {
-                $this->db->where('id', $id);
-                $this->db->update('tbl_detail_permintaan', [
-                    'jumlah_permintaan' => $jumlahPermintaan[$key],
-                    'verif_at'   => $tgl_verifikasi,
-                    'id_user_verif' => $id_user,
-                    'stat_permintaan' => '0',
-                    'status_verif' => '0'
-                ]);
-            }
-        }
+        $this->db->where('id_permintaan', $id_permintaan);
+        $this->db->update('tbl_detail_permintaan', [
+            'stat_permintaan' => '0'
+        ]);
 
         $this->db->trans_complete();
 
@@ -309,6 +300,141 @@ class Pengeluaran extends CI_Controller
             echo json_encode(['status' => false, 'message' => 'Gagal verifikasi']);
         }
     }
+
+    // public function konfirmPermintaanUnit()
+    // {
+    //     $respond = function (array $payload, int $httpCode = 200) {
+    //         $this->output->set_content_type('application/json')
+    //             ->set_status_header($httpCode)
+    //             ->set_output(json_encode($payload));
+    //         return;
+    //     };
+
+    //     $id_permintaan  = $this->input->post('id_permintaan');
+    //     $tgl_konfirmasi = $this->input->post('tgl_konfirmasi') ?: $this->input->post('tgl_verifikasi');
+    //     $id_user        = $this->input->post('id_user') ?: $this->session->userdata('id_user');
+    //     $id_unit        = $this->input->post('id_unit') ?: $this->session->userdata('id_unit');
+
+    //     $keranjang_json = $this->input->post('keranjang_pengeluaran');
+    //     $keranjang      = is_string($keranjang_json) ? json_decode($keranjang_json, true) : $keranjang_json;
+
+    //     if (empty($id_permintaan) || empty($tgl_konfirmasi) || empty($keranjang) || !is_array($keranjang)) {
+    //         return $respond(['status' => false, 'message' => 'Data kurang (id_permintaan, tgl_konfirmasi, item).'], 400);
+    //     }
+
+    //     $modeGudang = '1';
+    //     $modeUnit = '2';
+    //     $id_unit_gudang = $this->session->userdata('id_unit');
+    //     if ($this->opname_model->cekSesiAktifHariIniGudang($modeGudang)) {
+    //         return $respond(['status' => false, 'message' => 'Tidak dapat memproses. Gudang sedang Stok Opname.'], 409);
+    //     }
+    //     if ($this->opname_model->cekSesiAktifHariIni($id_unit_gudang, $modeUnit)) {
+    //         return $respond(['status' => false, 'message' => 'Tidak dapat memproses. Unit sedang Stok Opname.'], 409);
+    //     }
+
+    //     $ts = substr(time(), 0, 5);
+    //     $id_pengeluaran = 'IPL' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id()) + 1, 5, '0', STR_PAD_LEFT);
+    //     $id_pn_unit     = 'IPM' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id_penerimaan_unit()) + 1, 5, '0', STR_PAD_LEFT);
+    //     $id_trans_unit  = 'TRU' . $ts . str_pad(((int)$this->Pengeluaranunit_model->get_last_id_trans_unit()) + 1, 5, '0', STR_PAD_LEFT);
+
+    //     // Header pengeluaran
+    //     $data_pengeluaran = [
+    //         'id_pengeluaran'  => $id_pengeluaran,
+    //         'id_permintaan'   => $id_permintaan,
+    //         'tgl_pengeluaran' => $tgl_konfirmasi,
+    //         'id_user'         => $id_user,
+    //         'id_unit'        => $id_unit
+    //     ];
+
+    //     // Transaksi DB
+    //     $this->db->trans_begin();
+
+    //     $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran); //OKE
+
+    //     // Header penerimaan unit
+    //     $this->pengeluaran_model->insert_penerimaan_unit([ // BELUM
+    //         'id_pn_unit' => $id_pn_unit,
+    //         'tgl_masuk'  => $tgl_konfirmasi,
+    //         'id_user'    => $id_user,
+    //         'id_unit'    => $id_unit
+    //     ]);
+
+    //     $itemsKurang = $this->pengeluaran_model->cekKekuranganStokKeranjangSimple($keranjang);
+    //     if (!empty($itemsKurang)) {
+    //         return $respond([
+    //             'status'  => false,
+    //             'message' => 'Penerimaan gagal karena ada item tidak mencukupi:',
+    //             'items'   => $itemsKurang
+    //         ], 409);
+    //     }
+
+    //     if ($ok) {
+    //         foreach ($keranjang as $it) {
+    //             $kode = $it['kode_barang'] ?? null;
+    //             $jml  = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : null;
+    //             if (!$kode || !is_int($jml)) {
+    //                 $ok = false;
+    //                 break;
+    //             }
+
+    //             $stok_awal = (int)$this->Pengeluaranunit_model->viewStokUnit($kode, $id_unit);
+    //             $sisa = $stok_awal + $jml;
+
+    //             $this->Pengeluaranunit_model->insert_trans_unit([
+    //                 'id_trans'        => $id_trans_unit,
+    //                 'id_pn_unit'      => $id_pn_unit,
+    //                 'tgl_trans'       => $tgl_konfirmasi,
+    //                 'id_user'         => $id_user,
+    //                 'id_unit'         => $id_unit,
+    //                 'stok_awal'       => $stok_awal,
+    //                 'kode_barang'     => $kode,
+    //                 'jml_masuk'       => $jml,
+    //                 'jml_pengeluaran' => 0,
+    //                 'sisa'            => $sisa
+    //             ]);
+
+    //             // Mutasi gudang
+    //             $this->pengeluaran_model->kurangiStokBatch($kode, $jml, $id_pengeluaran, $tgl_konfirmasi, $id_user, $id_unit);
+    //             $this->pengeluaran_model->kurangiStokGlobal($kode, $jml);
+
+    //             // Update status detail permintaan
+    //             $this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml);
+
+    //             // Upsert stok unit
+    //             // $this->pengeluaran_model->insert_or_update_barang_unit([
+    //             //     'tgl_masuk_unit' => $tgl_konfirmasi,
+    //             //     'kode_barang'    => $kode,
+    //             //     'stok_unit'      => $jml,
+    //             //     'id_user'        => $id_user,
+    //             //     'id_unit'        => $id_unit
+    //             // ]);
+
+    //             // Detail penerimaan unit
+    //             $this->pengeluaran_model->insert_detail_penerimaan_unit([
+    //                 'id_pn_unit'  => $id_pn_unit,
+    //                 'id_user'     => $id_user,
+    //                 'kode_barang' => $kode,
+    //                 'jml_masuk'   => $jml,
+    //             ]);
+    //         }
+    //     }
+
+    //     if (!$ok || !$this->db->trans_status()) {
+    //         $this->db->trans_rollback();
+    //         return $respond(['status' => false, 'message' => 'Gagal menyimpan pengeluaran. Periksa stok/validasi.'], 500);
+    //     }
+
+    //     $this->db->trans_commit();
+    //     return $respond([
+    //         'status' => true,
+    //         'message' => 'Pengeluaran berhasil diproses.',
+    //         'data' => [
+    //             'id_pengeluaran' => $id_pengeluaran,
+    //             'id_pn_unit' => $id_pn_unit,
+    //             'tgl' => $tgl_konfirmasi
+    //         ]
+    //     ]);
+    // }
 
     public function konfirmPermintaanUnit()
     {
@@ -331,6 +457,15 @@ class Pengeluaran extends CI_Controller
             return $respond(['status' => false, 'message' => 'Data kurang (id_permintaan, tgl_konfirmasi, item).'], 400);
         }
 
+        // ✨ Normalisasi qty ke int SEKALI, dan siapkan list qty>0 untuk cek stok
+        $keranjang = array_map(function ($it) {
+            $it['jumlahDisetujui'] = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : 0;
+            return $it;
+        }, $keranjang);
+        $keranjangQtyPositif = array_values(array_filter($keranjang, function ($it) {
+            return !empty($it['kode_barang']) && $it['jumlahDisetujui'] > 0;
+        }));
+
         $modeGudang = '1';
         $modeUnit = '2';
         $id_unit_gudang = $this->session->userdata('id_unit');
@@ -346,22 +481,34 @@ class Pengeluaran extends CI_Controller
         $id_pn_unit     = 'IPM' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id_penerimaan_unit()) + 1, 5, '0', STR_PAD_LEFT);
         $id_trans_unit  = 'TRU' . $ts . str_pad(((int)$this->Pengeluaranunit_model->get_last_id_trans_unit()) + 1, 5, '0', STR_PAD_LEFT);
 
-        // Header pengeluaran
         $data_pengeluaran = [
             'id_pengeluaran'  => $id_pengeluaran,
             'id_permintaan'   => $id_permintaan,
             'tgl_pengeluaran' => $tgl_konfirmasi,
             'id_user'         => $id_user,
-            'id_unit'        => $id_unit
+            'id_unit'         => $id_unit
         ];
 
         // Transaksi DB
         $this->db->trans_begin();
 
-        $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran); //OKE
+        // ✨ Cek stok hanya untuk item qty>0 (hindari false-positive karena qty=0)
+        $itemsKurang = $this->pengeluaran_model->cekKekuranganStokKeranjangSimple($keranjangQtyPositif);
+        if (!empty($itemsKurang)) {
+            // ✨ WAJIB rollback sebelum return
+            $this->db->trans_rollback();
+            return $respond([
+                'status'  => false,
+                'message' => 'Penerimaan gagal karena ada item tidak mencukupi:',
+                'items'   => $itemsKurang
+            ], 409);
+        }
+
+        // Simpan header pengeluaran (model kamu OK selama cekStokBatch sudah handle qty=0)
+        $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran);
 
         // Header penerimaan unit
-        $this->pengeluaran_model->insert_penerimaan_unit([ // BELUM
+        $this->pengeluaran_model->insert_penerimaan_unit([
             'id_pn_unit' => $id_pn_unit,
             'tgl_masuk'  => $tgl_konfirmasi,
             'id_user'    => $id_user,
@@ -371,17 +518,26 @@ class Pengeluaran extends CI_Controller
         if ($ok) {
             foreach ($keranjang as $it) {
                 $kode = $it['kode_barang'] ?? null;
-                $jml  = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : null;
-                if (!$kode || !is_int($jml)) {
+                $jml  = $it['jumlahDisetujui']; // sudah int di atas
+
+                if (!$kode) {
                     $ok = false;
                     break;
                 }
 
-                // Stok awal unit & transaksi masuk
-                $stok_awal = (int)$this->Pengeluaranunit_model->viewStokUnit($kode, $id_user);
+                // ✨ Update status permintaan SELALU (meski 0)
+                $this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml);
+
+                // ✨ SKIP semua mutasi & trans_unit jika qty <= 0
+                if ($jml <= 0) {
+                    continue;
+                }
+
+                // HANYA untuk qty>0:
+                $stok_awal = (int)$this->Pengeluaranunit_model->viewStokUnit($kode, $id_unit);
                 $sisa = $stok_awal + $jml;
 
-                $this->Pengeluaranunit_model->insert_trans_unit([ //BELUM
+                $this->Pengeluaranunit_model->insert_trans_unit([
                     'id_trans'        => $id_trans_unit,
                     'id_pn_unit'      => $id_pn_unit,
                     'tgl_trans'       => $tgl_konfirmasi,
@@ -394,23 +550,11 @@ class Pengeluaran extends CI_Controller
                     'sisa'            => $sisa
                 ]);
 
-                // Mutasi gudang
+                // Mutasi gudang (qty>0 saja)
                 $this->pengeluaran_model->kurangiStokBatch($kode, $jml, $id_pengeluaran, $tgl_konfirmasi, $id_user, $id_unit);
                 $this->pengeluaran_model->kurangiStokGlobal($kode, $jml);
 
-                // Update status detail permintaan
-                $this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml);
-
-                // Upsert stok unit
-                // $this->pengeluaran_model->insert_or_update_barang_unit([
-                //     'tgl_masuk_unit' => $tgl_konfirmasi,
-                //     'kode_barang'    => $kode,
-                //     'stok_unit'      => $jml,
-                //     'id_user'        => $id_user,
-                //     'id_unit'        => $id_unit
-                // ]);
-
-                // Detail penerimaan unit
+                // Detail penerimaan unit (qty>0 saja)
                 $this->pengeluaran_model->insert_detail_penerimaan_unit([
                     'id_pn_unit'  => $id_pn_unit,
                     'id_user'     => $id_user,
@@ -436,6 +580,7 @@ class Pengeluaran extends CI_Controller
             ]
         ]);
     }
+
 
 
     public function proses_pengeluaran()
