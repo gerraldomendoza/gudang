@@ -169,7 +169,8 @@ LEFT JOIN `tbl_barang_unit`
 LEFT JOIN `tbl_user` 
     ON (`tbl_user`.`id_user` = `tbl_detail_permintaan`.`id_user`)
 WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'   
-    AND `tbl_detail_permintaan`.id_unit = '$P{id_unit}')]]>
+    AND `tbl_detail_permintaan`.id_unit = '$P{id_unit}')
+ GROUP BY `tbl_detail_permintaan`.`kode_barang`]]>
 	</queryString>
 	<field name="kode_barang" class="java.lang.String">
 		<fieldDescription><![CDATA[]]></fieldDescription>

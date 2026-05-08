@@ -113,13 +113,92 @@ class Laporan_unit_model extends CI_Model
         return $query->result_array();
     }
 
+    // public function stok_periode($tgl_awal, $tgl_akhir, $id_unit = null)
+    // {
+    //     $sql = "
+    //     SELECT
+    //       b.nama_barang,
+    //       COALESCE(b.satuan,'')             AS stn,
+    //       COALESCE(mov.barang_masuk, 0)     AS barang_masuk,
+    //       COALESCE(mov.barang_keluar, 0)    AS barang_keluar,
+    //       COALESCE(last_sum.sisa_akhir, 0)  AS sisa_akhir
+    //     FROM
+    //     (
+    //       /* HEAD: ambil daftar kode_barang dari stok unit */
+    //       SELECT DISTINCT bu.kode_barang
+    //       FROM tbl_barang_unit bu
+    //       WHERE (? IS NULL OR bu.id_unit = ?)
+    //     ) base
+    //     JOIN tbl_barang b
+    //       ON b.kode_barang = base.kode_barang
+    //     LEFT JOIN
+    //     (
+    //       /* AGREGAT MUTASI DALAM PERIODE */
+    //       SELECT t.kode_barang,
+    //              SUM(t.jml_masuk)       AS barang_masuk,
+    //              SUM(t.jml_pengeluaran) AS barang_keluar
+    //       FROM tbl_trans_unit t
+    //       WHERE t.tgl_trans BETWEEN ? AND ?
+    //         AND (? IS NULL OR t.id_unit = ?)
+    //       GROUP BY t.kode_barang
+    //     ) mov
+    //       ON mov.kode_barang = base.kode_barang
+    //     LEFT JOIN
+    //     (
+    //       /* SISA AKHIR s.d. tgl_akhir = jumlah sisa terakhir tiap unit per barang */
+    //       SELECT lu.kode_barang, SUM(lu.sisa) AS sisa_akhir
+    //       FROM (
+    //         SELECT t1.id_unit, t1.kode_barang, t1.sisa
+    //         FROM tbl_trans_unit t1
+    //         WHERE t1.tgl_trans <= ?
+    //           AND (? IS NULL OR t1.id_unit = ?)
+    //           AND NOT EXISTS (
+    //             SELECT 1
+    //             FROM tbl_trans_unit t2
+    //             WHERE t2.id_unit = t1.id_unit
+    //               AND t2.kode_barang = t1.kode_barang
+    //               AND t2.tgl_trans <= ?
+    //               AND (t2.tgl_trans > t1.tgl_trans
+    //                    OR (t2.tgl_trans = t1.tgl_trans AND t2.id > t1.id))
+    //           )
+    //       ) lu
+    //       GROUP BY lu.kode_barang
+    //     ) last_sum
+    //       ON last_sum.kode_barang = base.kode_barang
+    //     ORDER BY b.nama_barang ASC
+    //     ";
+
+    //     $binds = [
+    //         // base (tbl_barang_unit)
+    //         $id_unit, $id_unit,
+
+    //         // mov (trans periode)
+    //         $tgl_awal, $tgl_akhir, $id_unit, $id_unit,
+
+    //         // last_sum (snapshot s.d. akhir)
+    //         $tgl_akhir, $id_unit, $id_unit, $tgl_akhir
+    //     ];
+
+    //     return $this->db->query($sql, $binds)->result_array();
+    // }
+
     public function stok_periode($tgl_awal, $tgl_akhir, $id_unit = null)
     {
         $sql = "
         SELECT
           b.nama_barang,
-          COALESCE(b.satuan,'')             AS stn,
-          COALESCE(mov.barang_masuk, 0)     AS barang_masuk,
+          COALESCE(b.satuan,'') AS stn,
+
+          -- LOGIKA barang_masuk:
+          -- Jika transaksi pertama di bulan ini jml_masuk = 0,
+          -- maka barang_masuk = SUM(jml_masuk) + stok_awal.
+          CASE
+            WHEN COALESCE(first_tr.jml_masuk_pertama, 0) = 0
+              THEN COALESCE(mov.barang_masuk, 0) + COALESCE(first_tr.stok_awal, 0)
+            ELSE
+              COALESCE(mov.barang_masuk, 0)
+          END AS barang_masuk,
+
           COALESCE(mov.barang_keluar, 0)    AS barang_keluar,
           COALESCE(last_sum.sisa_akhir, 0)  AS sisa_akhir
         FROM
@@ -158,15 +237,40 @@ class Laporan_unit_model extends CI_Model
                 WHERE t2.id_unit = t1.id_unit
                   AND t2.kode_barang = t1.kode_barang
                   AND t2.tgl_trans <= ?
-                  AND (t2.tgl_trans > t1.tgl_trans
-                       OR (t2.tgl_trans = t1.tgl_trans AND t2.id > t1.id))
+                  AND (
+                        t2.tgl_trans > t1.tgl_trans
+                        OR (t2.tgl_trans = t1.tgl_trans AND t2.id > t1.id)
+                      )
               )
           ) lu
           GROUP BY lu.kode_barang
         ) last_sum
           ON last_sum.kode_barang = base.kode_barang
+        LEFT JOIN
+        (
+          /* TRANSAKSI PERTAMA DALAM PERIODE (per barang & unit) */
+          SELECT
+              t3.kode_barang,
+              t3.stok_awal,
+              t3.jml_masuk AS jml_masuk_pertama
+          FROM tbl_trans_unit t3
+          WHERE t3.tgl_trans BETWEEN ? AND ?
+            AND (? IS NULL OR t3.id_unit = ?)
+            AND NOT EXISTS (
+              SELECT 1
+              FROM tbl_trans_unit t4
+              WHERE t4.id_unit = t3.id_unit
+                AND t4.kode_barang = t3.kode_barang
+                AND t4.tgl_trans BETWEEN ? AND ?
+                AND (
+                      t4.tgl_trans < t3.tgl_trans
+                      OR (t4.tgl_trans = t3.tgl_trans AND t4.id < t3.id)
+                    )
+            )
+        ) first_tr
+          ON first_tr.kode_barang = base.kode_barang
         ORDER BY b.nama_barang ASC
-        ";
+    ";
 
         $binds = [
             // base (tbl_barang_unit)
@@ -176,12 +280,14 @@ class Laporan_unit_model extends CI_Model
             $tgl_awal, $tgl_akhir, $id_unit, $id_unit,
 
             // last_sum (snapshot s.d. akhir)
-            $tgl_akhir, $id_unit, $id_unit, $tgl_akhir
+            $tgl_akhir, $id_unit, $id_unit, $tgl_akhir,
+
+            // first_tr (transaksi pertama di periode)
+            $tgl_awal, $tgl_akhir, $id_unit, $id_unit, $tgl_awal, $tgl_akhir,
         ];
 
         return $this->db->query($sql, $binds)->result_array();
     }
-
 
     public function cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $id_user, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output)
     {

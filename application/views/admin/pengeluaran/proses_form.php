@@ -37,7 +37,13 @@
 
                                                 <label class="col-sm-2 col-form-label" for="tgl_pengeluaran">Tanggal Pengeluaran</label>
                                                 <div class="col-sm-10">
-                                                    <input type="date" class="form-control" id="tgl_pengeluaran" name="tgl_pengeluaran" />
+                                                    <?php
+                                                    $role_spi = $this->session->userdata('id_akses');
+                                                    if ($role_spi == 9) { ?>
+                                                        <input type="date" class="form-control" id="tgl_pengeluaran" name="tgl_pengeluaran" readonly value="<?php echo date('Y-m-d'); ?>" />
+                                                    <?php } else { ?>
+                                                        <input type="date" class="form-control" id="tgl_pengeluaran" name="tgl_pengeluaran" />
+                                                    <?php } ?>
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
@@ -62,7 +68,10 @@
                                                                 <th>Jml Diminta</th>
                                                                 <th>Stok Gudang</th>
                                                                 <th>Stok Unit</th>
-                                                                <th>Disetujui</th>
+                                                                <?php if ($role_spi != 9) { ?>
+                                                                    <th>Jml Disetujui</th>
+                                                                <?php } else { ?>
+                                                                <?php } ?>
                                                                 <th>Harga</th>
                                                                 <th>Total Harga</th>
                                                             </tr>
@@ -71,6 +80,7 @@
                                                             <?php
                                                             $no = 1;
                                                             foreach ($grouped_tabel as $item) { ?>
+
                                                                 <tr>
                                                                     <td><?php echo $no++; ?></td>
                                                                     <td>
@@ -81,14 +91,28 @@
                                                                     </td>
                                                                     <td><?php echo $item['nama_barang']; ?></td>
                                                                     <td><?php echo $item['jumlah_permintaan']; ?></td>
-                                                                    <td><?php echo $item['stok_gudang']; ?></td>
+                                                                    <?php
+                                                                    $stok  = (int) ($item['stok_gudang'] ?? 0);
+                                                                    if ($stok === 0) {
+                                                                        $kelas = 'bg-danger text-white';      // merah
+                                                                    } elseif ($stok > 10) {
+                                                                        $kelas = 'bg-success text-white';     // hijau
+                                                                    } else { // 1–10
+                                                                        $kelas = 'bg-warning text-white';                // kuning
+                                                                    } ?>
+                                                                    <td class="<?= $kelas; ?> fw-semibold">
+                                                                        <?= number_format($stok, 0, ',', '.'); ?>
+                                                                        <input type="hidden" id="stok_gudang_<?php echo $item['kode_barang']; ?>" value="<?php echo (int)($item['stok_gudang'] ?? 0); ?>">
+                                                                    </td>
                                                                     <?php if ($item['stok_unit'] == null) { ?>
                                                                         <td>0</td><?php } else { ?>
                                                                         <td><?php echo $item['stok_unit'];
                                                                                 } ?></td>
-                                                                        <td>
-                                                                            <input type="text" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" />
-                                                                        </td>
+                                                                        <?php if ($role_spi != 9) { ?>
+                                                                            <td>
+                                                                                <input type="text" class="form-control" id="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" name="jumlah_pengeluaran_<?php echo $item['kode_barang']; ?>" value="<?php echo $item['jumlah_permintaan']; ?>" placeholder="Jumlah Pengeluaran" oninput="updateKeranjang('<?php echo $item['kode_barang']; ?>')" />
+                                                                            </td>
+                                                                        <?php } ?>
                                                                         <td>
                                                                             <?php echo $item['harga']; ?><input type="text" hidden class="form-control" id="harga_<?php echo $item['kode_barang']; ?>" name="harga" value="<?php echo $item['harga']; ?>" />
                                                                         </td>
@@ -107,11 +131,15 @@
 
                                             <div class="row justify-content-end">
                                                 <div class="col-sm-100">
-                                                    <button type="submit" class="btn btn-success" value="Submit">Proses Permintaan</button>
+                                                    <?php if ($role_spi != 9) { ?>
+                                                        <button type="submit" class="btn btn-success" value="Submit">Proses Permintaan</button>
+                                                    <?php } ?>
                                                     <a href="<?php echo base_url('pengeluaran'); ?>" class="btn rounded-pill btn-secondary">Kembali</a>
                                                 </div>
                                                 <div class="col-sm-90">
-                                                    <button type="button" class="btn rounded-pill btn-danger" data-bs-toggle="modal" data-bs-target="#modalTolak">Tolak</button>
+                                                    <?php if ($role_spi != 9) { ?>
+                                                        <button type="button" class="btn rounded-pill btn-danger" data-bs-toggle="modal" data-bs-target="#modalTolak">Tolak</button>
+                                                    <?php } ?>
                                                 </div>
                                             </div>
                                         </form>
@@ -198,15 +226,22 @@
                                 });
                             });
 
-                            var keranjangPengeluaran = [];
+                            // var keranjangPengeluaran = [];
 
-                            // function simpanDetailPengeluaran(kodeBarang) {
+                            // var inputElements = document.querySelectorAll('[id^="jumlah_pengeluaran_"]');
+                            // inputElements.forEach(function(input) {
+                            //     var kodeBarang = input.id.replace('jumlah_pengeluaran_', '');
+                            //     updateKeranjang(kodeBarang);
+                            // });
+
+                            // function updateKeranjang(kodeBarang) {
                             //     var id_pengeluaran = document.getElementById('id_pengeluaran').value;
                             //     var id_permintaan = document.getElementById('id_permintaan').value;
                             //     var jumlahPengeluaran = document.getElementById('jumlah_pengeluaran_' + kodeBarang).value;
                             //     var harga = document.getElementById('harga_' + kodeBarang).value;
                             //     var no_batch = document.getElementById('no_batch' + kodeBarang).value;
                             //     var id_user = document.getElementById('id_user_' + kodeBarang).value;
+                            //     jumlahPengeluaran = jumlahPengeluaran.replace(',', '.');
 
                             //     if (jumlahPengeluaran === "") {
                             //         document.querySelector('#validasi .toast-body').textContent = "Mohon isi jumlah pengeluaran terlebih dahulu!, jika tidak ada, isi dengan 0";
@@ -215,74 +250,127 @@
                             //         return;
                             //     }
 
-                            //     keranjangPengeluaran.push({        
-                            //         id_pengeluaran: id_pengeluaran,
-                            //         id_permintaan: id_permintaan,
-                            //         kode_barang: kodeBarang,        
-                            //         jumlah_pengeluaran: jumlahPengeluaran,
-                            //         harga: harga,
-                            //         no_batch: no_batch,
-                            //         id_user: id_user
-                            //     });
+                            //     var itemIndex = keranjangPengeluaran.findIndex(item => item.kode_barang === kodeBarang);
+                            //     if (itemIndex === -1) {
+                            //         keranjangPengeluaran.push({
+                            //             id_pengeluaran: id_pengeluaran,
+                            //             id_permintaan: id_permintaan,
+                            //             kode_barang: kodeBarang,
+                            //             jumlah_pengeluaran: jumlahPengeluaran,
+                            //             harga: harga,
+                            //             no_batch: no_batch,
+                            //             id_user: id_user,
+                            //             id_unit: id_unit
+                            //         });
+                            //     } else {
+                            //         keranjangPengeluaran[itemIndex].jumlah_pengeluaran = jumlahPengeluaran;
+                            //         keranjangPengeluaran[itemIndex].harga = harga;
+                            //         keranjangPengeluaran[itemIndex].no_batch = no_batch;
+                            //         keranjangPengeluaran[itemIndex].id_user = id_user;
+                            //         keranjangPengeluaran[itemIndex].id_unit = id_unit;
+                            //     }
 
                             //     console.log(keranjangPengeluaran);
-                            //     alert('Data berhasil disimpan.');    
                             // }
 
+                            // function kirimFormulir() {
+                            //     var inputKeranjang = document.createElement('input');
 
-                            var inputElements = document.querySelectorAll('[id^="jumlah_pengeluaran_"]');
-                            inputElements.forEach(function(input) {
+                            //     inputKeranjang.setAttribute('type', 'hidden');
+                            //     inputKeranjang.setAttribute('name', 'keranjang_pengeluaran');
+                            //     inputKeranjang.setAttribute('value', JSON.stringify(keranjangPengeluaran));
+                            //     document.getElementById('form_proses_pengeluaran').appendChild(inputKeranjang);
+
+                            //     document.getElementById('form_proses_pengeluaran').submit();
+
+                            // }
+
+                            // Keranjang awal
+                            var keranjangPengeluaran = [];
+
+                            // Ambil id_unit dari hidden input form
+                            var id_unit = (document.getElementById('id_unit')?.value) || '';
+
+                            // Helper: normalisasi angka ("1.000,5" -> 1000.5)
+                            function parseQty(v) {
+                                if (v == null) return 0;
+                                v = String(v).trim();
+                                if (v === '') return 0;
+                                v = v.replace(/\./g, '').replace(',', '.');
+                                var n = parseFloat(v);
+                                return isNaN(n) ? 0 : Math.max(0, n);
+                            }
+
+                            // Inisialisasi keranjang dari semua input jumlah_pengeluaran_*
+                            document.querySelectorAll('[id^="jumlah_pengeluaran_"]').forEach(function(input) {
                                 var kodeBarang = input.id.replace('jumlah_pengeluaran_', '');
                                 updateKeranjang(kodeBarang);
                             });
 
+                            // Dipanggil oninput di setiap baris
                             function updateKeranjang(kodeBarang) {
-                                var id_pengeluaran = document.getElementById('id_pengeluaran').value;
-                                var id_permintaan = document.getElementById('id_permintaan').value;
-                                var jumlahPengeluaran = document.getElementById('jumlah_pengeluaran_' + kodeBarang).value;
-                                var harga = document.getElementById('harga_' + kodeBarang).value;
-                                var no_batch = document.getElementById('no_batch' + kodeBarang).value;
-                                var id_user = document.getElementById('id_user_' + kodeBarang).value;
-                                jumlahPengeluaran = jumlahPengeluaran.replace(',', '.');
+                                var id_pengeluaran = document.getElementById('id_pengeluaran').value || '';
+                                var id_permintaan = document.getElementById('id_permintaan').value || '';
+                                var jumlahField = document.getElementById('jumlah_pengeluaran_' + kodeBarang);
+                                var hargaField = document.getElementById('harga_' + kodeBarang);
 
-                                if (jumlahPengeluaran === "") {
-                                    document.querySelector('#validasi .toast-body').textContent = "Mohon isi jumlah pengeluaran terlebih dahulu!, jika tidak ada, isi dengan 0";
-                                    var toast = new bootstrap.Toast(document.getElementById('validasi'));
-                                    toast.show();
-                                    return;
-                                }
+                                // Jika kosong, treat as 0
+                                if (!jumlahField.value.trim()) jumlahField.value = '0';
 
-                                var itemIndex = keranjangPengeluaran.findIndex(item => item.kode_barang === kodeBarang);
-                                if (itemIndex === -1) {
-                                    keranjangPengeluaran.push({
-                                        id_pengeluaran: id_pengeluaran,
-                                        id_permintaan: id_permintaan,
-                                        kode_barang: kodeBarang,
-                                        jumlah_pengeluaran: jumlahPengeluaran,
-                                        harga: harga,
-                                        no_batch: no_batch,
-                                        id_user: id_user,
-                                        id_unit: id_unit
-                                    });
-                                } else {
-                                    keranjangPengeluaran[itemIndex].jumlah_pengeluaran = jumlahPengeluaran;
-                                    keranjangPengeluaran[itemIndex].harga = harga;
-                                    keranjangPengeluaran[itemIndex].no_batch = no_batch;
-                                    keranjangPengeluaran[itemIndex].id_user = id_user;
-                                    keranjangPengeluaran[itemIndex].id_unit = id_unit;
-                                }
+                                var jumlahPengeluaran = parseQty(jumlahField.value);
+                                var harga = parseQty(hargaField ? hargaField.value : 0);
+                                var no_batch = (document.getElementById('no_batch' + kodeBarang)?.value) || '';
+                                var id_user = (document.getElementById('id_user_' + kodeBarang)?.value) || '';
 
-                                console.log(keranjangPengeluaran);
+                                var itemIndex = keranjangPengeluaran.findIndex(function(item) {
+                                    return item.kode_barang === kodeBarang;
+                                });
+                                var payload = {
+                                    id_pengeluaran: id_pengeluaran,
+                                    id_permintaan: id_permintaan,
+                                    kode_barang: kodeBarang,
+                                    jumlah_pengeluaran: jumlahPengeluaran, // 0 diperbolehkan
+                                    harga: harga,
+                                    no_batch: no_batch,
+                                    id_user: id_user,
+                                    id_unit: id_unit
+                                };
+                                if (itemIndex === -1) keranjangPengeluaran.push(payload);
+                                else keranjangPengeluaran[itemIndex] = payload;
+
+                                // console.log(keranjangPengeluaran);
                             }
 
+                            // Dipanggil di onsubmit="return kirimFormulir();"
                             function kirimFormulir() {
-                                var inputKeranjang = document.createElement('input');
-                                inputKeranjang.setAttribute('type', 'hidden');
-                                inputKeranjang.setAttribute('name', 'keranjang_pengeluaran');
-                                inputKeranjang.setAttribute('value', JSON.stringify(keranjangPengeluaran));
-                                document.getElementById('form_proses_pengeluaran').appendChild(inputKeranjang);
+                                // Validasi: untuk tiap kode, cek jumlah_pengeluaran <= stok_gudang
+                                var errors = [];
+                                keranjangPengeluaran.forEach(function(item) {
+                                    var kode = item.kode_barang;
+                                    var stokEl = document.getElementById('stok_gudang_' + kode);
+                                    var stokGudang = parseQty(stokEl ? stokEl.value : 0);
+                                    if (item.jumlah_pengeluaran > stokGudang) {
+                                        errors.push('Kode ' + kode + ': disetujui ' + item.jumlah_pengeluaran + ' > stok ' + stokGudang);
+                                    }
+                                });
 
-                                document.getElementById('form_proses_pengeluaran').submit();
+                                if (errors.length) {
+                                    document.querySelector('#validasi .toast-body').textContent = "Gagal: jumlah disetujui melebihi stok gudang.\n\n" + errors.join('\n');
+                                    var toast = new bootstrap.Toast(document.getElementById('validasi'));
+                                    toast.show();
+                                    // alert('Gagal: jumlah disetujui melebihi stok gudang.\n\n' + errors.join('\n'));
+                                    return false; // batal submit, tetap di halaman
+                                }
+
+                                // Sisipkan payload keranjang ke form dan submit normal
+                                var form = document.getElementById('form_proses_pengeluaran');
+                                var inputKeranjang = document.createElement('input');
+                                inputKeranjang.type = 'hidden';
+                                inputKeranjang.name = 'keranjang_pengeluaran';
+                                inputKeranjang.value = JSON.stringify(keranjangPengeluaran);
+                                form.appendChild(inputKeranjang);
+
+                                return true; // lanjut submit
                             }
 
                             function hapusBarang(button) {

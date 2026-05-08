@@ -656,20 +656,35 @@ class Retur_model extends CI_Model
     public function getBarangUnitbyIdUnit($term, $id_unit)
     {
         $this->db->select('
-            tbl_barang_unit.kode_barang
-            , tbl_barang.nama_barang
-            , SUM(tbl_barang_unit.stok_unit) AS stok_unit
-            , tbl_barang_unit.id_unit
+        tbl_barang_unit.kode_barang,
+        tbl_barang.nama_barang,
+        SUM(tbl_barang_unit.stok_unit) AS stok_unit,
+        tbl_barang_unit.id_unit
         ');
         $this->db->from('tbl_barang_unit');
-        $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left');
+        $this->db->join(
+            'tbl_barang',
+            'tbl_barang_unit.kode_barang = tbl_barang.kode_barang',
+            'left'
+        );
+
         $this->db->where('tbl_barang_unit.id_unit', $id_unit);
         $this->db->where('tbl_barang_unit.stok_unit >', 0);
-        $this->db->like('tbl_barang.nama_barang', $term);
-        $this->db->or_like('tbl_barang_unit.kode_barang', $term);
 
-        $query = $this->db->get();
-        return $query->result();
+        $this->db->where("
+        (
+            tbl_barang.nama_barang LIKE " . $this->db->escape('%' . $term . '%') . "
+            OR tbl_barang_unit.kode_barang LIKE " . $this->db->escape('%' . $term . '%') . "
+        )
+        ", null, false);
+
+        $this->db->group_by([
+            'tbl_barang_unit.kode_barang',
+            'tbl_barang.nama_barang',
+            'tbl_barang_unit.id_unit'
+        ]);
+
+        return $this->db->get()->result();
     }
 
     public function cariStokBarangUnit($id_unit, $kode_barang)

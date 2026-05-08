@@ -31,6 +31,7 @@ class Barang extends CI_Controller
         $list = $this->barang_model->getStokUnitDatatable();
         $data = [];
         $no = $_POST['start'];
+
         foreach ($list as $brg) {
             $no++;
             $row = [];
@@ -38,6 +39,15 @@ class Barang extends CI_Controller
             $row['kode_barang'] = $brg->kode_barang;
             $row['nama_barang'] = $brg->nama_barang;
             $row['stok_unit'] = $brg->stok_unit;
+            if ($brg->can_delete) {
+                $row['del'] =
+                    '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" ' .
+                    'onclick="delBarangUnit(\'' . addslashes((string)$brg->id) . '\')">' .
+                    '<i class="fa fa-trash"></i>' .
+                    '</a>';
+            } else {
+                $row['del'] = '';
+            }
             $data[] = $row;
         }
 
@@ -48,6 +58,34 @@ class Barang extends CI_Controller
             "data" => $data,
         ];
         echo json_encode($output);
+    }
+
+    public function delBarangUnit()
+    {
+        $id_barang = $this->input->post('id_barang');
+
+        if (!$id_barang) {
+            echo json_encode(['status' => false, 'message' => 'Tidak ada data yang terpilih']);
+            return;
+        }
+
+        $this->db->where('id', $id_barang);
+        $delete = $this->db->delete('tbl_barang_unit');
+
+        if ($delete) {
+            echo json_encode(['status' => true, 'message' => 'Barang berhasil dihapus']);
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Gagal menghapus barang']);
+        }
+    }
+
+    public function viewBarangUnit()
+    {
+        $id = $this->input->post('id');
+        $dataBarangUnit = $this->barang_model->get_BarangUnit_by_id($id);
+        echo json_encode([
+            'dataBarangUnit' => $dataBarangUnit
+        ]);
     }
 
     public function search_barang()

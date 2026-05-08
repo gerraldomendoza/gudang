@@ -165,7 +165,7 @@ class Unitmaster extends CI_Controller
         $data = [
             'nama_unit' => $nama_unit,
             'instalasi' => $instalasi ? $instalasi : 0,
-            'is_active' => $status
+            'status' => $status
         ];
 
         $insert = $this->db->insert('tbl_unit_name', $data);

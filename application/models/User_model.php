@@ -32,6 +32,14 @@ class User_model extends CI_Model
         return $this->db->count_all_results('tbl_user');
     }
 
+    public function get_unit_name($id_unit)
+    {
+        $this->db->select('nama_unit');
+        $this->db->where('id', $id_unit);
+        $query = $this->db->get('tbl_unit_name');
+        return $query->row_array();
+    }
+
     public function get_users($limit, $offset, $search = '')
     {
         $this->db->select('tbl_user.*, tbl_unit_name.nama_unit');

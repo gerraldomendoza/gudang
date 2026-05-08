@@ -116,7 +116,6 @@ class Kontrak_model extends CI_Model
         return $this->db->get()->num_rows();
     }
 
-
     var $tableReturGudang = 'tbl_termin';
     var $column_order_retur = ['tbl_termin.id_termin', 'tbl_termin.no_kontrak', null];
     var $column_search_retur = ['tbl_termin.id_termin', 'tbl_termin.no_kontrak'];
@@ -277,55 +276,120 @@ class Kontrak_model extends CI_Model
         return $id_termin;
     }
 
+    // public function simpanTerminDanDetail($id_termin, $id_kontrak, $no_kontrak, $jml_termin, $keterangan, $no_faktur, $data_barang, $created_by)
+    // {
+    //     $this->db->trans_begin();
+
+    //     for ($i = 1; $i <= $jml_termin; $i++) {
+    //         if ($i === 1) {
+    //             $status = 1;
+    //         } else {
+    //             $status = 3;
+    //         }
+    //         $data = [
+    //             'id_termin'   => $id_termin,
+    //             'no_kontrak'  => $no_kontrak,
+    //             'id_kontrak'  => $id_kontrak,
+    //             'jml_termin'  => $jml_termin,
+    //             'termin_ke'   => $i,
+    //             'status'      => $status,
+    //             'keterangan'  => $keterangan . ' - Termin ' . $i,
+    //         ];
+    //         $this->db->insert('tbl_termin', $data);
+
+    //         foreach ($data_barang as $barang) {
+    //             $detail = [
+    //                 'id_termin'    => $id_termin,
+    //                 'no_kontrak'   => $no_kontrak,
+    //                 'no_faktur'    => $no_faktur,
+    //                 'kode_barang'  => $barang['kode_barang'],
+    //                 'jml_brg_kontrak' => $barang['jml_brg_kontrak'],
+    //                 'jml_terima'   => 0,
+    //                 'sisa'         => 0,
+    //                 'harga'        => $barang['harga'],
+    //                 'termin_ke'    => $i,
+    //                 'created_by'   => $created_by
+    //             ];
+    //             $this->db->insert('tbl_detail_termin', $detail);
+    //         }
+    //     }
+
+    //     $this->db->where('no_faktur', $no_faktur);
+    //     $this->db->where('no_kontrak', $no_kontrak);
+    //     $this->db->update('tbl_kontrak', [
+    //         'id_termin' => $id_termin,
+    //         'st_kontrak' => 7
+    //     ]);
+
+    //     $this->db->where('no_adendum', $no_kontrak);
+    //     $this->db->update('tbl_adendum', [
+    //         'id_termin' => $id_termin,
+    //         'status' => 2
+    //     ]);
+
+    //     if ($this->db->trans_status() === FALSE) {
+    //         $this->db->trans_rollback();
+    //         return ['status' => false, 'message' => 'Gagal simpan termin dan detail barang'];
+    //     } else {
+    //         $this->db->trans_commit();
+    //         return ['status' => true];
+    //     }
+    // }
+
     public function simpanTerminDanDetail($id_termin, $id_kontrak, $no_kontrak, $jml_termin, $keterangan, $no_faktur, $data_barang, $created_by)
     {
         $this->db->trans_begin();
 
+        $isMultiTermin = ((int)$jml_termin > 1);
+
         for ($i = 1; $i <= $jml_termin; $i++) {
-            if ($i === 1) {
-                $status = 1;
-            } else {
-                $status = 3;
-            }
-            $data = [
-                'id_termin'   => $id_termin,
-                'no_kontrak'  => $no_kontrak,
-                'id_kontrak'  => $id_kontrak,
-                'jml_termin'  => $jml_termin,
-                'termin_ke'   => $i,
-                'status'      => $status,
-                'keterangan'  => $keterangan . ' - Termin ' . $i,
+            $status = ($i === 1) ? 1 : 3;
+
+            $dataTermin = [
+                'id_termin'  => $id_termin,
+                'no_kontrak' => $no_kontrak,
+                'id_kontrak' => $id_kontrak,
+                'jml_termin' => $jml_termin,
+                'termin_ke'  => $i,
+                'status'     => $status,
+                'keterangan' => $keterangan . ' - Termin ' . $i,
             ];
-            $this->db->insert('tbl_termin', $data);
+            $this->db->insert('tbl_termin', $dataTermin);
 
             foreach ($data_barang as $barang) {
+                // kalau multi-termin: isi jml_brg_kontrak hanya di termin 1, sisanya 0
+                $jmlKontrakDetail = $isMultiTermin
+                    ? (($i === 1) ? (int)$barang['jml_brg_kontrak'] : 0)
+                    : (int)$barang['jml_brg_kontrak'];
+
                 $detail = [
-                    'id_termin'    => $id_termin,
-                    'no_kontrak'   => $no_kontrak,
-                    'no_faktur'    => $no_faktur,
-                    'kode_barang'  => $barang['kode_barang'],
-                    'jml_brg_kontrak' => $barang['jml_brg_kontrak'],
-                    'jml_terima'   => 0,
-                    'sisa'         => 0,
-                    'harga'        => $barang['harga'],
-                    'termin_ke'    => $i,
-                    'created_by'   => $created_by
+                    'id_termin'        => $id_termin,
+                    'no_kontrak'       => $no_kontrak,
+                    'no_faktur'        => $no_faktur,
+                    'kode_barang'      => $barang['kode_barang'],
+                    'jml_brg_kontrak'  => $jmlKontrakDetail,
+                    'jml_terima'       => 0,
+                    'sisa'             => 0, // kalau ingin tracking sisa sejak awal, bisa ganti ke $jmlKontrakDetail
+                    'harga'            => $barang['harga'],
+                    'termin_ke'        => $i,
+                    'created_by'       => $created_by
                 ];
                 $this->db->insert('tbl_detail_termin', $detail);
             }
         }
 
+        // update status kontrak & relasi id_termin
         $this->db->where('no_faktur', $no_faktur);
         $this->db->where('no_kontrak', $no_kontrak);
         $this->db->update('tbl_kontrak', [
-            'id_termin' => $id_termin,
+            'id_termin'  => $id_termin,
             'st_kontrak' => 7
         ]);
 
         $this->db->where('no_adendum', $no_kontrak);
         $this->db->update('tbl_adendum', [
             'id_termin' => $id_termin,
-            'status' => 2
+            'status'    => 2
         ]);
 
         if ($this->db->trans_status() === FALSE) {
@@ -337,20 +401,24 @@ class Kontrak_model extends CI_Model
         }
     }
 
+
     public function hapus_kontrak($id, $no_kontrak)
     {
+        $this->db->trans_start();
+
+        // soft delete kontrak
         $this->db->where('id', $id);
+        $this->db->update('tbl_kontrak', [
+            'is_active' => 'no'
+        ]);
+
+        // delete detail kontrak
         $this->db->where('no_kontrak', $no_kontrak);
-        $this->db->set('is_active', 'no');
-        $ok = $this->db->update('tbl_kontrak');
+        $this->db->delete('tbl_detail_kontrak');
 
-        if ($ok && $this->db->affected_rows() > 0) {
-            return ['status' => true, 'message' => 'Berhasil dihapus'];
-        }
+        $this->db->trans_complete();
 
-        $dbErr = $this->db->error();
-        $msg = $dbErr['message'] ?? 'Data tidak ditemukan ';
-        return ['status' => false, 'message' => $msg];
+        return $this->db->trans_status();
     }
 
 
@@ -376,10 +444,12 @@ class Kontrak_model extends CI_Model
         $this->db->join('tbl_supplier', '`tbl_kontrak`.`id_supplier` = `tbl_supplier`.`id_supplier`');
         $this->db->join('tbl_termin', '`tbl_kontrak`.`id_termin` = `tbl_termin`.`id_termin`', 'left');
         $this->db->group_by('tbl_kontrak.no_faktur');
-        $this->db->order_by('tbl_kontrak.st_kontrak', 'asc');
+        // $this->db->order_by('tbl_kontrak.st_kontrak', 'desc');
         $this->db->order_by('tbl_kontrak.tgl_faktur', 'desc');
+        $this->db->order_by('tbl_kontrak.id', 'desc');
         $this->db->where('tbl_kontrak.st_kontrak BETWEEN 0 AND 9', null, false);
         $this->db->where('tbl_kontrak.is_active', 'yes');
+        // $this->db->where('tbl_termin.status !=', -1);
 
         if (!empty($search)) {
             $this->db->like('tbl_kontrak.no_kontrak', $search);
@@ -454,6 +524,13 @@ class Kontrak_model extends CI_Model
         return $this->db->insert_id();
     }
 
+    public function cek_no_kontrak($no_kontrak)
+    {
+        $this->db->where('no_kontrak', $no_kontrak);
+        $this->db->where('is_active', 'yes');
+        return $this->db->get('tbl_kontrak')->row();
+    }
+
     public function insert_detail_kontrak($data)
     {
         $this->db->insert('tbl_detail_kontrak', $data);
@@ -509,21 +586,31 @@ class Kontrak_model extends CI_Model
 
     public function upsert_adendum_header_flexible($payload)
     {
-        $byNoAd  = $this->db->get_where('tbl_adendum', ['no_adendum' => $payload['no_adendum']], 1)->row();
-        if ($byNoAd) {
-            $update = $payload;
-            unset($update['created_at'], $update['created_by']);
-            return $this->db->where('id', $byNoAd->id)->update('tbl_adendum', $update);
-        }
+        // $byNoAd  = $this->db->get_where('tbl_adendum', ['no_adendum' => $payload['no_adendum']], 1)->row();
+        // if ($byNoAd) {
+        //     $update = $payload;
+        //     unset($update['created_at'], $update['created_by']);
+        //     return $this->db->where('id', $byNoAd->id)->update('tbl_adendum', $update);
+        // }
 
-        $byNoKon = $this->db->get_where('tbl_adendum', ['no_kontrak' => $payload['no_kontrak']], 1)->row();
-        if ($byNoKon) {
-            $update = $payload;
-            unset($update['created_at'], $update['created_by']);
-            return $this->db->where('id', $byNoKon->id)->update('tbl_adendum', $update);
+        // $byNoKon = $this->db->get_where('tbl_adendum', ['no_kontrak' => $payload['no_kontrak']], 1)->row();
+        // if ($byNoKon) {
+        //     $update = $payload;
+        //     unset($update['created_at'], $update['created_by']);
+        //     return $this->db->where('id', $byNoKon->id)->update('tbl_adendum', $update);
+        // }
+        $no_kontrak_lama = $payload['no_kontrak'];
+        $no_adendum = $payload['no_adendum'];
+        if ($no_kontrak_lama === $no_adendum) {
+            return false;
+        } else {
+            $this->db->where('id_kontrak', $payload['id_kontrak'])
+                ->where('is_active', 'yes')
+                ->update('tbl_adendum', [
+                    'is_active'  => 'no'
+                ]);
+            return $this->db->insert('tbl_adendum', $payload);
         }
-
-        return $this->db->insert('tbl_adendum', $payload);
     }
 
     public function update_detail_kontrak($id_detail, $data)
@@ -564,9 +651,34 @@ class Kontrak_model extends CI_Model
         return $this->db->get()->row_array();
     }
 
+    public function getAdendumByID($id)
+    {
+        $this->db->select('tbl_adendum.*, tbl_supplier.nama_supplier');
+        $this->db->from('tbl_adendum');
+        $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_adendum.id_supplier', 'left');
+        $this->db->where('id', $id);
+        return $this->db->get()->row_array();
+    }
+
+    public function get_detail_adendum($id)
+    {
+        $this->db->select('tbl_adendum.id
+                        , tbl_detail_adendum.no_adendum
+                        , tbl_detail_adendum.kode_barang
+                        , tbl_barang.nama_barang
+                        , tbl_detail_adendum.jml_brg_adendum
+                        , tbl_detail_adendum.jml_brg_terima
+                        , tbl_detail_adendum.harga');
+        $this->db->from('tbl_detail_adendum');
+        $this->db->join('tbl_adendum', 'tbl_detail_adendum.no_adendum = tbl_adendum.no_adendum', 'left');
+        $this->db->join('tbl_barang', 'tbl_detail_adendum.kode_barang = tbl_barang.kode_barang', 'left');
+        $this->db->where('tbl_adendum.id', $id);
+        return $this->db->get()->result_array();
+    }
+
     public function get_detail_by_no_kontrak($no_kontrak)
     {
-        $this->db->select('d.id, d.no_kontrak, d.kode_barang, b.nama_barang, d.jml_brg_kontrak, d.jml_brg_terima, d.harga');
+        $this->db->select('d.id, d.no_kontrak, d.kode_barang, b.nama_barang, d.jml_brg_kontrak, d.jml_brg_terima, d.harga, d.harga_dpp, d.ppn');
         $this->db->from('tbl_detail_kontrak d');
         $this->db->join('tbl_barang b', 'b.kode_barang = d.kode_barang', 'left');
         $this->db->where('d.no_kontrak', $no_kontrak);
@@ -1433,6 +1545,7 @@ class Kontrak_model extends CI_Model
         k.id_termin,
         k.is_adendum,
         t.jml_termin,
+        t.status,
         COALESCE(SUM(dk.jml_brg_terima),0)  AS total_jml_brg_terima,
         COALESCE(SUM(dk.jml_brg_kontrak),0) AS total_jml_brg_kontrak
     ");
@@ -1489,15 +1602,20 @@ class Kontrak_model extends CI_Model
     }
 
 
+    var $coloumn_search_riwayat = ['tb.no_kontrak', 'tb.tgl_kontrak_awal', 'ts.nama_supplier'];
+    var $column_order_riwayat = ['tb.id', 'tb.no_kontrak', 'tb.tgl_kontrak_awal', 'ts.nama_supplier'];
+    var $order_riwayat = ['tb.tgl_kontrak_awal' => 'desc'];
 
     private function _get_datatables_query_terminRiwayat()
     {
-        $this->db->from($this->table);
-        $this->db->join('tbl_supplier', 'tbl_supplier.id_supplier = tbl_kontrak.id_supplier', 'left');
-        $this->db->where('st_kontrak', 9);
+        $this->db->select("tb.id, tb.no_kontrak, tb.tgl_kontrak_awal, ts.nama_supplier");
+        $this->db->from("tbl_detail_kontrak tbd");
+        $this->db->join('tbl_kontrak tb', 'tbd.no_kontrak = tb.no_kontrak AND tbd.no_faktur = tb.no_faktur', 'left');
+        $this->db->join('tbl_supplier ts', 'ts.id_supplier = tb.id_supplier', 'left');
+        $this->db->where('tb.st_kontrak', 0);
 
         $i = 0;
-        foreach ($this->column_search as $item) {
+        foreach ($this->coloumn_search_riwayat as $item) {
             if ($_POST['search']['value']) {
                 if ($i === 0) {
                     $this->db->group_start();
@@ -1505,7 +1623,7 @@ class Kontrak_model extends CI_Model
                 } else {
                     $this->db->or_like($item, $_POST['search']['value']);
                 }
-                if (count($this->column_search) - 1 == $i)
+                if (count($this->coloumn_search_riwayat) - 1 == $i)
                     $this->db->group_end();
             }
             $i++;
@@ -1513,11 +1631,11 @@ class Kontrak_model extends CI_Model
 
         if (isset($_POST['order'])) {
             $this->db->order_by(
-                $this->column_order[$_POST['order']['0']['column']],
+                $this->column_order_riwayat[$_POST['order']['0']['column']],
                 $_POST['order']['0']['dir']
             );
-        } else if ($this->order) {
-            $this->db->order_by(key($this->order), $this->order[key($this->order)]);
+        } else if ($this->order_riwayat) {
+            $this->db->order_by(key($this->order_riwayat), $this->order_riwayat[key($this->order_riwayat)]);
         }
     }
 
@@ -1531,8 +1649,8 @@ class Kontrak_model extends CI_Model
 
     public function countAllTerminRiwayat()
     {
-        $this->db->from('tbl_kontrak');
-        $this->db->where('st_kontrak', 7);
+        $this->db->from('tbl_kontrak tb');
+        $this->db->where('tb.st_kontrak', 0);
         return $this->db->count_all_results();
     }
 
@@ -1586,9 +1704,10 @@ class Kontrak_model extends CI_Model
         $this->db->select('SUM(tbl_detail_termin.jml_terima) AS total_terima');
         $this->db->from('tbl_detail_termin');
         $this->db->join('tbl_termin', 'tbl_detail_termin.id_termin = tbl_termin.id_termin AND tbl_detail_termin.termin_ke = tbl_termin.termin_ke', 'left');
-        $this->db->join('tbl_kontrak', 'tbl_kontrak.no_kontrak = tbl_termin.no_kontrak', 'left');
+        $this->db->join('tbl_kontrak', 'tbl_kontrak.id = tbl_termin.id_kontrak', 'left');
         $this->db->where('tbl_kontrak.id', $id_kontrak);
         $this->db->where('tbl_detail_termin.kode_barang', $kode_barang);
+        $this->db->where('tbl_kontrak.is_active', 'yes');
         return $this->db->get()->row()->total_terima;
     }
 
@@ -1723,7 +1842,119 @@ class Kontrak_model extends CI_Model
         return $this->db->get()->row();
     }
 
-    public function updateBarangMasuk($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
+    public function getJumlahTerminByIdTermin($id_termin)
+    {
+        return (int) $this->db->where('id_termin', $id_termin)->count_all_results('tbl_termin');
+    }
+
+
+    public function updateBarangMasuk1($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
+    {
+        $this->db->select('jml_terima, jml_brg_kontrak');
+        $this->db->where('id_termin', $id_termin);
+        $this->db->where('termin_ke', $termin_ke);
+        $this->db->where('kode_barang', $kode_barang);
+        $query = $this->db->get('tbl_detail_termin');
+
+        if ($query->num_rows() == 0) {
+            return ['status' => false, 'message' => 'Data tidak ditemukan'];
+        }
+
+        $row = $query->row();
+        $jml_terima_lama = (int) $row->jml_terima;
+        $jml_kontrak     = (int) $row->jml_brg_kontrak;
+        $jumlah_masuk    = (int) $jumlah_masuk;
+
+        $jml_terima_baru = $jml_terima_lama + $jumlah_masuk;
+
+        $jumlahTermin = $this->db->where('id_termin', $id_termin)->count_all_results('tbl_termin');
+        if ($jumlahTermin <= 1 && $jml_terima_baru < $jml_kontrak) {
+            return [
+                'status'  => false,
+                'message' => 'Termin tunggal: harus terima penuh = ' . $jml_kontrak . ' untuk kode ' . $kode_barang
+            ];
+        }
+
+        if ($jml_terima_baru > $jml_kontrak) {
+            return ['status' => false, 'message' => 'Jumlah masuk melebihi jumlah kontrak'];
+        }
+
+        $sisa = $jml_kontrak - $jml_terima_baru;
+
+        $this->db->where('id_termin', $id_termin);
+        $this->db->where('termin_ke', $termin_ke);
+        $this->db->where('kode_barang', $kode_barang);
+        $update = $this->db->update('tbl_detail_termin', [
+            'jml_terima' => $jml_terima_baru,
+            'sisa'       => $sisa,
+            'tgl_terima' => $tgl_terima
+        ]);
+
+        $updateTerminBerikutnya = true;
+        $updateDetailTerminBerikutnya = true;
+
+        if ($sisa == 0) {
+
+            $this->db->where('id_termin', $id_termin);
+            $this->db->where('termin_ke', $termin_ke);
+            $updateTerminSekarang = $this->db->update('tbl_termin', [
+                'status' => '0'
+            ]);
+
+            $this->db->where('id_termin', $id_termin);
+            $this->db->update('tbl_kontrak', [
+                'st_kontrak' => '9'
+            ]);
+
+            $this->db->where('id_termin', $id_termin)
+                ->where('termin_ke >', $termin_ke)
+                ->delete('tbl_detail_termin');
+
+            $this->db->where('id_termin', $id_termin)
+                ->where('termin_ke >', $termin_ke)
+                ->delete('tbl_termin');
+        } else {
+
+            $this->db->where('id_termin', $id_termin);
+            $this->db->where('termin_ke', $termin_ke);
+            $updateTerminSekarang = $this->db->update('tbl_termin', [
+                'status' => '0'
+            ]);
+
+            $this->db->where('id_termin', $id_termin);
+            $this->db->where('termin_ke', $termin_ke + 1);
+            $cekTerminBerikutnya = $this->db->get('tbl_termin');
+
+            if ($cekTerminBerikutnya->num_rows() > 0) {
+                $this->db->where('id_termin', $id_termin);
+                $this->db->where('termin_ke', $termin_ke + 1);
+                $updateTerminBerikutnya = $this->db->update('tbl_termin', [
+                    'status' => '1'
+                ]);
+
+                $this->db->where('id_termin', $id_termin);
+                $this->db->where('termin_ke', $termin_ke + 1);
+                $this->db->where('kode_barang', $kode_barang);
+                $updateDetailTerminBerikutnya = $this->db->update('tbl_detail_termin', [
+                    'jml_brg_kontrak' => $sisa,
+                ]);
+            } else {
+                $this->db->where('id_termin', $id_termin);
+                $this->db->update('tbl_kontrak', [
+                    'st_kontrak' => '9'
+                ]);
+            }
+        }
+
+        if ($update && $updateTerminSekarang && $updateTerminBerikutnya && $updateDetailTerminBerikutnya) {
+            return ['status' => true, 'message' => 'Data berhasil diperbarui'];
+        } else {
+            return ['status' => false, 'message' => 'Gagal memperbarui data'];
+        }
+    }
+
+
+    public function updateBarangMasuk_V2($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
     {
         $this->db->select('jml_terima, jml_brg_kontrak');
         $this->db->where('id_termin', $id_termin);
@@ -1819,6 +2050,315 @@ class Kontrak_model extends CI_Model
             return ['status' => false, 'message' => 'Gagal memperbarui data'];
         }
     }
+
+    public function updateBarangMasuk($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
+    {
+        // Ambil baris item pada termin_ke aktif
+        $row = $this->db->select('jml_terima, jml_brg_kontrak')
+            ->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->where('kode_barang', $kode_barang)
+            ->get()->row();
+
+        if (!$row) return ['status' => false, 'message' => 'Data tidak ditemukan'];
+
+        $jml_terima_lama = (int)$row->jml_terima;
+        $jml_kontrak     = (int)$row->jml_brg_kontrak;
+        $qty             = (int)$jumlah_masuk;
+
+        $jml_terima_baru = $jml_terima_lama + $qty;
+
+        // Validasi model lama (termin tunggal wajib full, tidak boleh melebihi kontrak)
+        $jumlahTermin = $this->db->where('id_termin', $id_termin)->count_all_results('tbl_termin');
+        if ($jumlahTermin <= 1 && $jml_terima_baru < $jml_kontrak) {
+            return ['status' => false, 'message' => 'Termin tunggal: harus terima penuh = ' . $jml_kontrak . ' untuk ' . $kode_barang];
+        }
+        if ($jml_terima_baru > $jml_kontrak) {
+            return ['status' => false, 'message' => 'Jumlah masuk melebihi jumlah kontrak'];
+        }
+
+        // Update detail item (TERIMA SAJA – jangan sentuh posted di sini)
+        $sisa = $jml_kontrak - $jml_terima_baru;
+        $okDetail = $this->db->where([
+            'id_termin' => $id_termin, 'termin_ke' => $termin_ke, 'kode_barang' => $kode_barang
+        ])->update('tbl_detail_termin', [
+            'jml_terima' => $jml_terima_baru,
+            'sisa'       => $sisa,
+            'tgl_terima' => $tgl_terima
+        ]);
+        if (!$okDetail) return ['status' => false, 'message' => 'Gagal update detail item'];
+
+        // ===== Re-kalkulasi di LEVEL TERMIN (semua barang pada termin_ke ini) =====
+        $agg = $this->db->select("
+            COALESCE(SUM(CASE WHEN jml_terima < jml_brg_kontrak THEN 1 ELSE 0 END),0) AS kurang_terima
+        ", false)->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->get()->row();
+        $kurangTerima = (int)($agg->kurang_terima ?? 0);
+
+        // Termin current minimal = 0 (kirim gudang), kontrak = 9 (kirim gudang)
+        $okTerminNow = $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $termin_ke])
+            ->update('tbl_termin', ['status' => '0']);
+        $okKontrak = $this->db->where('id_termin', $id_termin)
+            ->update('tbl_kontrak', ['st_kontrak' => '9']);
+        if (!$okTerminNow || !$okKontrak) {
+            return ['status' => false, 'message' => 'Gagal update status termin/kontrak'];
+        }
+
+        // Jika SEMUA item termin_ke ini sudah full → siapkan termin_ke+1 (tanpa clone/hapus)
+        if ($kurangTerima === 0) {
+            $next = $termin_ke + 1;
+
+            // Ada termin berikutnya? (PPK sudah input dari awal)
+            $cekNext = $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $next])->get('tbl_termin');
+            if ($cekNext->num_rows() > 0) {
+                // Pastikan jml_brg_kontrak di termin+1 TERISI (kalau 0/null, isi dari termin_ke=1)
+                $this->db->query("
+                UPDATE tbl_detail_termin d_next
+                JOIN tbl_detail_termin d1
+                  ON d1.id_termin = d_next.id_termin
+                 AND d1.kode_barang = d_next.kode_barang
+                 AND d1.termin_ke = 1
+                SET d_next.jml_brg_kontrak = COALESCE(NULLIF(d_next.jml_brg_kontrak,0), d1.jml_brg_kontrak)
+                WHERE d_next.id_termin = ?
+                  AND d_next.termin_ke = ?
+            ", [$id_termin, $next]);
+
+                // Init sisa termin+1 = jml_brg_kontrak (model normal)
+                $this->db->query("
+                UPDATE tbl_detail_termin
+                SET sisa = jml_brg_kontrak
+                WHERE id_termin = ?
+                  AND termin_ke = ?
+                  AND (sisa IS NULL OR sisa = 0)
+            ", [$id_termin, $next]);
+
+                // Termin berikutnya siap diinput
+                $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $next])
+                    ->update('tbl_termin', ['status' => '1']);
+            }
+        }
+
+        return ['status' => true, 'message' => 'Data berhasil diperbarui (mode normal)'];
+    }
+
+    public function seedKontrakNormalSemuaTermin($id_termin)
+    {
+        $rowFlag = $this->db->select('bertahap')->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->order_by('termin_ke', 'DESC')->limit(1)->get()->row();
+        $isBertahap = $rowFlag && strtolower($rowFlag->bertahap ?? 'no') === 'yes';
+        if ($isBertahap) return true;
+
+        $sql = "
+        UPDATE tbl_detail_termin d_next
+        JOIN tbl_detail_termin d_ref
+             ON d_ref.id_termin = d_next.id_termin
+            AND d_ref.kode_barang = d_next.kode_barang
+            AND d_ref.termin_ke = 1
+        SET
+            d_next.jml_brg_kontrak = CASE
+                WHEN d_next.jml_brg_kontrak IS NULL OR d_next.jml_brg_kontrak = 0
+                THEN d_ref.jml_brg_kontrak ELSE d_next.jml_brg_kontrak END,
+            d_next.sisa = CASE
+                WHEN (d_next.sisa IS NULL OR d_next.sisa = 0)
+                     AND (d_next.jml_terima IS NULL OR d_next.jml_terima = 0)
+                THEN d_ref.jml_brg_kontrak ELSE d_next.sisa END
+        WHERE d_next.id_termin = ?
+          AND d_next.termin_ke > 1
+    ";
+        return $this->db->query($sql, [$id_termin]);
+    }
+
+
+    // total terima lintas-termin_ke untuk 1 barang
+    public function getTotalTerimaAllTermin($id_termin, $kode_barang)
+    {
+        return (int) $this->db->select('COALESCE(SUM(jml_terima),0) AS total', false)
+            ->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('kode_barang', $kode_barang)
+            ->get()->row()->total;
+    }
+
+    // ambil maksimum termin_ke sekarang
+    public function getMaxTerminKe($id_termin)
+    {
+        $row = $this->db->select('COALESCE(MAX(termin_ke),0) AS mx', false)
+            ->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->get()->row();
+        return (int) ($row->mx ?? 0);
+    }
+
+    // cek apakah termin_ke tertentu sudah ada
+    public function existsTerminKe($id_termin, $termin_ke)
+    {
+        return $this->db->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->count_all_results('tbl_termin') > 0;
+    }
+
+    // buat termin_ke baru
+    public function createNextTermin($id_termin, $no_kontrak, $id_kontrak, $termin_ke_baru, $keterangan = 'Termin bertahap')
+    {
+        $data = [
+            'id_termin'  => $id_termin,
+            'no_kontrak' => $no_kontrak,
+            'id_kontrak' => $id_kontrak,
+            'jml_termin' => 1,                 // tetap 1 sesuai requirement
+            'termin_ke'  => $termin_ke_baru,
+            'keterangan' => $keterangan,
+            'status'     => 1,                 // siap diinput TPHP berikutnya
+            'bertahap'   => 'Yes'
+        ];
+        return $this->db->insert('tbl_termin', $data);
+    }
+
+    // clone semua detail barang dari termin_ke sumber ke termin_ke tujuan
+    public function cloneDetailTermin($id_termin, $termin_ke_sumber, $termin_ke_tujuan)
+    {
+        $rows = $this->db->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke_sumber)
+            ->get()->result();
+
+        if (!$rows) return true; // tidak apa-apa
+
+        $inserts = [];
+        foreach ($rows as $r) {
+            $inserts[] = [
+                'id_termin'       => $r->id_termin,
+                'no_kontrak'      => $r->no_kontrak,
+                'no_faktur'       => $r->no_faktur,
+                'kode_barang'     => $r->kode_barang,
+                'id_satuan'       => $r->id_satuan,
+                'jml_brg_kontrak' => $r->jml_brg_kontrak, // tetap total kontrak
+                'jml_terima'      => 0,                   // reset untuk termin_ke baru
+                'sisa'            => 0,                   // 0 (akan dihitung via SUM global)
+                'harga'           => $r->harga,
+                'termin_ke'       => $termin_ke_tujuan,
+                'tgl_terima'      => null,
+                'created_at'      => date('Y-m-d H:i:s'),
+                'created_by'      => $r->created_by
+            ];
+        }
+        if ($inserts) $this->db->insert_batch('tbl_detail_termin', $inserts);
+        return true;
+    }
+
+
+    public function updateDetailTerimaOnly($id_termin, $termin_ke, $kode_barang, $jml_terima_baru, $sisa, $tgl_terima)
+    {
+        return $this->db->where([
+            'id_termin' => $id_termin, 'termin_ke' => $termin_ke, 'kode_barang' => $kode_barang
+        ])->update('tbl_detail_termin', [
+            'jml_terima' => $jml_terima_baru,
+            'sisa' => $sisa,
+            'tgl_terima' => $tgl_terima
+        ]);
+    }
+
+    // Ambil 1 baris detail termin
+    public function getDetailTerminRow($id_termin, $termin_ke, $kode_barang)
+    {
+        return $this->db->select('jml_brg_kontrak, jml_terima, COALESCE(jml_terima_posted,0) AS jml_terima_posted')
+            ->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->where('kode_barang', $kode_barang)
+            ->get()->row();
+    }
+
+    // Update kedua angka kumulatif + meta
+    public function updateDetailTerimaDanPosted(
+        $id_termin,
+        $termin_ke,
+        $kode_barang,
+        $jml_terima_baru,
+        $jml_posted_baru,
+        $sisa,
+        $tgl_terima,
+        $user_id
+    ) {
+        return $this->db->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->where('kode_barang', $kode_barang)
+            ->update('tbl_detail_termin', [
+                'jml_terima'        => $jml_terima_baru,
+                'jml_terima_posted' => $jml_posted_baru,
+                'sisa'              => $sisa,
+                'tgl_terima'        => $tgl_terima,
+                'last_posted_at'    => date('Y-m-d H:i:s'),
+                'last_posted_by'    => $user_id
+            ]);
+    }
+
+    // Hitung masih ada item yang belum lunas / belum ter-post penuh
+    public function countBelumLunasAtauBelumPosted($id_termin, $termin_ke)
+    {
+        $row = $this->db->select('COUNT(*) AS n')->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->group_start()
+            ->where('jml_terima < jml_brg_kontrak')
+            ->or_where('jml_terima_posted < jml_terima')
+            ->group_end()
+            ->get()->row();
+
+        return (int) ($row->n ?? 0);
+    }
+
+
+    public function updateBarangMasukBertahapSingleTermin($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
+    {
+        $this->db->trans_start(); // transaksi aplikasi
+
+        $row = $this->db->select('jml_terima, jml_brg_kontrak, COALESCE(jml_terima_posted,0) AS jml_terima_posted')
+            ->from('tbl_detail_termin')
+            ->where(compact('id_termin', 'termin_ke', 'kode_barang'))
+            ->get()->row();
+
+        if (!$row) {
+            $this->db->trans_complete();
+            return ['status' => false, 'message' => 'Data tidak ditemukan'];
+        }
+
+        $jml_terima_lama   = (int)$row->jml_terima;
+        $jml_kontrak       = (int)$row->jml_brg_kontrak;
+        $jml_terima_baru   = $jml_terima_lama + (int)$jumlah_masuk;
+
+        if ($jml_terima_baru > $jml_kontrak) {
+            $this->db->trans_complete();
+            return ['status' => false, 'message' => 'Jumlah masuk melebihi jumlah kontrak'];
+        }
+
+        $sisa = $jml_kontrak - $jml_terima_baru;
+
+        $okDetail = $this->db->where(compact('id_termin', 'termin_ke', 'kode_barang'))
+            ->update('tbl_detail_termin', [
+                'jml_terima' => $jml_terima_baru,
+                'sisa'       => $sisa,
+                'tgl_terima' => $tgl_terima
+            ]);
+
+        // Kirim ke gudang dilakukan terpisah (lihat fungsi #2)
+        // Status kontrak & termin di-set ke kirim gudang (0) agar alur gudang lanjut
+        $okTermin  = $this->db->where(compact('id_termin', 'termin_ke'))
+            ->update('tbl_termin', ['status' => '0']); // 0 = kirim ke gudang
+        $okKontrak = $this->db->where('id_termin', $id_termin)
+            ->update('tbl_kontrak', ['st_kontrak' => '9']); // 9 = kirim ke gudang
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status() && $okDetail && $okTermin && $okKontrak) {
+            return ['status' => true, 'message' => 'Data diperbarui (bertahap), siap kirim gudang'];
+        }
+        return ['status' => false, 'message' => 'Gagal memperbarui data'];
+    }
+
 
     private function recalcStatusBerantai($id_termin)
     {
@@ -2054,6 +2594,15 @@ class Kontrak_model extends CI_Model
         ]);
     }
 
+    public function updateStatusTerminRetur($id_termin, $termin_ke)
+    {
+        $this->db->where('id_termin', $id_termin);
+        $this->db->where('termin_ke', $termin_ke);
+        $this->db->update('tbl_termin', [
+            'status' => '-1'
+        ]);
+    }
+
     public function simpanNoAdendum($no_adendum, $id_kontrak, $no_kontrak, $created_by)
     {
         $this->db->trans_strict(TRUE);
@@ -2094,6 +2643,12 @@ class Kontrak_model extends CI_Model
             $this->db->trans_complete();
             return ['ok' => false, 'msg' => 'No. adendum sudah ada.'];
         }
+
+        $this->db->where('id_kontrak', $id_kontrak)
+            ->where('is_active', 'yes')
+            ->update('tbl_adendum', [
+                'is_active'  => 'no'
+            ]);
 
         $this->db->insert('tbl_adendum', [
             'no_adendum' => $no_adendum,
@@ -2190,11 +2745,20 @@ class Kontrak_model extends CI_Model
 
     public function getTerminByFaktur($no_kontrak)
     {
-        $this->db->select('*');
-        $this->db->from('tbl_termin');
-        $this->db->where('no_kontrak', $no_kontrak);
-        $query = $this->db->get();
-        return $query->result_array();
+        $count = $this->db
+            ->where('no_kontrak', $no_kontrak)
+            ->count_all_results('tbl_kontrak');
+
+        $this->db->select('t.*');
+        $this->db->from('tbl_termin t');
+        $this->db->join('tbl_kontrak k', 'k.id_termin = t.id_termin');
+        $this->db->where('k.no_kontrak', $no_kontrak);
+
+        if ($count > 1) {
+            $this->db->where('k.is_active', 'yes');
+        }
+
+        return $this->db->get()->result_array();
     }
 
     public function getTerminKe($id_termin)

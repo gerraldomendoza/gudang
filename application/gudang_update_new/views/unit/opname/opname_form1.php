@@ -1,0 +1,688 @@
+    <?php $this->load->view("template/head.php") ?>
+    <style>
+        #modalStokOpname .modal-dialog {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        #modalStokOpname .modal-content {
+            height: 115vh;
+        }
+
+        #tabelStokOpname_wrapper {
+            overflow-x: auto;
+        }
+
+        #tabelStokOpname {
+            white-space: nowrap;
+            /* <-- Tidak wrap */
+            width: 100% !important;
+        }
+    </style>
+
+    <body>
+        <!-- Layout wrapper -->
+        <div class="layout-wrapper layout-content-navbar">
+            <div class="layout-container">
+                <!-- Menu -->
+                <?php $this->load->view("template/sidebar.php") ?>
+                <!-- / Menu -->
+                <div class="layout-page">
+                    <!-- Navbar -->
+                    <?php $this->load->view("template/navbar.php") ?>
+                    <div class="content-wrapper">
+                        <div class="container-xxl flex-grow-1 container-p-y">
+
+                            <!-- Basic Layout & Basic with Icons -->
+                            <div class="row">
+                                <!-- Basic Layout -->
+                                <div class="col-xxl">
+                                    <div class="card mb-4">
+                                        <div class="card-header d-flex align-items-center justify-content-between">
+                                            <h5 class="mb-0">Proses Opname Barang</h5>
+                                            <small class="text-muted float-end">
+                                                <div class="col-sm-10 offset-sm-2 text-danger" id="error_message"></div>
+                                            </small>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="col-sm-100">
+                                                <button class="btn btn-warning" onclick="aktifStokOpname()">
+                                                    <i class='bx bx-cog'></i>Mulai Stock Opname
+                                                </button>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-sm-100">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>No</th>
+                                                                    <th>Nama Pegawai</th>
+                                                                    <th>Tgl Mulai Opname</th>
+                                                                    <th>Tgl Selesai Opname</th>
+                                                                    <th>Aksi</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="prosesOpname">
+                                                                <tr>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal fade" id="modalDetailSesiOpname" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Detail Sesi Opname</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>No</th>
+                                                <th>Kode Barang</th>
+                                                <th>Nama Barang</th>
+                                                <th>Satuan</th>
+                                                <th>No Batch</th>
+                                                <th>Stok Sistem</th>
+                                                <th>Stok Fisik</th>
+                                                <th>Selisih</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyDetailSesiOpname"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal fade" id="modalStokOpname" tabindex="-1" aria-labelledby="modalStokOpnameLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-fullscreen">
+                            <div class="modal-content">
+                                <form id="form_edit_retur" enctype="multipart/form-data" method="post">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modalStokOpnameLabel">Stok Opname Gudang <td for="smallInput" class="form-label">
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row mb-3">
+                                            <div class="table-responsive text-nowarp">
+                                                <table id="tabelStokOpname" class="table table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>No</th>
+                                                            <th>Kode Barang</th>
+                                                            <th>Nama Barang</th>
+                                                            <th>Satuan</th>
+                                                            <th>Stok Sistem</th>
+                                                            <th>Stok Fisik</th>
+                                                            <th>Selisih</th>
+                                                            <th>No Batch</th>
+                                                            <th>Tgl Pengadaan</th>
+                                                            <th>No Kontrak</th>
+                                                            <th>Harga</th>
+                                                            <th>Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" onclick="selesaiOpname()" class="btn btn-warning" data-bs-dismiss="modal">Selesai Opname</button>
+                                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal" onclick="loadSesiOpname();">Close</button>
+                                        </div>
+                                    </div>
+
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal fade" id="modalViewBarang" tabindex="-1" aria-labelledby="modalViewBarangLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-xl">
+                            <div class="modal-content">
+                                <form id="form_opname_barang" enctype="multipart/form-data" method="post">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modalViewBarangLabel">Detail Stok <td for="smallInput" class="form-label">
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label for="kode_barang" class="form-label">Kode Barang</label>
+                                                <input type="text" class="form-control" id="kode_barang" name="kode_barang" readonly>
+                                                <input type="text" class="form-control" id="id_ses_opname" name="id_ses_opname" hidden>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="nama_barang" class="form-label">Nama Barang</label>
+                                                <input type="text" class="form-control" id="nama_barang" name="nama_barang" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="satuan" class="form-label">Satuan</label>
+                                                <input type="text" class="form-control" id="satuan" name="satuan" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="no_batch" class="form-label">No. Batch</label>
+                                                <input type="text" class="form-control" id="no_batch" name="no_batch" readonly>
+                                                <input type="text" hidden class="form-control" id="id_batch" name="id_batch" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="tgl_pengadaan" class="form-label">Tgl Pengadaan</label>
+                                                <input type="text" class="form-control" id="tgl_pengadaan" name="tgl_pengadaan" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="no_kontrak" class="form-label">No. Kontrak</label>
+                                                <input type="text" class="form-control" id="no_kontrak" name="no_kontrak" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="harga" class="form-label">Harga</label>
+                                                <input type="text" class="form-control" id="harga" name="harga" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="stok_batch" class="form-label">Stok Sistem</label>
+                                                <input type="text" class="form-control" id="stok_batch" name="stok_batch" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="selisih" class="form-label">Selisih</label>
+                                                <input type="text" class="form-control" id="selisih" name="selisih" readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="stok_fisik" class="form-label">Stok Fisik</label>
+                                                <input type="text" class="form-control" id="stok_fisik" name="stok_fisik">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-success" data-bs-dismiss="modal">Simpan</button>
+                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <?php if ($this->session->flashdata('error')) : ?>
+                        <div id="errorToast" class="bs-toast toast toast-placement-ex m-2 fade bg-danger top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                            <div class="toast-header">
+                                <i class="bx bxs-error-alt"> </i>
+                                <div class="me-auto fw-semibold"> Alert</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                            </div>
+                            <div class="toast-body"><?= $this->session->flashdata('error'); ?></div>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($this->session->flashdata('success')) : ?>
+                        <div id="successToast" class="bs-toast toast toast-placement-ex m-2 fade bg-success top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                            <div class="toast-header">
+                                <i class="bx bxs-check-square"></i>
+                                <div class="me-auto fw-semibold">Alert</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                            </div>
+                            <div class="toast-body"><?= $this->session->flashdata('success'); ?></div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div id="validasiToast" class="bs-toast toast toast-placement-ex m-2 fade bg-danger top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+                        <div class="toast-header">
+                            <i class="bx bxs-check-square"></i>
+                            <div class="me-auto fw-semibold">Alert</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body"></div>
+                    </div>
+
+
+                    <div id="loadingSpinner" style="display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.7); text-align: center; padding-top: 20%;">
+                        <div class="spinner-border text-success" role="status" style="width: 4rem; height: 4rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p id="spinnerText" class="mt-3">Mohon Tunggu...</p>
+                    </div>
+                    <script>
+                        // function lihatDetailOpname(id) {
+                        //     $('#tbodyDetailSesiOpname').html('<tr><td colspan="8" class="text-center">Memuat...</td></tr>');
+                        //     $.ajax({
+                        //         url: '<?php echo base_url('opname/getDetailSesiOpname/'); ?>' + id,
+                        //         type: 'GET',
+                        //         dataType: 'json',
+                        //         success: function(response) {
+                        //             if (response.status) {
+                        //                 let html = '';
+                        //                 response.data.forEach(function(item, index) {
+                        //                     html += `
+                        //                                     <tr>
+                        //                                         <td>${index + 1}</td>
+                        //                                         <td>${item.kode_barang}</td>
+                        //                                         <td>${item.nama_barang}</td>
+                        //                                         <td>${item.satuan}</td>
+                        //                                         <td>${item.no_batch}</td>
+                        //                                         <td>${item.stok_sistem}</td>
+                        //                                         <td>${item.stok_fisik}</td>
+                        //                                         <td>${item.selisih}</td>
+                        //                                     </tr>
+                        //                                 `;
+                        //                 });
+                        //                 $('#tbodyDetailSesiOpname').html(html);
+                        //             } else {
+                        //                 $('#tbodyDetailSesiOpname').html('<tr><td colspan="8" class="text-center">Data tidak ditemukan</td></tr>');
+                        //             }
+
+                        //             const modal = new bootstrap.Modal(document.getElementById('modalDetailSesiOpname'));
+                        //             modal.show();
+                        //         },
+                        //         error: function() {
+                        //             $('#tbodyDetailSesiOpname').html('<tr><td colspan="8" class="text-center text-danger">Gagal memuat data</td></tr>');
+                        //         }
+                        //     });
+                        // }
+
+                        $(document).ready(function() {
+                            loadSesiOpname();
+
+                            $('#form_opname_barang').on('submit', function(e) {
+                                e.preventDefault();
+
+                                $('#spinnerText').text('Memproses data...');
+                                $('#loadingSpinner').show();
+                                var formData = $(this).serialize();
+
+                                $.ajax({
+                                    url: '<?php echo base_url('opname/simpanStokOpname'); ?>',
+                                    type: 'POST',
+                                    data: formData,
+                                    dataType: 'json',
+                                    success: function(response) {
+                                        if (response.status === true) {
+                                            showToast('Stok opname tersimpan!', 'success');
+                                            $('#modalViewBarang').modal('hide');
+                                            tampilkanDataStokOpname();
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 500);
+
+                                        } else {
+                                            showToast('Gagal menyimpan data!', 'danger');
+                                            tampilkanDataStokOpname();
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 500);
+                                        }
+                                    },
+                                    error: function() {
+                                        showToast('Gagal menyimpan data!', 'danger');
+                                        tampilkanDataStokOpname();
+                                        setTimeout(function() {
+                                            $('#loadingSpinner').hide();
+                                        }, 500);
+                                    }
+                                });
+                            });
+                        });
+
+                        function loadSesiOpname() {
+                            $.ajax({
+                                url: "<?php echo base_url('opname/getSesiOpnameAjax'); ?>",
+                                type: "GET",
+                                dataType: "json",
+                                success: function(response) {
+                                    if (response.status) {
+                                        let rows = '';
+                                        response.data.forEach(function(item, index) {
+                                            const tombol = (item.tgl_selesai && item.tgl_selesai !== "0000-00-00 00:00:00") ?
+                                                `<button class="btn btn-info btn-sm" onclick="lihatDetailOpname(${item.id})">Lihat</button>` :
+                                                '';
+
+                                            rows += `
+                                                            <tr>
+                                                                <td>${index + 1}</td>
+                                                                <td>${item.nama_pegawai}</td>
+                                                                <td>${item.tgl_aktif}</td>
+                                                                <td>${item.tgl_selesai}</td>
+                                                                <td>${tombol}</td>
+                                                            </tr>
+                                                        `;
+                                        });
+                                        $('#prosesOpname').html(rows);
+                                    } else {
+                                        $('#prosesOpname').html('<tr><td colspan="5" class="text-center">Data tidak ditemukan</td></tr>');
+                                    }
+                                },
+                                error: function() {
+                                    $('#prosesOpname').html('<tr><td colspan="5" class="text-center text-danger">Gagal memuat data</td></tr>');
+                                }
+                            });
+                        }
+
+                        function showToast(message, type = 'success') {
+                            const toastEl = document.getElementById('validasiToast');
+                            const toastBody = toastEl.querySelector('.toast-body');
+
+                            toastEl.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info');
+
+                            toastEl.classList.add(`bg-${type}`);
+
+                            toastBody.textContent = message;
+
+                            const toast = new bootstrap.Toast(toastEl);
+                            toast.show();
+                        }
+
+                        function lihatDetailOpname(id) {
+                            const url = '<?php echo base_url('opname/getDetailSesiOpname/'); ?>' + id;
+
+                            $.ajax({
+                                url: url,
+                                type: 'GET',
+                                dataType: 'json',
+                                success: function(response) {
+                                    console.log(response);
+
+                                    let data = response.data ? response.data : response;
+                                    let html = '';
+                                    let no = 1;
+
+                                    $.each(data, function(index, item) {
+                                        html += `
+                                                    <tr>
+                                                        <td>${no++}</td>
+                                                        <td>${item.kode_barang ?? '-'}</td>
+                                                        <td>${item.nama_barang ?? '-'}</td>
+                                                        <td>${item.satuan ?? '-'}</td>
+                                                        <td>${item.no_batch ?? '-'}</td>
+                                                        <td>${item.stok_sistem ?? 0}</td>
+                                                        <td>${item.stok_fisik ?? 0}</td>
+                                                        <td>${item.selisih ?? 0}</td>
+                                                    </tr>
+                                                `;
+                                    });
+
+                                    $('#tbodyDetailSesiOpname').html(html);
+
+                                    if ($.fn.DataTable.isDataTable('#tabelDetailSesiOpname')) {
+                                        $('#tabelDetailSesiOpname').DataTable().destroy();
+                                    }
+                                    $('#tabelDetailSesiOpname').DataTable();
+
+                                    const modal = new bootstrap.Modal(document.getElementById('modalDetailSesiOpname'));
+                                    modal.show();
+                                },
+                                error: function() {
+                                    showToast('Gagal mengambil detail opname!', 'danger');
+                                }
+                            });
+                        }
+
+
+                        function tampilkanDataStokOpname() {
+                            $.ajax({
+                                url: '<?php echo base_url('opname/viewStokOpname'); ?>',
+                                type: 'GET',
+                                dataType: 'json',
+                                success: function(data) {
+                                    var table = $('#tabelStokOpname').DataTable();
+                                    table.clear().draw();
+
+                                    $.each(data.data_barang, function(index, item) {
+                                        var subtotal = item.stok_batch * item.harga;
+                                        var formattedSubtotal = subtotal ? subtotal.toLocaleString('id-ID', {
+                                            style: 'currency',
+                                            currency: 'IDR'
+                                        }) : '-';
+
+                                        var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
+                                        var idBatch = item.id_batch ? item.id_batch.trim() : '';
+                                        var action = `<button type="button" title="Lihat barang" class="btn btn-primary" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')"><i class='bx bx-right-arrow-alt'></i></button>`;
+
+                                        table.row.add([
+                                            index + 1,
+                                            `<strong>${item.kode_barang}</strong><input type="hidden" name="id_ses_opname[]" value="${data.data_opname[0].id}">`,
+                                            item.nama_barang,
+                                            item.satuan,
+                                            item.stok_batch,
+                                            item.stok_fisik,
+                                            item.selisih,
+                                            item.no_batch,
+                                            item.tgl_pengadaan,
+                                            item.no_kontrak,
+                                            item.harga,
+                                            action
+                                        ]).draw(false);
+                                    });
+
+                                    // const modalElement = document.getElementById('modalStokOpname');
+                                    // const modal = new bootstrap.Modal(modalElement, {
+                                    //     backdrop: 'static',
+                                    //     keyboard: false
+                                    // });
+                                    // modal.show();
+                                    $('#modalStokOpname').modal('show');
+
+                                    $('#tabelStokOpname').DataTable().columns.adjust().draw();
+                                },
+                                complete: function() {
+                                    showToast('Menampilkan data stok opname!', 'success');
+                                },
+                                error: function() {
+                                    showToast('Gagal mengambil data opname!', 'danger');
+                                }
+                            });
+                        }
+
+                        function aktifStokOpname() {
+                            $('#spinnerText').text('Memulai proses opname...');
+                            $('#loadingSpinner').show();
+                            $.ajax({
+                                url: '<?php echo base_url('opname/insertSesiOpname'); ?>',
+                                type: 'POST',
+                                dataType: 'json',
+                                success: function(response) {
+                                    if (response.status === 'success' || response.status === 'exists') {
+                                        setTimeout(function() {
+                                            $('#loadingSpinner').hide();
+                                        }, 1000);
+                                    } else {
+                                        setTimeout(function() {
+                                            $('#loadingSpinner').hide();
+                                        }, 1000);
+                                        showToast('Gagal mengaktifkan sesi opname!', 'danger');
+                                        return;
+                                    }
+
+                                    $.ajax({
+                                        url: '<?php echo base_url('opname/viewStokOpname'); ?>',
+                                        type: 'GET',
+                                        dataType: "JSON",
+                                        success: function(data) {
+                                            var table = $('#tabelStokOpname').DataTable();
+                                            table.clear().draw();
+
+                                            $.each(data.data_barang, function(index, item) {
+                                                var subtotal = item.stok_batch * item.harga;
+                                                var formattedSubtotal = subtotal ? subtotal.toLocaleString('id-ID', {
+                                                    style: 'currency',
+                                                    currency: 'IDR'
+                                                }) : '-';
+                                                var kodeBarang = item.kode_barang ? item.kode_barang.trim() : '';
+                                                var idBatch = item.id_batch ? item.id_batch.trim() : '';
+                                                var action = `<button type="button" title="Lihat barang" class="btn btn-primary" onclick="viewBarangOpname('${kodeBarang}','${idBatch}')"><i class='bx bx-right-arrow-alt'></i></button>`;
+
+                                                table.row.add([
+                                                    index + 1,
+                                                    `<strong>${item.kode_barang}</strong><input type="hidden" name="id_ses_opname[]" value="${data.data_opname[0].id}">`,
+                                                    item.nama_barang,
+                                                    item.satuan,
+                                                    item.stok_batch,
+                                                    item.stok_fisik,
+                                                    item.selisih,
+                                                    item.no_batch,
+                                                    item.tgl_pengadaan,
+                                                    item.no_kontrak,
+                                                    item.harga,
+                                                    action
+                                                ]).draw(false);
+                                            });
+
+                                            // const modalElement = document.getElementById('modalStokOpname');
+                                            // const modal = new bootstrap.Modal(modalElement, {
+                                            //     backdrop: 'static',
+                                            //     keyboard: false
+                                            // });
+                                            // modal.show();
+                                            $('#modalStokOpname').modal('show');
+
+                                            $('#tabelStokOpname').DataTable().columns.adjust().draw();
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 1000);
+                                        },
+                                        complete: function() {
+                                            setTimeout(function() {
+                                                $('#loadingSpinner').hide();
+                                            }, 1000);
+                                        }
+                                    });
+                                },
+                                error: function() {
+                                    showToast('Terjadi Kesalahan Server!', 'danger');
+                                    setTimeout(function() {
+                                        $('#loadingSpinner').hide();
+                                    }, 1000);
+                                }
+                            });
+                        }
+
+                        function selesaiOpname() {
+                            $('#spinnerText').text('Menyelesaikan proses opname...');
+                            $('#loadingSpinner').show();
+                            $.ajax({
+                                url: '<?php echo base_url('opname/selesaiOpname'); ?>',
+                                type: 'POST',
+                                dataType: 'json',
+                                success: function(response) {
+                                    if (response.status === 'success') {
+                                        setTimeout(function() {
+                                            $('#loadingSpinner').hide();
+                                        }, 1000);
+                                        loadSesiOpname();
+                                        showToast('Sesi opname berhasil diselesaikan!', 'success');
+                                    } else {
+                                        showToast('Gagal menyelesaikan opname!', 'danger');
+                                    }
+
+                                },
+                                error: function() {
+                                    showToast('Terjadi kesalahan server!', 'danger');
+                                    $('#loadingSpinner').hide();
+                                }
+                            });
+                        }
+
+                        function viewBarangOpname(kode_barang, id_batch) {
+                            var url = '<?php echo base_url('opname/viewBarangOpname/'); ?>' + kode_barang + '/' + id_batch;
+
+                            $.ajax({
+                                url: url,
+                                type: 'GET',
+                                dataType: "JSON",
+                                success: function(data) {
+                                    const barang = data.data_barang;
+                                    const sesi = data.data_opname.length > 0 ? data.data_opname[0] : {};
+
+                                    $('#kode_barang').val(barang.kode_barang || '');
+                                    $('#nama_barang').val(barang.nama_barang || '');
+                                    $('#satuan').val(barang.satuan || '');
+                                    $('#stok_batch').val(barang.stok_batch || '');
+                                    $('#selisih').val(barang.selisih || '');
+                                    $('#id_batch').val(barang.id_batch || '');
+                                    $('#no_batch').val(barang.no_batch || '');
+                                    $('#tgl_pengadaan').val(barang.tgl_pengadaan || '');
+                                    $('#no_kontrak').val(barang.no_kontrak || '');
+                                    $('#harga').val(barang.harga || '');
+
+                                    $('#id_ses_opname').val(sesi.id || '');
+
+                                    // const modalElement = document.getElementById('modalViewBarang');
+                                    // const modal = new bootstrap.Modal(modalElement, {
+                                    //     backdrop: 'static',
+                                    //     keyboard: false
+                                    // });
+                                    // modal.show();
+
+                                    $('#modalViewBarang').modal('show');
+                                },
+                                error: function(xhr) {
+                                    showToast('Gagal mengambil data barang!', 'danger');
+                                }
+                            });
+                        }
+
+
+                        var prosesOpname = [];
+
+                        function updateStokReal(id_batch) {
+                            var stok_batch = parseFloat($('#stok_batch_' + id_batch).val());
+                            var selisih = parseFloat($('#selisih_' + id_batch).val());
+                            var harga = parseFloat($('#harga_' + id_batch).val());
+
+                            if (isNaN(selisih)) {
+                                selisih = 0;
+                            }
+
+                            var stok_real = stok_batch + selisih;
+                            var harga_total = harga * stok_real;
+
+                            $('#stok_real_' + id_batch).val(stok_real);
+                            $('#stok_real_span_' + id_batch).text(stok_real);
+                            $('#harga_span_' + id_batch).text(harga_total);
+                        }
+
+                        function prosesStokOpname(id_batch) {
+                            var tgl_opname = $('#tgl_opname').val();
+                            var kode_barang = $('#kode_barang_' + id_batch).val();
+                            var stok_batch = $('#stok_batch_' + id_batch).val();
+                            var selisih = $('#selisih_' + id_batch).val();
+                            var stok_real = $('#stok_real_' + id_batch).val();
+                            var harga = $('#harga_' + id_batch).val();
+
+                            prosesOpname.push({
+                                id_batch: id_batch,
+                                tgl_opname: tgl_opname,
+                                kode_barang: kode_barang,
+                                stok_batch: stok_batch,
+                                selisih: selisih,
+                                stok_real: stok_real
+                            });
+
+                            console.log(prosesOpname);
+                            alert('Data berhasil disimpan.');
+                        }
+
+                        function kirimFormulir() {
+                            var inputKeranjang = document.createElement('input');
+                            inputKeranjang.setAttribute('type', 'hidden');
+                            inputKeranjang.setAttribute('name', 'prosesOpname');
+                            inputKeranjang.setAttribute('value', JSON.stringify(prosesOpname));
+                            document.getElementById('form_opname_proses').appendChild(inputKeranjang);
+
+                            document.getElementById('form_opname_proses').submit();
+                        }
+                        var today = new Date();
+
+                        var date = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
+
+                        document.getElementById("tgl_opname").value = date;
+                        document.getElementById("tgl_opname_cetak").value = date;
+                    </script>
+    </body>
+
+    <?php $this->load->view("template/footer.php") ?>

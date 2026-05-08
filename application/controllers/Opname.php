@@ -533,7 +533,8 @@ class Opname extends CI_Controller
                 'kode_barang' => $kode_barang,
                 'stok_batch' => $stok_batch,
                 'jml_masuk' => $selisih_masuk,
-                'jml_pengeluaran' => $selisih_keluar
+                'jml_pengeluaran' => $selisih_keluar,
+                'sisa' => $stok_fisik,
             ]);
 
             $itemsUpdated++;

@@ -162,7 +162,7 @@ class Pengeluaran extends CI_Controller
             $unit_asal = $cd['unit_asal'];
             $id_pengeluaran = $cd['id_pengeluaran'];
 
-            $data_stok_unit = $this->pengeluaran_model->get_barang_unit($kode_barang, $id_user);
+            $data_stok_unit = $this->pengeluaran_model->get_barang_unit($kode_barang, $id_unit);
 
             // $query_str = $this->db->last_query();
             // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
@@ -585,6 +585,12 @@ class Pengeluaran extends CI_Controller
 
     public function proses_pengeluaran()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == '9') {
+            $this->session->set_flashdata('error', 'Anda tidak memiliki akses untuk melakukan pengeluaran.');
+            redirect('pengeluaran/index');
+            return;
+        }
         $id_permintaan = $this->input->post('id_permintaan');
         // $id_pn_unit = $this->input->post('id_pn_unit');
         // $id_pengeluaran = $this->input->post('id_pengeluaran');
@@ -629,6 +635,12 @@ class Pengeluaran extends CI_Controller
             redirect('pengeluaran/proses/' . $id_permintaan . '/' . $user_id);
             return;
         }
+
+        // if ($statPermintaan == '4') {
+        //     $this->session->set_flashdata('error', 'Tidak dapat memproses pengeluaran. Permintaan sudah ditolak.');
+        //     redirect('pengeluaran/proses/' . $id_permintaan . '/' . $user_id);
+        //     return;
+        // }
 
         if ($statPermintaan == '0') {
             foreach ($keranjang_pengeluaran as $itemBef) {

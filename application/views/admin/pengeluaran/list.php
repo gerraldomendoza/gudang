@@ -295,6 +295,8 @@
                     <div class="toast-body"></div>
                 </div>
                 <script>
+                    $role_spi = '<?= $this->session->userdata('id_akses'); ?>';
+
                     function showWarningToast(message) {
                         if (!message) return;
                         var warningToast = $('#warningToast');
@@ -429,6 +431,7 @@
                         }
 
                         function columnsFor(tabKey) {
+                            let role_spi = '<?= $this->session->userdata('id_akses'); ?>';
                             if (tabKey === 'belum') {
                                 return [
                                     colIndex(),
@@ -447,10 +450,15 @@
                                         data: null,
                                         orderable: false,
                                         searchable: false,
-                                        render: (d, t, r) =>
-                                            `<a class="bx-flashing-hover" href="${BASE}pengeluaran/proses/${r.id_permintaan}/${r.id_unit}">
-                                                <span class="badge bg-primary">Proses</span>
-                                             </a>`
+                                        render: (d, t, r) => `
+                                        <a class="bx-flashing-hover" href="${BASE}pengeluaran/proses/${r.id_permintaan}/${r.id_unit}">
+                                            ${
+                                                role_spi == 9
+                                                ? `<i class="fa fa-eye text-primary"></i>`
+                                                : `<span class="badge bg-primary">Proses</span>`
+                                            }
+                                        </a>
+                                    `
                                     }
                                 ];
                             }
@@ -520,7 +528,7 @@
                                         data: 'tgl_pengeluaran'
                                     },
                                     {
-                                        data: 'unit_asal'
+                                        data: 'nama_unit'
                                     },
                                     {
                                         data: null,

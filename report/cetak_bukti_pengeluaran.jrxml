@@ -76,6 +76,7 @@ ORDER BY
 	<parameter name="nama_asmen" class="java.lang.String"/>
 	<parameter name="nip" class="java.lang.String"/>
 	<parameter name="kepala_unit" class="java.lang.String"/>
+	<parameter name="nama_unit" class="java.lang.String"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
     `tbl_detail_pengeluaran`.`kode_barang`
@@ -140,7 +141,7 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="129" splitType="Stretch">
+		<band height="137" splitType="Stretch">
 			<staticText>
 				<reportElement x="80" y="0" width="399" height="20" uuid="744fc3f6-84ce-4c05-8fb9-32b6adcfd382"/>
 				<textElement textAlignment="Center">
@@ -193,13 +194,6 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 				</textElement>
 				<text><![CDATA[Unit Tujuan]]></text>
 			</staticText>
-			<textField>
-				<reportElement x="132" y="100" width="418" height="16" uuid="6ca0879a-4617-43f1-8d62-a32a35689a8a"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Verdana" size="10"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{unit_asal}]]></textFieldExpression>
-			</textField>
 			<staticText>
 				<reportElement x="125" y="68" width="16" height="16" uuid="ca25d98b-32c2-4027-917f-d31ac9d6e118"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
@@ -234,6 +228,13 @@ GROUP BY `tbl_detail_pengeluaran`.`kode_barang`, `tbl_detail_pengeluaran`.`id_pe
 					<font fontName="Verdana"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{id_pengeluaran}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement mode="Transparent" x="132" y="96" width="418" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="ce6354cd-58e2-45db-8b14-5ad0b0cd7591"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="Verdana" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{nama_unit}]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>

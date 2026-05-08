@@ -223,10 +223,12 @@
                   data: 'no_kontrak'
                 },
                 {
-                  data: 'tgl_kontrak_range'
+                  data: 'tgl_kontrak_range',
+                  orderable: false
                 },
                 {
-                  data: 'keterangan'
+                  data: 'keterangan',
+                  orderable: false
                 },
                 {
                   data: 'termin_ke'
@@ -453,6 +455,100 @@
                   showToast('Data tidak ditemukan.', 'danger');
                   return;
                 }
+
+                $('#formPenerimaanGudang')[0].reset();
+                $('#modalPenerimaanGudang').modal('show');
+
+                const currentDate = new Date().toISOString().split('T')[0];
+                $('#tgl_barang_terima').val(currentDate);
+
+                $('#no_faktur').val(response.kontrak.no_faktur || '');
+                $('#no_kontrak').val(response.kontrak.no_kontrak || '');
+                $('#id_kontrakProses').val(response.kontrak.id_kontrak || id);
+                $('#no_batch').val(response.no_batch || '');
+                $('#id_pengadaan').val(response.id_pengadaan || '');
+                $('#id_termin').val(response.kontrak.id_termin || '');
+                if (response.barang_penerimaan && response.barang_penerimaan.length) {
+                  $('#termin_ke').val(response.barang_penerimaan[0].termin_ke || termin_ke);
+                } else {
+                  $('#termin_ke').val(termin_ke);
+                }
+
+                const nf = new Intl.NumberFormat('id-ID');
+                $('#tableDetailBarang tbody').empty();
+
+                if (!response.barang_penerimaan || !response.barang_penerimaan.length) {
+                  $('#tableDetailBarang tbody').append(
+                    '<tr><td colspan="9" class="text-center text-muted">Tidak ada data barang untuk termin ini.</td></tr>'
+                  );
+                  return;
+                }
+
+                $.each(response.barang_penerimaan, function(index, item) {
+                  const jmlTerima = Number(item.jml_terima) || 0;
+                  const harga = Number(item.harga) || 0;
+                  if (jmlTerima <= 0) return;
+
+                  const tglRaw = item.tgl_terima || currentDate;
+                  const tglView = tglRaw.split('-').reverse().join('-');
+
+                  const subtotal = jmlTerima * harga;
+
+                  const row = `
+                              <tr>
+                                <td>${index + 1}</td>
+                                <td>${item.kode_barang}<input type="hidden" name="kode_barang[]" value="${item.kode_barang}"></td>
+                                <td>${item.nama_barang || ''}</td>
+                                <td>${item.satuan || ''}</td>
+                                <td>${response.no_batch || ''}</td>
+                                <td>${tglView}</td>
+                                <td>${nf.format(harga)}<input type="hidden" name="harga[]" value="${harga}"></td>
+                                <td>${nf.format(subtotal)}</td>
+                                <td>${nf.format(jmlTerima)}<input type="hidden" name="jml_pengadaan[]" value="${jmlTerima}"></td>
+                              </tr>
+                            `;
+                  $('#tableDetailBarang tbody').append(row);
+                });
+              })
+              .fail(function() {
+                showToast('Gagal mengambil data dari server.', 'danger');
+              })
+              .always(function() {
+                Loading.btn(btn, false);
+                Loading.unblock('#cardPenerimaanGudang', blkId);
+              });
+          }
+
+
+          function lihatPenerimaanGudang(btn, id, termin_ke) {
+            Loading.btn(btn, true, {
+              text: 'Memuat...',
+              size: 'sm',
+              keepWidth: true
+            });
+            const blkId = Loading.block('#cardPenerimaanGudang', {
+              text: 'Mengambil data penerimaan...'
+            });
+
+            daftarBarangMasuk = [];
+            $('#tableDetailBarang tbody').empty();
+
+            $.ajax({
+                url: '<?= base_url("penerimaan/viewPenerimaanBarang") ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                  id: id,
+                  termin_ke: termin_ke
+                }
+              })
+              .done(function(response) {
+                if (!response || !response.kontrak) {
+                  showToast('Data tidak ditemukan.', 'danger');
+                  return;
+                }
+                $('#btnBarangMasukGudang').hide();
+                $('#btnBarangMasukGudang').prop('disabled', true);
 
                 $('#formPenerimaanGudang')[0].reset();
                 $('#modalPenerimaanGudang').modal('show');

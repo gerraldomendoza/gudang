@@ -12,7 +12,7 @@ class Penerimaan_model extends CI_Model
     }
 
     var $table = 'tbl_kontrak';
-    var $column_order = ['id_tbl_termin', 'tbl_termin.no_kontrak', 'termin_ke', null];
+    var $column_order = ['id_tbl_termin', 'tbl_termin.no_kontrak', null, null, 'tbl_termin.termin_ke', null];
     var $column_search = ['tbl_termin.no_kontrak'];
     var $order = ['id_tbl_termin' => 'desc'];
 
@@ -250,7 +250,8 @@ class Penerimaan_model extends CI_Model
                t.no_batch, t.id_trans AS id';
 
         $dataQuery = (clone $filtered)->select($select)
-            ->order_by($orderByCol, $orderDir);
+            ->order_by('t.tgl_trans', 'DESC')
+            ->order_by('t.id', 'DESC');
 
         // Hanya pasang LIMIT/OFFSET jika length != -1
         if ($length !== -1) {
@@ -277,7 +278,8 @@ class Penerimaan_model extends CI_Model
 
             // Stok awal/akhir (logika seperti kodenya)
             if ((int)$r->jml_masuk > 0) {
-                $stok_awal  = 0;
+                // $stok_awal  = 0;
+                $stok_awal  = (int)$r->stok_awal;
                 $stok_akhir = $stok_awal + (int)$r->jml_masuk - (int)$r->jml_pengeluaran;
             } else {
                 $stok_awal  = (int)$r->stok_awal;
@@ -315,13 +317,42 @@ class Penerimaan_model extends CI_Model
         return $query->row();
     }
 
-    public function updateStatusKontrak($no_faktur, $st_kontrak)
-    {
-        $this->db->where('no_faktur', $no_faktur);
-        $this->db->update('tbl_kontrak', [
-            'st_kontrak' => $st_kontrak
-        ]);
-    }
+    // public function updateStatusKontrak($no_faktur, $id_termin, $termin_ke)
+    // {
+    //     $this->db->select('jml_terima, jml_brg_kontrak');
+    //     $this->db->where('id_termin', $id_termin);
+    //     $this->db->where('termin_ke', $termin_ke);
+    //     $query = $this->db->get('tbl_detail_termin');
+
+    //     $jumlahTermin = $this->db->where('id_termin', $id_termin)->count_all_results('tbl_termin');
+    //     if ($jumlahTermin <= 1) {
+    //         $row = $query->row();
+    //         $jml_terima = (int) $row->jml_terima;
+    //         $jml_kontrak     = (int) $row->jml_brg_kontrak;
+    //         $sisa = (int)($jml_kontrak - $jml_terima);
+
+    //         if ($sisa <= 0) {
+    //             $st_kontrak = 0;
+    //         } else {
+    //             $st_kontrak = 8;
+    //         }
+    //     } else {
+    //         $row = $query->row();
+    //         $jml_terima = (int) $row->jml_terima;
+    //         $jml_kontrak     = (int) $row->jml_brg_kontrak;
+    //         $sisa = (int)($jml_kontrak - $jml_terima);
+
+    //         if ($sisa <= 0) {
+    //             $st_kontrak = 0;
+    //         } else {
+    //             $st_kontrak = 8;
+    //         }
+    //     }
+    //     $this->db->where('no_faktur', $no_faktur);
+    //     $this->db->update('tbl_kontrak', [
+    //         'st_kontrak' => $st_kontrak
+    //     ]);
+    // }
 
     public function updateStatusKontrakRetur($no_faktur, $st_kontrak)
     {
@@ -331,14 +362,215 @@ class Penerimaan_model extends CI_Model
         ]);
     }
 
+    // public function updateStatusTermin($id_termin, $termin_ke)
+    // {
+    //     $this->db->select('jml_terima, jml_brg_kontrak');
+    //     $this->db->where('id_termin', $id_termin);
+    //     $this->db->where('termin_ke', $termin_ke);
+    //     $query = $this->db->get('tbl_detail_termin');
+
+    //     $jumlahTermin = $this->db->where('id_termin', $id_termin)->count_all_results('tbl_termin');
+
+    //     if ($jumlahTermin <= 1) {
+    //         $row = $query->row();
+
+    //         $jml_terima = (int) $row->jml_terima;
+    //         $jml_kontrak     = (int) $row->jml_brg_kontrak;
+    //         $sisa = (int)($jml_kontrak - $jml_terima);
+
+    //         if ($sisa <= 0) {
+    //             $status = 2;
+    //         } else {
+    //             $status = 1;
+    //         }
+    //     } else {
+    //         $status = 2;
+    //     }
+    //     $this->db->where('id_termin', $id_termin);
+    //     $this->db->where('termin_ke', $termin_ke);
+    //     $this->db->update('tbl_termin', [
+    //         'status' => $status
+    //     ]);
+    // }
+
     public function updateStatusTermin($id_termin, $termin_ke)
     {
-        $this->db->where('id_termin', $id_termin);
-        $this->db->where('termin_ke', $termin_ke);
-        $this->db->update('tbl_termin', [
-            'status' => 2
-        ]);
+        // cek mode
+        $rowFlag = $this->db->select('bertahap')->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->order_by('termin_ke', 'DESC')->limit(1)->get()->row();
+        $isBertahap = $rowFlag && strtolower($rowFlag->bertahap ?? 'no') === 'yes';
+
+        if ($isBertahap) {
+            // --- MODE BERTAHAP (tetap seperti sebelumnya): termin selesai jika delta=0
+            $agg = $this->db->select("
+            COALESCE(SUM(CASE WHEN COALESCE(jml_terima_posted,0) < jml_terima THEN 1 ELSE 0 END), 0) AS kurang_posted
+        ", false)->from('tbl_detail_termin')
+                ->where('id_termin', $id_termin)
+                ->where('termin_ke', $termin_ke)
+                ->get()->row();
+
+            $kurangPosted = (int)($agg->kurang_posted ?? 0);
+            $status = ($kurangPosted > 0) ? 0 : 2; // 0 kirim gudang, 2 selesai
+
+        } else {
+            // --- MODE NORMAL:
+            // Penentuan status per-termin *hanya* dari progress gudang pada termin ini:
+            // - Belum ada terima  -> 1 (TPHP)
+            // - Ada terima & masih ada delta (posted < terima) -> 0 (kirim gudang)
+            // - Semua yang diterima sudah dipost -> 2 (selesai), walau "kurang" dibanding rencana per-termin
+            $agg = $this->db->select("
+            SUM(jml_terima)                            AS terima_qty,
+            SUM(COALESCE(jml_terima_posted,0))         AS posted_qty
+        ", false)->from('tbl_detail_termin')
+                ->where('id_termin', $id_termin)
+                ->where('termin_ke', $termin_ke)
+                ->get()->row();
+
+            $terima = (int)($agg->terima_qty ?? 0);
+            $posted = (int)($agg->posted_qty ?? 0);
+
+            if ($terima <= 0) {
+                $status = 1; // belum ada TPHP
+            } elseif ($posted < $terima) {
+                $status = 0; // sudah kirim gudang tapi belum selesai dipost
+            } else {
+                $status = 2; // gudang selesai mempost termin ini
+            }
+        }
+
+        $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $termin_ke])
+            ->update('tbl_termin', ['status' => $status]);
     }
+
+
+    public function updateStatusKontrak($no_faktur, $id_termin)
+    {
+        // Short-circuit: bila semua termin selesai (≠0 & ≠1) maka kontrak = 0
+        $unfinished = (int) ($this->db->select('COUNT(*) AS n')
+            ->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->where_in('status', [0, 1])
+            ->get()->row()->n ?? 0);
+        if ($unfinished === 0) {
+            $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => 0]);
+            return;
+        }
+
+        // cek mode
+        $rowFlag = $this->db->select('bertahap')->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->order_by('termin_ke', 'DESC')->limit(1)->get()->row();
+        $isBertahap = $rowFlag && strtolower($rowFlag->bertahap ?? 'no') === 'yes';
+
+        if ($isBertahap) {
+            // --- BERTAHAP: target MAX, kontrak 9 jika masih delta; 8 jika masih sisa; 0 bila tuntas
+            $qKurangTerima = $this->db->query("
+            SELECT COUNT(*) AS n FROM (
+              SELECT kode_barang,
+                     MAX(jml_brg_kontrak) AS kontrak_qty,
+                     SUM(jml_terima)      AS terima_qty
+              FROM tbl_detail_termin
+              WHERE id_termin = ?
+              GROUP BY kode_barang
+            ) x WHERE x.terima_qty < x.kontrak_qty
+        ", [$id_termin])->row();
+            $kurangTerimaAll = (int)($qKurangTerima->n ?? 0);
+
+            $qKurangPosted = $this->db->query("
+            SELECT COUNT(*) AS n FROM (
+              SELECT kode_barang,
+                     SUM(COALESCE(jml_terima_posted,0)) AS posted_qty,
+                     SUM(jml_terima)                    AS terima_qty
+              FROM tbl_detail_termin
+              WHERE id_termin = ?
+              GROUP BY kode_barang
+            ) y WHERE y.posted_qty < y.terima_qty
+        ", [$id_termin])->row();
+            $kurangPostedAll = (int)($qKurangPosted->n ?? 0);
+
+            $st = 0;
+            if ($kurangPostedAll > 0)      $st = 9;
+            elseif ($kurangTerimaAll > 0)  $st = 8;
+
+            $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st]);
+        } else {
+            // --- NORMAL: target SUM lintas-termin (bukan MAX)
+            $qKurangTerima = $this->db->query("
+            SELECT COUNT(*) AS n FROM (
+              SELECT kode_barang,
+                     SUM(jml_brg_kontrak) AS kontrak_qty,  -- <== bedanya di sini: SUM
+                     SUM(jml_terima)      AS terima_qty
+              FROM tbl_detail_termin
+              WHERE id_termin = ?
+              GROUP BY kode_barang
+            ) x WHERE x.terima_qty < x.kontrak_qty
+        ", [$id_termin])->row();
+
+            $kurangTerimaAll = (int)($qKurangTerima->n ?? 0);
+            $st = ($kurangTerimaAll > 0) ? 8 : 0;
+
+            $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st]);
+        }
+    }
+
+
+    public function isBertahap($id_termin)
+    {
+        $row = $this->db->select('bertahap')->from('tbl_termin')
+            ->where('id_termin', $id_termin)
+            ->order_by('termin_ke', 'DESC')->limit(1)->get()->row();
+        return $row && strtolower($row->bertahap ?? 'no') === 'yes';
+    }
+
+    // Termin selesai jika SEMUA item: jml_terima == jml_brg_kontrak DAN jml_terima_posted == jml_terima
+    public function updateStatusTermin_v2($id_termin, $termin_ke)
+    {
+        $row = $this->db->select("
+        SUM(CASE WHEN jml_terima < jml_brg_kontrak THEN 1 ELSE 0 END) AS kurang_terima,
+        SUM(CASE WHEN COALESCE(jml_terima_posted,0) < jml_terima THEN 1 ELSE 0 END) AS kurang_posted
+    ", false)->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->get()->row();
+
+        $kurang_terima  = (int)($row->kurang_terima ?? 0);
+        $kurang_posted  = (int)($row->kurang_posted ?? 0);
+
+        $status = ($kurang_terima === 0 && $kurang_posted === 0) ? 2 : 0; // 2=selesai, 0=kirim gudang
+        $this->db->where('id_termin', $id_termin)->where('termin_ke', $termin_ke)
+            ->update('tbl_termin', ['status' => $status]);
+    }
+
+    // Kontrak (per faktur) selesai jika SEMUA termin item-nya sudah posted penuh
+    public function updateStatusKontrak_v2($no_faktur, $id_termin)
+    {
+        // Cari semua termin_ke yang terkait id_termin ini
+        $termins = $this->db->select('termin_ke')->from('tbl_termin')
+            ->where('id_termin', $id_termin)->get()->result_array();
+        if (!$termins) return;
+
+        $unfinished = 0;
+        foreach ($termins as $t) {
+            $row = $this->db->select("
+            SUM(CASE WHEN jml_terima < jml_brg_kontrak THEN 1 ELSE 0 END) AS kurang_terima,
+            SUM(CASE WHEN COALESCE(jml_terima_posted,0) < jml_terima THEN 1 ELSE 0 END) AS kurang_posted
+        ", false)->from('tbl_detail_termin')
+                ->where('id_termin', $id_termin)
+                ->where('termin_ke', (int)$t['termin_ke'])
+                ->get()->row();
+
+            if ((int)$row->kurang_terima > 0 || (int)$row->kurang_posted > 0) {
+                $unfinished++;
+                break;
+            }
+        }
+
+        // Jika masih unfinished → 9 (kirim gudang), jika semua selesai → 0 (selesai)
+        $st_kontrak = ($unfinished > 0) ? 9 : 0;
+        $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st_kontrak]);
+    }
+
 
     public function updateStatusTerminRetur($id_termin, $termin_ke)
     {

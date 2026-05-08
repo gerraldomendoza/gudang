@@ -153,15 +153,18 @@ class Retur extends CI_Controller
 
     public function prosesReturGudang()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == '9') {
+            echo json_encode(['status' => false, 'message' => 'Anda tidak memiliki akses untuk memproses retur.']);
+            return;
+        }
         if ($this->input->method() !== 'post') {
-            $this->output->set_content_type('application/json')->set_status_header(405);
             echo json_encode(['status' => false, 'message' => 'Method tidak diizinkan']);
             return;
         }
 
         $retur_id = $this->input->post('id_retur', true);
         if (empty($retur_id)) {
-            $this->output->set_content_type('application/json')->set_status_header(400);
             echo json_encode(['status' => false, 'message' => 'ID retur kosong']);
             return;
         }

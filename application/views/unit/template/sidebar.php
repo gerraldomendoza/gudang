@@ -111,11 +111,11 @@
             <div data-i18n="Without menu">Opname Unit</div>
           </a>
         </li>
-        <li class="menu-item">
+        <!-- <li class="menu-item">
           <a href="<?php echo base_url('unit/opname/index_cetakOpname') ?>" class="menu-link">
             <div data-i18n="Without navbar">Cetak Opname</div>
           </a>
-        </li>
+        </li> -->
         <!--<li class="menu-item">
                   <a href="layouts-container.html" class="menu-link">
                     <div data-i18n="Container">Container</div>

@@ -216,14 +216,18 @@ class Pengeluaran_model extends CI_Model
             tbl_detail_permintaan.stat_permintaan,
             tbl_user.unit_asal,
             tbl_user.id_user,
-            tbl_user.id_unit
+            tbl_user.id_unit,
+            tbl_unit_name.id,
+            tbl_unit_name.nama_unit
         ');
         $this->db->from('tbl_barang');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_barang.kode_barang = tbl_detail_pengeluaran.kode_barang');
         $this->db->join('tbl_pengeluaran', 'tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran');
         $this->db->join('tbl_detail_permintaan', 'tbl_detail_permintaan.id_permintaan = tbl_pengeluaran.id_permintaan');
         $this->db->join('tbl_user', 'tbl_user.id_user = tbl_detail_permintaan.id_user');
+        $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_user.id_unit');
         $this->db->where_in('tbl_detail_permintaan.stat_permintaan', [1, 2, 4]);
+        $this->db->where('tbl_pengeluaran.is_active', 'yes');
         $this->db->group_by('tbl_detail_pengeluaran.id_pengeluaran, tbl_detail_permintaan.id_permintaan');
         $this->db->order_by('tbl_pengeluaran.tgl_pengeluaran', 'DESC');
         $query = $this->db->get();
@@ -335,13 +339,14 @@ class Pengeluaran_model extends CI_Model
         return $query->result_array();
     }
 
-    public function get_barang_unit($kode_barang, $id_user)
+    public function get_barang_unit($kode_barang, $id_unit)
     {
-        $this->db->select('tbl_barang_unit.kode_barang, tbl_barang.nama_barang, tbl_barang.stok_global, tbl_barang_unit.stok_unit, tbl_barang_unit.id_user');
+        $this->db->select('tbl_barang_unit.kode_barang, tbl_barang.nama_barang, tbl_barang.stok_global, tbl_barang_unit.stok_unit, tbl_barang_unit.id_user, tbl_barang_unit.id_unit');
         $this->db->from('tbl_barang_unit');
         $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'inner');
         $this->db->where('tbl_barang_unit.kode_barang', $kode_barang);
-        $this->db->where('tbl_barang_unit.id_user', $id_user);
+        $this->db->where('tbl_barang_unit.id_unit', $id_unit);
+        $this->db->group_by('tbl_barang_unit.kode_barang, tbl_barang_unit.id_unit');
 
         $query = $this->db->get();
         return $query->result_array();
@@ -685,73 +690,161 @@ class Pengeluaran_model extends CI_Model
         return $query->row();
     }
 
+    // public function kurangiStokBatch($kode_barang, $jumlah_pengeluaran, $id_pengeluaran, $tgl_pengeluaran, $id_user, $id_unit)
+    // {
+    //     $query = $this->db->select('no_batch, stok_batch')
+    //         ->from('tbl_batch')
+    //         ->where('kode_barang', $kode_barang)
+    //         ->where('stok_batch >', 0)
+    //         ->order_by('tgl_pengadaan', 'ASC')
+    //         ->get();
+
+    //     $sisa_pengeluaran = $jumlah_pengeluaran;
+    //     $date = date('Y');
+    //     $last_id = $this->get_last_id();
+
+    //     $next_id = $last_id + 1;
+    //     $id_transaksi = 'TR' . $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
+
+    //     $bef_stok = 0;
+
+    //     foreach ($query->result() as $batch) {
+    //         $pengeluaran = min($batch->stok_batch, $sisa_pengeluaran);
+
+    //         $bef_stok = $batch->stok_batch;
+
+    //         $this->db->set('stok_batch', 'stok_batch - ' . $pengeluaran, false)
+    //             ->where('no_batch', $batch->no_batch)
+    //             ->where('kode_barang', $kode_barang)
+    //             ->update('tbl_batch');
+
+    //         $data_detail_pengeluaran = array(
+    //             'id_pengeluaran' => $id_pengeluaran,
+    //             'kode_barang' => $kode_barang,
+    //             'jumlah_pengeluaran' => $pengeluaran,
+    //             'harga' => $this->ambilHargaBarang($kode_barang, $batch->no_batch),
+    //             'no_batch' => $batch->no_batch,
+    //         );
+
+    //         $data_transaksi = array(
+    //             'id_trans' => $id_transaksi,
+    //             'id_pengeluaran' => $id_pengeluaran,
+    //             'tgl_trans' => $tgl_pengeluaran,
+    //             'kode_barang' => $kode_barang,
+    //             'jml_pengeluaran' => $jumlah_pengeluaran,
+    //             'jml_masuk' => 0,
+    //             'harga' => $this->ambilHargaBarang($kode_barang, $batch->no_batch),
+    //             'no_batch' => $batch->no_batch,
+    //             'stok_batch' => $bef_stok,
+    //             'sisa' => $bef_stok - $jumlah_pengeluaran,
+    //             'jenis_trans' => '2'
+    //         );
+    //         $this->db->insert('tbl_detail_pengeluaran', $data_detail_pengeluaran);
+    //         $this->db->insert('tbl_trans_barang', $data_transaksi);
+
+    //         $this->insert_or_update_barang_unit([
+    //             'tgl_masuk_unit' => $tgl_pengeluaran,
+    //             'kode_barang'    => $kode_barang,
+    //             'no_batch'       => $batch->no_batch,
+    //             'stok_unit'      => $jumlah_pengeluaran,
+    //             'id_user'        => $id_user,
+    //             'id_unit'        => $id_unit
+    //         ]);
+
+    //         $sisa_pengeluaran -= $pengeluaran;
+
+    //         if ($sisa_pengeluaran <= 0) {
+    //             break;
+    //         }
+    //     }
+    // }
+
     public function kurangiStokBatch($kode_barang, $jumlah_pengeluaran, $id_pengeluaran, $tgl_pengeluaran, $id_user, $id_unit)
     {
-        $query = $this->db->select('no_batch, stok_batch')
-            ->from('tbl_batch')
-            ->where('kode_barang', $kode_barang)
-            ->where('stok_batch >', 0)
-            ->order_by('tgl_pengadaan', 'ASC')
-            ->get();
+        $this->db->trans_start();
 
-        $sisa_pengeluaran = $jumlah_pengeluaran;
+        // Ambil batch FIFO + kunci barisnya
+        $batches = $this->db->query("
+        SELECT no_batch, stok_batch, tgl_pengadaan
+        FROM tbl_batch
+        WHERE kode_barang = ?
+          AND stok_batch > 0
+        ORDER BY tgl_pengadaan ASC, no_batch ASC
+        FOR UPDATE
+    ", [$kode_barang])->result();
+
+        $sisa_pengeluaran = (int)$jumlah_pengeluaran;
+
+        // Buat 1 id_trans untuk 1 transaksi pengeluaran (boleh dipakai di banyak row)
         $date = date('Y');
-        $last_id = $this->get_last_id();
-
+        $last_id = $this->get_last_id();            // pastikan aman dari race; idealnya pakai AUTO_INCREMENT
         $next_id = $last_id + 1;
         $id_transaksi = 'TR' . $date . str_pad($next_id, 8, '0', STR_PAD_LEFT);
 
-        $bef_stok = 0;
+        foreach ($batches as $batch) {
+            if ($sisa_pengeluaran <= 0) break;
 
-        foreach ($query->result() as $batch) {
-            $pengeluaran = min($batch->stok_batch, $sisa_pengeluaran);
+            $ambil = min($batch->stok_batch, $sisa_pengeluaran);
+            if ($ambil <= 0) continue;
 
-            $bef_stok = $batch->stok_batch;
+            $bef_stok = (int)$batch->stok_batch;
 
-            $this->db->set('stok_batch', 'stok_batch - ' . $pengeluaran, false)
+            // Update stok batch
+            $this->db->set('stok_batch', 'stok_batch - ' . (int)$ambil, false)
                 ->where('no_batch', $batch->no_batch)
                 ->where('kode_barang', $kode_barang)
                 ->update('tbl_batch');
 
-            $data_detail_pengeluaran = array(
-                'id_pengeluaran' => $id_pengeluaran,
-                'kode_barang' => $kode_barang,
-                'jumlah_pengeluaran' => $pengeluaran,
-                'harga' => $this->ambilHargaBarang($kode_barang, $batch->no_batch),
-                'no_batch' => $batch->no_batch,
-            );
+            // Detail pengeluaran (CATAT per-batch!)
+            $this->db->insert('tbl_detail_pengeluaran', [
+                'id_pengeluaran'      => $id_pengeluaran,
+                'kode_barang'         => $kode_barang,
+                'jumlah_pengeluaran'  => $ambil, // <-- per-batch
+                'harga'               => $this->ambilHargaBarang($kode_barang, $batch->no_batch),
+                'no_batch'            => $batch->no_batch,
+            ]);
 
-            $data_transaksi = array(
-                'id_trans' => $id_transaksi,
-                'id_pengeluaran' => $id_pengeluaran,
-                'tgl_trans' => $tgl_pengeluaran,
-                'kode_barang' => $kode_barang,
-                'jml_pengeluaran' => $jumlah_pengeluaran,
-                'jml_masuk' => 0,
-                'harga' => $this->ambilHargaBarang($kode_barang, $batch->no_batch),
-                'no_batch' => $batch->no_batch,
-                'stok_batch' => $bef_stok,
-                'sisa' => $bef_stok - $jumlah_pengeluaran,
-                'jenis_trans' => '2'
-            );
-            $this->db->insert('tbl_detail_pengeluaran', $data_detail_pengeluaran);
-            $this->db->insert('tbl_trans_barang', $data_transaksi);
+            // Log transaksi (CATAT per-batch!)
+            $hargaBatch = $this->ambilHargaBarang($kode_barang, $batch->no_batch);
+            $this->db->insert('tbl_trans_barang', [
+                'id_trans'        => $id_transaksi,
+                'id_pengeluaran'  => $id_pengeluaran,
+                'tgl_trans'       => $tgl_pengeluaran,
+                'kode_barang'     => $kode_barang,
+                'jml_pengeluaran' => $ambil,             // <-- per-batch (BUKAN total)
+                'jml_masuk'       => 0,
+                'harga'           => $hargaBatch,
+                'no_batch'        => $batch->no_batch,
+                'stok_batch'      => $bef_stok,
+                'sisa'            => $bef_stok - $ambil, // <-- per-batch
+                'jenis_trans'     => 2
+            ]);
 
+            // Update stok unit penerima per-batch
             $this->insert_or_update_barang_unit([
                 'tgl_masuk_unit' => $tgl_pengeluaran,
                 'kode_barang'    => $kode_barang,
                 'no_batch'       => $batch->no_batch,
-                'stok_unit'      => $jumlah_pengeluaran,
+                'stok_unit'      => $ambil,     // <-- per-batch
                 'id_user'        => $id_user,
                 'id_unit'        => $id_unit
             ]);
 
-            $sisa_pengeluaran -= $pengeluaran;
-
-            if ($sisa_pengeluaran <= 0) {
-                break;
-            }
+            $sisa_pengeluaran -= $ambil;
         }
+
+        // Kalau stok tidak cukup, bisa pilih: rollback atau lanjutkan partial
+        if ($sisa_pengeluaran > 0) {
+            // contoh: batalkan semua agar atomic
+            $this->db->trans_rollback();
+            return ['ok' => false, 'msg' => 'Stok tidak mencukupi. Sisa belum terpenuhi: ' . $sisa_pengeluaran];
+        }
+
+        $this->db->trans_complete();
+        if ($this->db->trans_status() === false) {
+            return ['ok' => false, 'msg' => 'Gagal simpan transaksi.'];
+        }
+        return ['ok' => true, 'id_trans' => $id_transaksi];
     }
 
     public function cekStokBatch($kode_barang, $jumlah_pengeluaran)

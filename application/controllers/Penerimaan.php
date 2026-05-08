@@ -75,18 +75,19 @@ class Penerimaan extends CI_Controller
     public function getDatatablePenerimaanGudang()
     {
         $list = $this->penerimaan_model->getPenerimaanDatatable();
+        $role_spi = $this->session->userdata('id_akses');
+        $btn_view = '';
         $data = [];
         $no = $_POST['start'];
         foreach ($list as $penerimaan) {
-            $no++;
-            $row = [];
-            $row['no'] = $no;
-            $row['id_tbl_termin'] = 'FT-' . $penerimaan->id_tbl_termin;
-            $row['no_kontrak'] = $penerimaan->no_kontrak;
-            $row['tgl_kontrak_range'] = date('d-m-Y', strtotime($penerimaan->tgl_kontrak_awal)) . ' s/d ' . date('d-m-Y', strtotime($penerimaan->tgl_kontrak_akhir));
-            $row['keterangan'] = $penerimaan->keterangan;
-            $row['termin_ke'] = $penerimaan->termin_ke;
-            $row['aksi'] = '<div class="btn-group" role="group" aria-label="Aksi">
+            if ($role_spi == 9) {
+                $btn_view = '                           
+                            <button type="button" title="Lihat Barang" class="btn btn-icon btn-primary"
+                                onclick="lihatPenerimaanGudang(this, \'' . htmlspecialchars($penerimaan->id_kontrak, ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($penerimaan->termin_ke, ENT_QUOTES, 'UTF-8') . '\')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>';
+            } else {
+                $btn_view = '
                             <button type="button" title="Terima Barang" class="btn btn-icon btn-success"
                                 onclick="prosesPenerimaanGudang(this, \'' . htmlspecialchars($penerimaan->id_kontrak, ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($penerimaan->termin_ke, ENT_QUOTES, 'UTF-8') . '\')">
                                 <i class="fa-solid fa-box-open"></i>
@@ -95,7 +96,20 @@ class Penerimaan extends CI_Controller
                                 onclick="returToTphp(this, \'' . htmlspecialchars($penerimaan->id_kontrak, ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($penerimaan->termin_ke, ENT_QUOTES, 'UTF-8') . '\')">
                                 <i class="fa-solid fa-arrow-rotate-left"></i>
                             </button>
-                            </div>';
+                            ';
+            }
+            $no++;
+            $row = [];
+            $row['no'] = $no;
+            $row['id_tbl_termin'] = 'FT-' . $penerimaan->id_tbl_termin;
+            $row['no_kontrak'] = $penerimaan->no_kontrak;
+            $row['tgl_kontrak_range'] = date('d-m-Y', strtotime($penerimaan->tgl_kontrak_awal)) . ' s/d ' . date('d-m-Y', strtotime($penerimaan->tgl_kontrak_akhir));
+            $row['keterangan'] = $penerimaan->keterangan;
+            $row['termin_ke'] = $penerimaan->termin_ke;
+            $row['aksi'] =
+                '<div class="btn-group" role="group" aria-label="Aksi">'
+                . $btn_view .
+                '</div>';
             $data[] = $row;
         }
 
@@ -311,6 +325,11 @@ class Penerimaan extends CI_Controller
 
     public function prosesPengadaan()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == 9) {
+            echo json_encode(['status' => false, 'message' => 'Anda tidak memiliki akses untuk melakukan proses penerimaan.']);
+            return;
+        }
         $user_id         = $this->session->userdata('id_user');
         $id_pengadaan    = $this->input->post('id_pengadaan');
         $no_batch        = $this->input->post('no_batch');
@@ -405,11 +424,276 @@ class Penerimaan extends CI_Controller
             $this->barang_model->sync_stok_global_from_batch($kode);
         }
 
-        $this->penerimaan_model->updateStatusKontrak($no_faktur, $st_kontrak);
-        $this->penerimaan_model->updateStatusTermin($id_termin, $termin_ke);
+        $isBertahap = $this->penerimaan_model->isBertahap($id_termin);
 
+        if ($isBertahap) {
+            // --- BERTAHAP: naikkan posted per item sesuai delta ---
+            $rows = $this->db->select('kode_barang, jml_terima, COALESCE(jml_terima_posted,0) AS posted', false)
+                ->from('tbl_detail_termin')
+                ->where('id_termin', $id_termin)
+                ->where('termin_ke', (int)$termin_ke)
+                ->get()->result();
+
+            $deltaMap = [];
+            foreach ($rows as $r) {
+                $deltaMap[$r->kode_barang] = max(0, (int)$r->jml_terima - (int)$r->posted);
+            }
+
+            // Naikkan posted hanya sebesar delta (anti dobel)
+            for ($i = 0; $i < count($kode_barang); $i++) {
+                $kode   = $kode_barang[$i];
+                $reqQty = (int)$jumlahPengadaan[$i];
+                $delta  = (int)($deltaMap[$kode] ?? 0);
+                if ($delta <= 0) continue;
+
+                $postQty = min($reqQty, $delta);
+                if ($postQty <= 0) continue;
+
+                $this->db->where([
+                    'id_termin'   => $id_termin,
+                    'termin_ke'   => (int)$termin_ke,
+                    'kode_barang' => $kode
+                ])->set('jml_terima_posted', 'COALESCE(jml_terima_posted,0) + ' . $postQty, false)
+                    ->set('last_posted_at', date('Y-m-d H:i:s'))
+                    ->set('last_posted_by', $user_id)
+                    ->update('tbl_detail_termin');
+            }
+
+            // Status termin (bertahap): 0 kalau masih ada delta posted; 2 kalau semua posted==terima
+            $aggTerm = $this->db->select("
+                    COALESCE(SUM(CASE WHEN COALESCE(jml_terima_posted,0) < jml_terima THEN 1 ELSE 0 END),0) AS kurang_posted
+                ", false)->from('tbl_detail_termin')
+                ->where('id_termin', $id_termin)
+                ->where('termin_ke', (int)$termin_ke)
+                ->get()->row();
+
+            $statusTermin = ((int)($aggTerm->kurang_posted ?? 0) > 0) ? 0 : 2;
+            $this->db->where(['id_termin' => $id_termin, 'termin_ke' => (int)$termin_ke])
+                ->update('tbl_termin', ['status' => $statusTermin]);
+
+            // Status kontrak (bertahap): delta posted? -> 9; masih sisa terima? -> 8; tuntas -> 0
+            $qKurangTerima = $this->db->query("
+                SELECT COUNT(*) AS n FROM (
+                  SELECT kode_barang,
+                         MAX(jml_brg_kontrak) AS kontrak_qty,
+                         SUM(jml_terima)      AS terima_qty
+                  FROM tbl_detail_termin
+                  WHERE id_termin = ?
+                  GROUP BY kode_barang
+                ) x WHERE x.terima_qty < x.kontrak_qty
+            ", [$id_termin])->row();
+            $kurangTerimaAll = (int)($qKurangTerima->n ?? 0);
+
+            $qKurangPosted = $this->db->query("
+                SELECT COUNT(*) AS n FROM (
+                  SELECT kode_barang,
+                         SUM(COALESCE(jml_terima_posted,0)) AS posted_qty,
+                         SUM(jml_terima)                    AS terima_qty
+                  FROM tbl_detail_termin
+                  WHERE id_termin = ?
+                  GROUP BY kode_barang
+                ) y WHERE y.posted_qty < y.terima_qty
+            ", [$id_termin])->row();
+            $kurangPostedAll = (int)($qKurangPosted->n ?? 0);
+
+            $st_kontrak = 0;
+            if ($kurangPostedAll > 0)      $st_kontrak = 9;
+            elseif ($kurangTerimaAll > 0)  $st_kontrak = 8;
+
+            $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st_kontrak]);
+        } else {
+            // --- NORMAL: tidak pakai posted; begitu gudang proses, termin selesai ---
+            // termin yang diproses -> 2 (Selesai)
+            $this->db->where(['id_termin' => $id_termin, 'termin_ke' => (int)$termin_ke])
+                ->update('tbl_termin', ['status' => 2]);
+
+            // termin berikutnya (kalau ada) -> 1 (Siap TPHP); yang lebih jauh biarkan 3 (non-aktif)
+            $next = ((int)$termin_ke) + 1;
+            $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $next])
+                ->update('tbl_termin', ['status' => 1]);
+
+            // Status kontrak (normal): target = SUM kontrak semua termin; bila belum penuh -> 8; bila penuh -> 0
+            $q = $this->db->query("
+                SELECT COUNT(*) AS n FROM (
+                  SELECT kode_barang,
+                         SUM(jml_brg_kontrak) AS kontrak_qty,
+                         SUM(jml_terima)      AS terima_qty
+                  FROM tbl_detail_termin
+                  WHERE id_termin = ?
+                  GROUP BY kode_barang
+                ) x WHERE x.terima_qty < x.kontrak_qty
+            ", [$id_termin])->row();
+            $kurangAll = (int)($q->n ?? 0);
+            $st_kontrak = ($kurangAll > 0) ? 8 : 0;
+
+            $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st_kontrak]);
+        }
+
+        // ======================================================
+        // PATCH SELESAI – JANGAN panggil updateStatusTermin/Kontrak lama
+        // ======================================================
+
+        $this->db->trans_commit();
         echo json_encode(['status' => true, 'message' => 'Proses penerimaan barang berhasil.']);
     }
+
+    public function prosesPengadaan_V1()
+    {
+        $user_id       = $this->session->userdata('id_user');
+        $id_pengadaan  = $this->input->post('id_pengadaan');
+        $no_batch      = $this->input->post('no_batch');
+        $no_kontrak    = $this->input->post('no_kontrak');
+        $no_faktur     = $this->input->post('no_faktur');
+        $id_termin     = $this->input->post('id_termin');
+        $termin_ke     = (int)$this->input->post('termin_ke');
+        $tgl_pengadaan = $this->input->post('tgl_terima'); // gunakan tgl terima sebagai tgl masuk gudang
+
+        if ($this->opname_model->cekSesiAktifHariIniGudang('1')) {
+            echo json_encode(['status' => false, 'message' => 'Tidak dapat memproses. Sedang stok opname.']);
+            return;
+        }
+
+        $this->db->trans_begin();
+
+        // 1) Ambil SEMUA item di termin ini yang masih punya delta (jml_terima > jml_terima_posted)
+        $items = $this->db->select('kode_barang, jml_brg_kontrak, jml_terima, COALESCE(jml_terima_posted,0) AS jml_terima_posted, harga')
+            ->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->where('jml_terima > COALESCE(jml_terima_posted,0)', null, false)
+            ->get()->result();
+
+        if (!$items) {
+            // Tidak ada yang perlu dipost ke gudang
+            echo json_encode(['status' => false, 'message' => 'Tidak ada delta penerimaan untuk diproses.']);
+            return;
+        }
+
+        // 2) Simpan header pengadaan
+        $ins_header = $this->pengadaan_model->insert_pengadaan([
+            'id_pengadaan'  => $id_pengadaan,
+            'tgl_pengadaan' => $tgl_pengadaan,
+            'no_batch'      => $no_batch,
+            'id_user'       => $user_id,
+            'id_termin'     => $id_termin
+        ]);
+        if (!$ins_header) {
+            $this->db->trans_rollback();
+            echo json_encode(['status' => false, 'message' => 'Gagal menyimpan header pengadaan.']);
+            return;
+        }
+
+        // 3) Siapkan batch insert
+        $detail_pengadaan = [];
+        $trans_masuk      = [];
+        $data_batch       = [];
+
+        $lastTrans    = $this->penerimaan_model->get_idTrans();
+        $tahunNow     = date('Y');
+        $last_id_num  = $lastTrans ? (int)substr($lastTrans->id, 4) : 0;
+        $tahun_db     = $lastTrans ? substr($lastTrans->id, 0, 4) : $tahunNow;
+
+        foreach ($items as $it) {
+            $kode  = $it->kode_barang;
+            $delta = (int)$it->jml_terima - (int)$it->jml_terima_posted; // inilah qty yang HARUS dipost
+            if ($delta <= 0) continue; // safety
+
+            // Generate id_trans
+            if ($tahunNow == $tahun_db) {
+                $last_id_num += 1;
+            } else {
+                $tahun_db = $tahunNow;
+                $last_id_num = 1;
+            }
+            $id_trans = $tahun_db . str_pad($last_id_num, 8, '0', STR_PAD_LEFT);
+
+            $harga = (float)($it->harga ?? 0); // kalau harga mau diambil dari detail termin
+
+            $detail_pengadaan[] = [
+                'id_pengadaan'  => $id_pengadaan,
+                'kode_barang'   => $kode,
+                'jml_pengadaan' => $delta,
+                'harga'         => $harga,
+                'no_faktur'     => $no_faktur,
+                'no_batch'      => $no_batch,
+                'no_kontrak'    => $no_kontrak
+            ];
+            $trans_masuk[] = [
+                'id_trans'     => $id_trans,
+                'id_pengadaan' => $id_pengadaan,
+                'tgl_trans'    => $tgl_pengadaan,
+                'no_batch'     => $no_batch,
+                'kode_barang'  => $kode,
+                'stok_batch'   => $delta,
+                'jml_masuk'    => $delta,
+                'jenis_trans'  => '1'
+            ];
+            $data_batch[] = [
+                'id_pengadaan'  => $id_pengadaan,
+                'tgl_pengadaan' => $tgl_pengadaan,
+                'no_batch'      => $no_batch,
+                'kode_barang'   => $kode,
+                'stok_batch'    => $delta,
+                'harga'         => $harga
+            ];
+
+            // 4) Kunci progress posted (anti dobel kirim)
+            $this->db->where([
+                'id_termin'   => $id_termin,
+                'termin_ke'   => $termin_ke,
+                'kode_barang' => $kode
+            ])->set('jml_terima_posted', 'jml_terima_posted + ' . $delta, false)
+                ->set('last_posted_at', date('Y-m-d H:i:s'))
+                ->set('last_posted_by', $user_id)
+                ->update('tbl_detail_termin');
+        }
+
+        if ($detail_pengadaan) $this->pengadaan_model->insert_detail_pengadaan_batch($detail_pengadaan);
+        if ($trans_masuk)      $this->pengadaan_model->insertTransBarangMasukBatch($trans_masuk);
+        if ($data_batch)       $this->pengadaan_model->insert_batch_barang($data_batch);
+
+        // 5) Sync stok global
+        foreach ($items as $it) {
+            $this->barang_model->sync_stok_global_from_batch($it->kode_barang);
+        }
+
+        // 6) Update status:
+        // Termin: 2 jika semua item jml_terima==jml_brg_kontrak dan posted==terima; selain itu 0
+        $row = $this->db->select("
+        SUM(jml_terima < jml_brg_kontrak) AS kurang_terima,
+        SUM(COALESCE(jml_terima_posted,0) < jml_terima) AS kurang_posted
+    ", false)->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->where('termin_ke', $termin_ke)
+            ->get()->row();
+
+        $statusTermin = ((int)$row->kurang_terima === 0 && (int)$row->kurang_posted === 0) ? 2 : 0;
+        $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $termin_ke])->update('tbl_termin', ['status' => $statusTermin]);
+
+        // Kontrak: 0 jika semua termin selesai; selain itu 9 (sedang proses gudang)
+        $unfinished = $this->db->select("
+        SUM(jml_terima < jml_brg_kontrak OR COALESCE(jml_terima_posted,0) < jml_terima) AS n
+    ", false)->from('tbl_detail_termin')
+            ->where('id_termin', $id_termin)
+            ->get()->row()->n ?? 1;
+
+        $st_kontrak = ((int)$unfinished > 0) ? 9 : 0;
+        $this->db->where('no_faktur', $no_faktur)->update('tbl_kontrak', ['st_kontrak' => $st_kontrak]);
+
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            echo json_encode(['status' => false, 'message' => 'Transaksi gagal.']);
+            return;
+        }
+        $this->db->trans_commit();
+
+        // Pesan sesuai maumu: “sudah diproses ke gudang, tapi masih ada yang belum terpenuhi”
+        $msg = ($statusTermin === 0 || $st_kontrak === 9)
+            ? 'Sebagian penerimaan dipost ke gudang. Status dikembalikan karena masih ada barang belum terpenuhi.'
+            : 'Semua penerimaan sudah dipost dan termin/faktur selesai.';
+        echo json_encode(['status' => true, 'message' => $msg]);
+    }
+
 
     public function prosesReturTPHP()
     {

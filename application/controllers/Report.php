@@ -144,6 +144,177 @@ class Report extends CI_Controller
     }
 
 
+    // public function cetak_laporan()
+    // {
+    //     // $this->output->enable_profiler(TRUE);
+    //     try {
+    //         $tgl_awal_input = $this->input->post('tgl_awal', true);
+    //         $tgl_akhir_input = $this->input->post('tgl_akhir', true);
+    //         $kat_barang = $this->input->post('kat_barang', true);
+    //         $jenis_barang = $this->input->post('jenis_barang', true);
+    //         $debug           = $this->input->get('debug') === '1';
+
+    //         if (empty($tgl_awal_input) || empty($tgl_akhir_input) || empty($kat_barang)) {
+    //             $this->session->set_flashdata('error', 'Pilih tanggal atau kategori barang terlebih dahulu!');
+    //             redirect('laporan/laporan_bulanan');
+    //         }
+
+    //         $tgl_awal = new DateTime($tgl_awal_input);
+
+    //         if ($tgl_awal->format('d') === '01') {
+    //             $tgl_akhir = clone $tgl_awal;
+    //             $tgl_akhir->modify('last day of previous month');
+    //         } else {
+    //             $tgl_akhir = clone $tgl_awal;
+    //             $tgl_akhir->modify('+1 month');
+    //             $tgl_akhir->modify('last day of this month');
+    //         }
+
+    //         $tgl_awal->modify('-1 month');
+
+    //         $tgl_awal_output = $tgl_awal->format('Y-m-d');
+    //         $tgl_akhir_output = $tgl_akhir->format('Y-m-d');
+    //         if (!empty($jenis_barang)) {
+    //             $data_barang = $this->Report_model->data_barang($kat_barang, $jenis_barang);
+    //             $dataJenis = $this->Report_model->getDataJenis($jenis_barang);
+    //             $grouped_laporan = [];
+
+    //             foreach ($data_barang as $dbr) {
+    //                 $kode_barang = $dbr['kode_barang'];
+    //                 $no_batch = $dbr['no_batch'];
+
+    //                 // Cek sisa akhir tanggal sebelumnya
+    //                 $cek_sisa_akhir = $this->Report_model_eksekusi->cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $no_batch, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output);
+
+    //                 // Cek sisa awal periode laporan
+    //                 $sisa_awal = $this->Report_model_eksekusi->cek_sisa_awal($kode_barang, $no_batch, $tgl_awal_input);
+
+    //                 // Cek barang masuk dalam periode laporan
+    //                 $barang_masuk = $this->Report_model_eksekusi->cek_barang_masuk($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+    //                 // Cek barang keluar dalam periode laporan
+    //                 $barang_keluar = $this->Report_model_eksekusi->cek_data_keluar($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+    //                 $total_masuk_awal = isset($sisa_awal['total_masuk']) ? $sisa_awal['total_masuk'] : 0;
+    //                 $total_keluar_awal = isset($sisa_awal['total_keluar']) ? $sisa_awal['total_keluar'] : 0;
+    //                 $stok_awal = $total_masuk_awal - $total_keluar_awal;
+
+    //                 $barang_masuk = array_map(function ($item) {
+    //                     return ['jml_pengadaan' => $item['jml_pengadaan'] ?? 0];
+    //                 }, $barang_masuk);
+    //                 $jml_masuk = array_sum(array_column($barang_masuk, 'jml_pengadaan'));
+
+    //                 $barang_keluar = array_map(function ($item) {
+    //                     return ['jml_keluar' => $item['jml_keluar'] ?? 0];
+    //                 }, $barang_keluar);
+    //                 $jml_keluar = array_sum(array_column($barang_keluar, 'jml_keluar'));
+
+    //                 if ($jml_masuk == 0) {
+    //                     $jml_masuk += $cek_sisa_akhir['sisa_akhir'];
+    //                 }
+
+    //                 $grouped_laporan[] = [
+    //                     'kode_barang' => $kode_barang,
+    //                     'nama_barang' => $dbr['nama_barang'],
+    //                     'satuan' => $dbr['satuan'],
+    //                     'sisa_awal' => $cek_sisa_akhir['sisa_akhir'],
+    //                     'harga_sisa_awal' => $dbr['harga'],
+    //                     'total_harga_sisa_awal' => $cek_sisa_akhir['sisa_akhir'] * $dbr['harga'],
+    //                     'jml_masuk' => $jml_masuk,
+    //                     'harga_masuk' => $dbr['harga'],
+    //                     'total_harga_masuk' => $jml_masuk * $dbr['harga'],
+    //                     'jml_keluar' => $jml_keluar,
+    //                     'harga_keluar' => $dbr['harga'],
+    //                     'total_harga_keluar' => $jml_keluar * $dbr['harga'],
+    //                     'sisa_akhir' => $jml_masuk - $jml_keluar,
+    //                     'harga_sisa_akhir' => $dbr['harga'],
+    //                     'total_harga_sisa_akhir' => ($jml_masuk - $jml_keluar) * $dbr['harga']
+    //                 ];
+    //             }
+
+    //             $data['grouped_laporan'] = $grouped_laporan;
+    //             $data['tgl_awal_input'] = $tgl_awal_input;
+    //             $data['tgl_akhir_input'] = $tgl_akhir_input;
+    //             $data['kat_barang'] = $kat_barang;
+    //             $data['jenis_barang'] = $dataJenis['nama_jenis'];
+
+    //             $this->load->view('reports/laporan_bulanan', $data);
+    //             echo json_encode(['status' => true]);
+    //         } else {
+
+    //             $data_barang = $this->Report_model->data_barangNonJenis($kat_barang);
+    //             $grouped_laporan = [];
+
+    //             foreach ($data_barang as $dbr) {
+    //                 $kode_barang = $dbr['kode_barang'];
+    //                 $no_batch = $dbr['no_batch'];
+
+    //                 // Cek sisa akhir tanggal sebelumnya
+    //                 $cek_sisa_akhir = $this->Report_model_eksekusi->cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $no_batch, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output);
+
+    //                 // Cek sisa awal periode laporan
+    //                 $sisa_awal = $this->Report_model_eksekusi->cek_sisa_awal($kode_barang, $no_batch, $tgl_awal_input);
+
+    //                 // Cek barang masuk dalam periode laporan
+    //                 $barang_masuk = $this->Report_model_eksekusi->cek_barang_masuk($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+    //                 // Cek barang keluar dalam periode laporan
+    //                 $barang_keluar = $this->Report_model_eksekusi->cek_data_keluar($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+    //                 $total_masuk_awal = isset($sisa_awal['total_masuk']) ? $sisa_awal['total_masuk'] : 0;
+    //                 $total_keluar_awal = isset($sisa_awal['total_keluar']) ? $sisa_awal['total_keluar'] : 0;
+    //                 $stok_awal = $total_masuk_awal - $total_keluar_awal;
+
+    //                 $barang_masuk = array_map(function ($item) {
+    //                     return ['jml_pengadaan' => $item['jml_pengadaan'] ?? 0];
+    //                 }, $barang_masuk);
+    //                 $jml_masuk = array_sum(array_column($barang_masuk, 'jml_pengadaan'));
+
+    //                 $barang_keluar = array_map(function ($item) {
+    //                     return ['jml_keluar' => $item['jml_keluar'] ?? 0];
+    //                 }, $barang_keluar);
+    //                 $jml_keluar = array_sum(array_column($barang_keluar, 'jml_keluar'));
+
+    //                 // var_dump($jml_masuk);
+    //                 // var_dump($jml_keluar);
+    //                 if ($jml_masuk == 0) {
+    //                     $jml_masuk += $cek_sisa_akhir['sisa_akhir'];
+    //                 }
+
+    //                 $grouped_laporan[] = [
+    //                     'kode_barang' => $kode_barang,
+    //                     'nama_barang' => $dbr['nama_barang'],
+    //                     'satuan' => $dbr['satuan'],
+    //                     'sisa_awal' => $cek_sisa_akhir['sisa_akhir'],
+    //                     'harga_sisa_awal' => $dbr['harga'],
+    //                     'total_harga_sisa_awal' => $cek_sisa_akhir['sisa_akhir'] * $dbr['harga'],
+    //                     'jml_masuk' => $jml_masuk,
+    //                     'harga_masuk' => $dbr['harga'],
+    //                     'total_harga_masuk' => $jml_masuk * $dbr['harga'],
+    //                     'jml_keluar' => $jml_keluar,
+    //                     'harga_keluar' => $dbr['harga'],
+    //                     'total_harga_keluar' => $jml_keluar * $dbr['harga'],
+    //                     'sisa_akhir' => $jml_masuk - $jml_keluar,
+    //                     'harga_sisa_akhir' => $dbr['harga'],
+    //                     'total_harga_sisa_akhir' => ($jml_masuk - $jml_keluar) * $dbr['harga']
+    //                 ];
+    //             }
+
+    //             $data['grouped_laporan'] = $grouped_laporan;
+    //             $data['tgl_awal_input'] = $tgl_awal_input;
+    //             $data['tgl_akhir_input'] = $tgl_akhir_input;
+    //             $data['kat_barang'] = $kat_barang;
+    //             $data['jenis_barang'] = 'Semua Jenis';
+    //             $this->load->view('reports/laporan_bulanan', $data);
+    //             echo json_encode(['status' => true]);
+    //         }
+    //     } catch (Exception $e) {
+    //         $data['error_message'] = "Terjadi kesalahan database: " . $e->getMessage();
+    //         $this->load->view('reports/laporan_bulanan', $data);
+    //         echo json_encode(['status' => false]);
+    //     }
+    // }
+
     public function cetak_laporan()
     {
         try {
@@ -151,164 +322,178 @@ class Report extends CI_Controller
             $tgl_akhir_input = $this->input->post('tgl_akhir', true);
             $kat_barang = $this->input->post('kat_barang', true);
             $jenis_barang = $this->input->post('jenis_barang', true);
+            $debug = $this->input->get('debug') === '1';
 
-            if (empty($tgl_awal_input) || empty($tgl_akhir_input || empty($kat_barang))) {
+            if (empty($tgl_awal_input) || empty($tgl_akhir_input) || empty($kat_barang)) {
                 $this->session->set_flashdata('error', 'Pilih tanggal atau kategori barang terlebih dahulu!');
-                redirect('laporan/laporan_bulanan');
+                return redirect('laporan/laporan_bulanan');
             }
 
-            $tgl_awal = new DateTime($tgl_awal_input);
+            // Hitung periode bulan sebelumnya dari tgl_awal_input (full month)
+            $awalInput = new DateTime($tgl_awal_input);
+            $prevStart = (clone $awalInput)->modify('first day of last month')->format('Y-m-d'); // contoh: 2025-08-01
+            $prevEnd   = (clone $awalInput)->modify('last day of last month')->format('Y-m-d');  // contoh: 2025-08-31
 
-            if ($tgl_awal->format('d') === '01') {
-                $tgl_akhir = clone $tgl_awal;
-                $tgl_akhir->modify('last day of previous month');
-            } else {
-                $tgl_akhir = clone $tgl_awal;
-                $tgl_akhir->modify('+1 month');
-                $tgl_akhir->modify('last day of this month');
-            }
-
-            $tgl_awal->modify('-1 month');
-
-            $tgl_awal_output = $tgl_awal->format('Y-m-d');
-            $tgl_akhir_output = $tgl_akhir->format('Y-m-d');
             if (!empty($jenis_barang)) {
                 $data_barang = $this->Report_model->data_barang($kat_barang, $jenis_barang);
                 $dataJenis = $this->Report_model->getDataJenis($jenis_barang);
-                $grouped_laporan = [];
-
-                foreach ($data_barang as $dbr) {
-                    $kode_barang = $dbr['kode_barang'];
-                    $no_batch = $dbr['no_batch'];
-
-                    // Cek sisa akhir tanggal sebelumnya
-                    $cek_sisa_akhir = $this->Report_model_eksekusi->cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $no_batch, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output);
-
-                    // Cek sisa awal periode laporan
-                    $sisa_awal = $this->Report_model_eksekusi->cek_sisa_awal($kode_barang, $no_batch, $tgl_awal_input);
-
-                    // Cek barang masuk dalam periode laporan
-                    $barang_masuk = $this->Report_model_eksekusi->cek_barang_masuk($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
-
-                    // Cek barang keluar dalam periode laporan
-                    $barang_keluar = $this->Report_model_eksekusi->cek_data_keluar($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
-
-                    $total_masuk_awal = isset($sisa_awal['total_masuk']) ? $sisa_awal['total_masuk'] : 0;
-                    $total_keluar_awal = isset($sisa_awal['total_keluar']) ? $sisa_awal['total_keluar'] : 0;
-                    $stok_awal = $total_masuk_awal - $total_keluar_awal;
-
-                    $barang_masuk = array_map(function ($item) {
-                        return ['jml_pengadaan' => $item['jml_pengadaan'] ?? 0];
-                    }, $barang_masuk);
-                    $jml_masuk = array_sum(array_column($barang_masuk, 'jml_pengadaan'));
-
-                    $barang_keluar = array_map(function ($item) {
-                        return ['jml_keluar' => $item['jml_keluar'] ?? 0];
-                    }, $barang_keluar);
-                    $jml_keluar = array_sum(array_column($barang_keluar, 'jml_keluar'));
-
-                    if ($jml_masuk == 0) {
-                        $jml_masuk += $cek_sisa_akhir['sisa_akhir'];
-                    }
-
-                    $grouped_laporan[] = [
-                        'kode_barang' => $kode_barang,
-                        'nama_barang' => $dbr['nama_barang'],
-                        'satuan' => $dbr['satuan'],
-                        'sisa_awal' => $cek_sisa_akhir['sisa_akhir'],
-                        'harga_sisa_awal' => $dbr['harga'],
-                        'total_harga_sisa_awal' => $cek_sisa_akhir['sisa_akhir'] * $dbr['harga'],
-                        'jml_masuk' => $jml_masuk,
-                        'harga_masuk' => $dbr['harga'],
-                        'total_harga_masuk' => $jml_masuk * $dbr['harga'],
-                        'jml_keluar' => $jml_keluar,
-                        'harga_keluar' => $dbr['harga'],
-                        'total_harga_keluar' => $jml_keluar * $dbr['harga'],
-                        'sisa_akhir' => $jml_masuk - $jml_keluar,
-                        'harga_sisa_akhir' => $dbr['harga'],
-                        'total_harga_sisa_akhir' => ($jml_masuk - $jml_keluar) * $dbr['harga']
-                    ];
-                }
-
-                $data['grouped_laporan'] = $grouped_laporan;
-                $data['tgl_awal_input'] = $tgl_awal_input;
-                $data['tgl_akhir_input'] = $tgl_akhir_input;
-                $data['kat_barang'] = $kat_barang;
-                $data['jenis_barang'] = $dataJenis['nama_jenis'];
-                $this->load->view('reports/laporan_bulanan', $data);
-                echo json_encode(['status' => true]);
             } else {
-
                 $data_barang = $this->Report_model->data_barangNonJenis($kat_barang);
-                $grouped_laporan = [];
-
-                foreach ($data_barang as $dbr) {
-                    $kode_barang = $dbr['kode_barang'];
-                    $no_batch = $dbr['no_batch'];
-
-                    // Cek sisa akhir tanggal sebelumnya
-                    $cek_sisa_akhir = $this->Report_model_eksekusi->cek_sisa_akhir_tanggal_sebelumnya($kode_barang, $no_batch, $tgl_awal_input, $tgl_awal_output, $tgl_akhir_output);
-
-                    // Cek sisa awal periode laporan
-                    $sisa_awal = $this->Report_model_eksekusi->cek_sisa_awal($kode_barang, $no_batch, $tgl_awal_input);
-
-                    // Cek barang masuk dalam periode laporan
-                    $barang_masuk = $this->Report_model_eksekusi->cek_barang_masuk($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
-
-                    // Cek barang keluar dalam periode laporan
-                    $barang_keluar = $this->Report_model_eksekusi->cek_data_keluar($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
-
-                    $total_masuk_awal = isset($sisa_awal['total_masuk']) ? $sisa_awal['total_masuk'] : 0;
-                    $total_keluar_awal = isset($sisa_awal['total_keluar']) ? $sisa_awal['total_keluar'] : 0;
-                    $stok_awal = $total_masuk_awal - $total_keluar_awal;
-
-                    $barang_masuk = array_map(function ($item) {
-                        return ['jml_pengadaan' => $item['jml_pengadaan'] ?? 0];
-                    }, $barang_masuk);
-                    $jml_masuk = array_sum(array_column($barang_masuk, 'jml_pengadaan'));
-
-                    $barang_keluar = array_map(function ($item) {
-                        return ['jml_keluar' => $item['jml_keluar'] ?? 0];
-                    }, $barang_keluar);
-                    $jml_keluar = array_sum(array_column($barang_keluar, 'jml_keluar'));
-
-                    if ($jml_masuk == 0) {
-                        $jml_masuk += $cek_sisa_akhir['sisa_akhir'];
-                    }
-
-                    $grouped_laporan[] = [
-                        'kode_barang' => $kode_barang,
-                        'nama_barang' => $dbr['nama_barang'],
-                        'satuan' => $dbr['satuan'],
-                        'sisa_awal' => $cek_sisa_akhir['sisa_akhir'],
-                        'harga_sisa_awal' => $dbr['harga'],
-                        'total_harga_sisa_awal' => $cek_sisa_akhir['sisa_akhir'] * $dbr['harga'],
-                        'jml_masuk' => $jml_masuk,
-                        'harga_masuk' => $dbr['harga'],
-                        'total_harga_masuk' => $jml_masuk * $dbr['harga'],
-                        'jml_keluar' => $jml_keluar,
-                        'harga_keluar' => $dbr['harga'],
-                        'total_harga_keluar' => $jml_keluar * $dbr['harga'],
-                        'sisa_akhir' => $jml_masuk - $jml_keluar,
-                        'harga_sisa_akhir' => $dbr['harga'],
-                        'total_harga_sisa_akhir' => ($jml_masuk - $jml_keluar) * $dbr['harga']
-                    ];
-                }
-
-                $data['grouped_laporan'] = $grouped_laporan;
-                $data['tgl_awal_input'] = $tgl_awal_input;
-                $data['tgl_akhir_input'] = $tgl_akhir_input;
-                $data['kat_barang'] = $kat_barang;
-                $data['jenis_barang'] = 'Semua Jenis';
-                $this->load->view('reports/laporan_bulanan', $data);
-                echo json_encode(['status' => true]);
             }
+
+            $grouped_laporan = [];
+            foreach ($data_barang as $dbr) {
+                // $kode_barang = $dbr['kode_barang'];
+                // $no_batch    = $dbr['no_batch'];
+
+                // // 1) Sisa akhir bulan sebelumnya (jadi sisa_awal periode ini)
+                // $sisa_awal = $this->Report_model_eksekusi
+                //     ->sisa_akhir_bulan_sebelumnya($kode_barang, $no_batch, $tgl_awal_input);
+
+                // // 2) Masuk & Keluar periode laporan, semuanya dari tbl_trans_barang
+                // $jml_masuk  = $this->Report_model_eksekusi
+                //     ->sum_masuk_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                // $jml_keluar = $this->Report_model_eksekusi
+                //     ->sum_keluar_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                // $jml_retur = $this->Report_model_eksekusi
+                //     ->sum_retur_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                // if ((int)$sisa_awal === 0 && (int)$jml_masuk > 0) {
+                //     $sisa_awal_eff = (int)$jml_masuk;  // stok awal diambil dari masuk bulan ini
+                //     $jml_masuk_eff = 0;                // supaya tidak double-count
+                // } else {
+                //     $sisa_awal_eff = (int)$sisa_awal;
+                //     $jml_masuk_eff = (int)$jml_masuk;
+                // }
+
+
+                // // 3) Hitung sisa akhir periode
+                // $sisa_sebelum_retur = $sisa_awal_eff + $jml_masuk_eff - (int)$jml_keluar - (int)$jml_retur;
+                // $sisa_akhir = $sisa_awal_eff + $jml_masuk_eff + (int)$jml_retur - (int)$jml_keluar;
+
+                // $grouped_laporan[] = [
+                //     'kode_barang'             => $kode_barang,
+                //     'nama_barang'             => $dbr['nama_barang'],
+                //     'satuan'                  => $dbr['satuan'],
+
+                //     'sisa_awal'               => $sisa_awal,
+                //     'harga_sisa_awal'         => $dbr['harga'],
+                //     'total_harga_sisa_awal'   => $sisa_awal * $dbr['harga'],
+
+                //     'jml_masuk'               => $jml_masuk,
+                //     'harga_masuk'             => $dbr['harga'],
+                //     'total_harga_masuk'       => $jml_masuk * $dbr['harga'],
+
+                //     'jml_keluar_bef_retur'    => $sisa_sebelum_retur,
+                //     'harga__bef_retur'        => $dbr['harga'],
+                //     'total_harga_bef_retur'   => $sisa_sebelum_retur * $dbr['harga'],
+
+                //     'jml_retur'               => $jml_retur,
+                //     'harga_retur'             => $dbr['harga'],
+                //     'total_harga_retur'       => $jml_retur * $dbr['harga'],
+
+                //     'jml_keluar'              => (int)$jml_keluar,
+                //     'harga_keluar'            => $dbr['harga'],
+                //     'total_harga_keluar'      => (int)$jml_keluar * $dbr['harga'],
+
+                //     'sisa_akhir'              => $sisa_akhir,
+                //     'harga_sisa_akhir'        => $dbr['harga'],
+                //     'total_harga_sisa_akhir'  => $sisa_akhir * $dbr['harga'],
+                //     'periode_prev'            => [$prevStart, $prevEnd],
+                // ];
+
+                $kode_barang = $dbr['kode_barang'];
+                $no_batch    = $dbr['no_batch'];
+
+                /** 1) Sisa awal bulan lalu (apa adanya) **/
+                $sisa_awal = $this->Report_model_eksekusi
+                    ->sisa_akhir_bulan_sebelumnya($kode_barang, $no_batch, $tgl_awal_input);
+
+                /** 2) Masuk non-retur & Retur (retur hanya utk netting & display) **/
+                $jml_masuk_non_retur = $this->Report_model_eksekusi
+                    ->sum_masuk_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                $jml_retur_in = $this->Report_model_eksekusi
+                    ->sum_retur_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                /** 3) Total keluar periode **/
+                $keluar_total = $this->Report_model_eksekusi
+                    ->sum_keluar_trans($kode_barang, $no_batch, $tgl_awal_input, $tgl_akhir_input);
+
+                /** 4) Keluar BERSIH = Keluar Total - Jumlah Retur (tidak boleh negatif) **/
+                $jml_keluar_bersih = max(0, (int)$keluar_total - (int)$jml_retur_in);
+
+                /** 5) Sisa akhir = Sisa Awal + Masuk - Keluar Bersih **/
+                $sisa_akhir = (int)$sisa_awal + (int)$jml_masuk_non_retur - (int)$jml_keluar_bersih;
+
+                $sisa_akhir_plus_retur = (int)$sisa_awal + (int)$jml_masuk_non_retur + (int)$jml_retur_in - (int)$keluar_total;
+
+                $sisa_awal_bersih = (int)$sisa_awal + (int)$jml_masuk_non_retur - (int)$jml_keluar_bersih;
+
+
+                /** 6) Harga satuan dari $dbr **/
+                $harga = (float)$dbr['harga'];
+
+                /** 7) Totals (Qty × Harga) **/
+                $total_sisa_awal   = $sisa_awal           * $harga;
+                $total_masuk       = $jml_masuk_non_retur * $harga;
+                $total_keluar_bers = $jml_keluar_bersih   * $harga;
+                $total_retur       = $jml_retur_in        * $harga;
+                $total_sisa_akhir  = $sisa_akhir          * $harga;
+                $total_sisa_akhir_plus_retur = $sisa_akhir_plus_retur * $harga;
+
+                /** 8) Push ke array view **/
+                $grouped_laporan[] = [
+                    'kode_barang'   => $kode_barang,
+                    'nama_barang'   => $dbr['nama_barang'],
+                    'satuan'        => $dbr['satuan'],
+
+                    'sisa_awal'         => $sisa_awal,
+                    'harga_sisa_awal'   => $harga,
+                    'total_sisa_awal'   => $total_sisa_awal,
+
+                    'barang_masuk'      => $jml_masuk_non_retur,
+                    'harga_masuk'       => $harga,
+                    'total_masuk'       => $total_masuk,
+
+                    'keluar_bersih'     => $jml_keluar_bersih,
+                    'harga_keluar'      => $harga,
+                    'total_keluar'      => $total_keluar_bers,
+
+                    'jumlah_retur'      => $jml_retur_in,      // tampilkan
+                    'harga_retur'       => $harga,
+                    'total_retur'       => $total_retur,
+
+                    'sisa_akhir'        => $sisa_akhir_plus_retur,
+                    'harga_sisa'        => $harga,
+                    'total_sisa'        => $total_sisa_akhir_plus_retur,
+                ];
+            }
+
+            $data = [
+                'grouped_laporan' => $grouped_laporan,
+                'tgl_awal_input'  => $tgl_awal_input,
+                'tgl_akhir_input' => $tgl_akhir_input,
+                'kat_barang'      => $kat_barang,
+                'jenis_barang'    => !empty($jenis_barang) ? $dataJenis['nama_jenis'] : 'Semua Jenis',
+            ];
+
+            $this->load->view('reports/laporan_bulanan', $data);
+
+            // MODE 2 (AJAX / JSON): kirim JSON saja
+            // echo json_encode(['status' => true, 'data' => $data]);
         } catch (Exception $e) {
+            // MODE 1:
             $data['error_message'] = "Terjadi kesalahan database: " . $e->getMessage();
             $this->load->view('reports/laporan_bulanan', $data);
-            echo json_encode(['status' => false]);
+
+            // MODE 2:
+            // echo json_encode(['status' => false, 'error' => $e->getMessage()]);
         }
     }
+
 
     private function format_tanggal_indonesia($tanggal)
     {

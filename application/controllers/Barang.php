@@ -80,33 +80,44 @@ class Barang extends CI_Controller
 
     public function getDatatableJenisBarang()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        $btn_hapus_on = '';
+        $btn_hapus_off = '';
         $list = $this->barang_model->getJenisDatatable();
         $data = [];
         $no = $_POST['start'];
         foreach ($list as $jenis) {
+            if ($role_spi != 9) {
+                $btn_hapus_off = '
+                <a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" ' .
+                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 2)">' .
+                    '<i class="fa-solid fa-toggle-off"></i>' .
+                    '</a>';
+                $btn_hapus_on = '
+                <a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" ' .
+                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 1)">' .
+                    '<i class="fa-solid fa-toggle-on"></i>' .
+                    '</a>';
+            } else {
+                $btn_hapus_off = '';
+                $btn_hapus_on = '';
+            }
+
+
             $no++;
             $row = [];
             $row['no'] = $no;
             $row['view'] = '
                                 <a href="javascript:void(0)"  onclick="viewJenisBarang(\'' . $jenis->id . '\')">
                                     <strong>' . $jenis->nama_jenis . '</strong>
-                                </a>
-                            ';
+                                </a>';
             $row['nama_jenis'] = $jenis->nama_jenis;
             $row['created_at'] = $jenis->created_at;
             $row['created_by'] = $jenis->created_by;
             if ($jenis->status == 'yes') {
-                $row['status'] =
-                    '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-danger bx-flashing-hover" ' .
-                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 2)">' .
-                    '<i class="fa-solid fa-toggle-off"></i>' .
-                    '</a>';
+                $row['status'] = $btn_hapus_off;
             } else {
-                $row['status'] =
-                    '<a href="javascript:void(0)" class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" ' .
-                    'onclick="delJenisBarang(\'' . addslashes((string)$jenis->id) . '\', 1)">' .
-                    '<i class="fa-solid fa-toggle-on"></i>' .
-                    '</a>';
+                $row['status'] = $btn_hapus_on;
             }
             $data[] = $row;
         }
@@ -119,6 +130,74 @@ class Barang extends CI_Controller
         ];
         echo json_encode($output);
     }
+
+    public function getDatatableMasterBarang()
+    {
+        $list = $this->barang_model->getBarangDatatable();
+
+        $data = [];
+        $no   = (int)($_POST['start'] ?? 0);
+
+        foreach ($list as $barang) {
+            $no++;
+
+            $id           = $barang->id;
+            $kode_barang  = $barang->kode_barang;
+            $nama_barang  = $barang->nama_barang;
+            $stok_global  = (float)$barang->stok_global;
+            $buffer_stok  = (float)$barang->buffer_stok;
+
+            if ($stok_global <= 0) {
+                $badgeClass = 'bg-danger';
+            } elseif ($stok_global >= $buffer_stok) {
+                $badgeClass = 'bg-success';
+            } elseif ($stok_global <= (0.3 * $buffer_stok)) {
+                $badgeClass = 'bg-danger';
+            } else {
+                $badgeClass = 'bg-warning';
+            }
+
+            $row = [];
+            $row['no'] = $no;
+
+            $row['view'] = '
+            <a class="bx-flashing-hover" href="javascript:void(0)" onclick="viewBarang(\'' . $id . '\')">
+                <strong>' . htmlspecialchars($kode_barang, ENT_QUOTES, 'UTF-8') . '</strong>
+            </a>
+        ';
+
+            $row['nama_barang'] = htmlspecialchars($nama_barang, ENT_QUOTES, 'UTF-8');
+
+            $row['stok_badge'] = '
+            <a href="javascript:void(0)" onclick="viewTraceBarang(\'' . $kode_barang . '\')">
+                <span class="badge ' . $badgeClass . '">' . rtrim(rtrim(number_format($stok_global, 2, '.', ''), '0'), '.') . '</span>
+            </a>
+        ';
+
+            $row['aksi'] = '
+            <a class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"
+               href="' . base_url('barang/delete/' . $kode_barang) . '"
+               onclick="return confirm(\'Are you sure you want to delete this item?\');">
+                <i class="bx bx-trash"></i>
+            </a>
+        ';
+
+            $data[] = $row;
+        }
+
+        $output = [
+            "draw"            => (int)($_POST['draw'] ?? 1),
+            "recordsTotal"    => $this->barang_model->countAllJenis(),
+            "recordsFiltered" => $this->barang_model->countFilteredJenis(),
+            "data"            => $data,
+        ];
+
+        // Pastikan JSON
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
+    }
+
 
     public function addJenisBarang()
     {
@@ -160,6 +239,11 @@ class Barang extends CI_Controller
 
     public function updateJenis()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == 9) {
+            echo json_encode(['status' => false, 'message' => 'Anda tidak memiliki akses untuk mengedit data jenis barang.']);
+            return;
+        }
         $id = $this->input->post('idEdit');
         $nama_jenis = $this->input->post('nama_jenisEdit');
         $status = $this->input->post('is_activeEdit');
@@ -390,6 +474,11 @@ class Barang extends CI_Controller
 
     public function updateBarangBaru()
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == 9) {
+            echo json_encode(['status' => false, 'message' => 'Anda tidak memiliki akses untuk mengedit data barang.']);
+            return;
+        }
         $kode_barang      = $this->input->post('kode_barang');
         $kode_barang_baru = $this->input->post('kode_barang_baru');
         $nama_barang      = $this->input->post('nama_barang');
@@ -398,7 +487,7 @@ class Barang extends CI_Controller
         $kategori_barang  = $this->input->post('kategori_barang');
         $jenis_barang     = $this->input->post('jenis_barang');
 
-        if (!$kode_barang || !$nama_barang || $jenis_barang) {
+        if (!$kode_barang || !$nama_barang || !$jenis_barang) {
             echo json_encode([
                 'status' => false,
                 'message' => 'Kode barang dan nama barang wajib diisi.'
@@ -442,6 +531,12 @@ class Barang extends CI_Controller
 
     public function delete($kode_barang)
     {
+        $role_spi = $this->session->userdata('id_akses');
+        if ($role_spi == 9) {
+            $this->session->set_flashdata('error', 'Anda tidak memiliki akses untuk menghapus data barang.');
+            redirect('barang/index');
+            return;
+        }
         $this->barang_model->delete_barang($kode_barang);
         $this->session->set_flashdata('success', 'Data Barang berhasil dihapus.');
         redirect('barang/index');

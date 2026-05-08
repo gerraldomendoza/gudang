@@ -262,6 +262,7 @@
             </div>
 
             <script>
+              var role_spi = '<?= $this->session->userdata('id_akses'); ?>';
               document.addEventListener('DOMContentLoaded', function() {
                 const now = new Date();
                 const day = now.getDate();
@@ -442,6 +443,11 @@
                     if (!res || !res.status) {
                       showErrorToast(res?.message || 'Gagal memuat retur');
                       return;
+                    }
+
+                    if (role_spi == '9') {
+                      $('#btnProsesRetur').hide();
+                      $('#btnProsesRetur').prop('disabled', true);
                     }
 
                     $('#id_retur').val(res.retur.retur_id);

@@ -23,29 +23,64 @@
                   <div class="card-body">
                     <form id="form_laporan" action="<?php echo base_url('report/cetak_laporan'); ?>" method="post">
                       <div class="row mb-3">
-                        <?php $unique_id = 'ID' . substr(time(), 0, 13) . mt_rand(100, 999); ?>
-                        <label class="col-sm-2 col-form-label" for="tgl">Tanggal Laporan</label>
+                        <!-- <div class="row mb-3 align-items-center">
+                          <label class="col-sm-2 col-form-label">Periode Laporan</label>
+                          <div class="col-sm-10">
+                            <div class="btn-group me-2 mb-2" role="group">
+                              <button type="button" class="btn btn-outline-primary periode" data-type="triwulan" data-value="1">TW I</button>
+                              <button type="button" class="btn btn-outline-primary periode" data-type="triwulan" data-value="2">TW II</button>
+                              <button type="button" class="btn btn-outline-primary periode" data-type="triwulan" data-value="3">TW III</button>
+                              <button type="button" class="btn btn-outline-primary periode" data-type="triwulan" data-value="4">TW IV</button>
+                            </div>
+
+                            <div class="btn-group mb-2" role="group">
+                              <button type="button" class="btn btn-outline-success periode" data-type="semester" data-value="1">Semester I</button>
+                              <button type="button" class="btn btn-outline-success periode" data-type="semester" data-value="2">Semester II</button>
+                            </div>
+                          </div>
+                        </div> -->
+
+                      </div>
+                      <div class="row mb-3 align-items-center">
+                        <label class="col-sm-2 col-form-label">Tanggal Laporan</label>
+
                         <div class="col-sm-3">
-                          <input type="date" class="form-control" id="tgl_awal" name="tgl_awal" />
+                          <input type="date" class="form-control" id="tgl_awal" name="tgl_awal">
                         </div>
+
                         <div class="col-sm-3">
-                          <input type="date" class="form-control" id="tgl_akhir" name="tgl_akhir" />
+                          <input type="date" class="form-control" id="tgl_akhir" name="tgl_akhir">
                         </div>
-                        <div class="col-sm-3">
-                          <select class="form-select js-example-responsive" id="kat_barang" name="kat_barang">
+
+                        <div class="col-sm-2">
+                          <select class="form-select" id="tahun" name="tahun">
+                            <?php
+                            $tahun_sekarang = date('Y');
+                            for ($t = $tahun_sekarang; $t >= $tahun_sekarang - 5; $t--) {
+                              echo '<option value="' . $t . '" ' . ($t == $tahun_sekarang ? 'selected' : '') . '>' . $t . '</option>';
+                            }
+                            ?>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="row mb-3 align-items-center">
+                        <label class="col-sm-2 col-form-label">Kategori</label>
+
+                        <div class="col-sm-4">
+                          <select class="form-select" id="kat_barang" name="kat_barang">
                             <option value="">Pilih Kategori Barang</option>
                             <option value="Persediaan">Persediaan</option>
                             <option value="Inventaris">Inventaris</option>
                           </select>
                         </div>
-                        <div class="col-sm-8">
-                        </div>
-                        <div class="col-sm-3">
+
+                        <div class="col-sm-6">
                           <select class="form-select w-100" id="jenis_barang" name="jenis_barang">
                             <option value="">Pilih Jenis Barang</option>
                           </select>
                         </div>
                       </div>
+
                       <div class="row justify-content-end">
                         <div class="col-sm-10">
                           <button type="submit" class="btn btn-primary" value="Submit">Cetak Laporan</button>
@@ -110,7 +145,7 @@
               e.preventDefault();
 
               if (!$('#tgl_awal').val() || !$('#tgl_akhir').val() || !$('#kat_barang').val()) {
-                alert('Pilih tanggal dan kategori barang terlebih dahulu.');
+                alert('Tanggal atau kategori barang harus di isi.');
                 return;
               }
 
@@ -168,5 +203,52 @@
             });
           });
         </script>
+
+        <script>
+          $(function() {
+
+            function pad(n) {
+              return n < 10 ? '0' + n : n;
+            }
+
+            function setTanggal(startMonth, endMonth) {
+              const year = $('#tahun').val();
+
+              const tglAwal = `${year}-${pad(startMonth)}-01`;
+              const lastDay = new Date(year, endMonth, 0).getDate();
+              const tglAkhir = `${year}-${pad(endMonth)}-${lastDay}`;
+
+              $('#tgl_awal').val(tglAwal);
+              $('#tgl_akhir').val(tglAkhir);
+            }
+
+            $('.periode').on('click', function() {
+              const type = $(this).data('type');
+              const value = parseInt($(this).data('value'));
+
+              $('.periode').removeClass('active');
+              $(this).addClass('active');
+
+              if (type === 'triwulan') {
+                if (value === 1) setTanggal(1, 3);
+                if (value === 2) setTanggal(4, 6);
+                if (value === 3) setTanggal(7, 9);
+                if (value === 4) setTanggal(10, 12);
+              }
+
+              if (type === 'semester') {
+                if (value === 1) setTanggal(1, 6);
+                if (value === 2) setTanggal(7, 12);
+              }
+            });
+
+            $('#tahun').on('change', function() {
+              const active = $('.periode.active');
+              if (active.length) active.trigger('click');
+            });
+
+          });
+        </script>
+
 </body>
 <?php $this->load->view("template/footer.php") ?>

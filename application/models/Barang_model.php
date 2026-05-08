@@ -11,7 +11,12 @@ class Barang_model extends CI_Model
     }
 
     var $table = 'tbl_barang_unit';
-    var $column_order = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang'];
+    var $column_order = [
+        'tbl_barang_unit.kode_barang',   // index 0
+        'tbl_barang.nama_barang',        // index 1
+        'tbl_barang_unit.stok_unit',     // index 2
+        'tbl_unit_name.nama_unit'        // index 3
+    ];
     var $column_search = ['tbl_barang_unit.kode_barang', 'tbl_barang.nama_barang'];
     var $order = ['tbl_barang_unit.kode_barang' => 'asc'];
 
@@ -19,15 +24,47 @@ class Barang_model extends CI_Model
     private function _get_datatables_query_stok_unit()
     {
         $id_unit = $this->session->userdata('id_unit');
-        $this->db->select('tbl_barang_unit.kode_barang
-                    , tbl_barang.nama_barang                
-                    , tbl_barang_unit.stok_unit
-                    , tbl_barang_unit.id_unit
-                    , tbl_unit_name.nama_unit');
+        // $this->db->select('tbl_barang_unit.id
+        //             , tbl_barang_unit.kode_barang
+        //             , tbl_barang_unit.no_batch
+        //             , tbl_barang.nama_barang                
+        //             , tbl_barang_unit.stok_unit
+        //             , tbl_barang_unit.id_unit
+        //             , tbl_unit_name.nama_unit');
+
+        $this->db->select('
+                            tbl_barang_unit.id,
+                            tbl_barang_unit.kode_barang,
+                            tbl_barang_unit.no_batch,
+                            tbl_barang.nama_barang,                
+                            tbl_barang_unit.stok_unit,
+                            tbl_barang_unit.id_unit,
+                            tbl_unit_name.nama_unit,
+                            CASE 
+                                WHEN dup.total IS NULL THEN 0
+                                WHEN dup.total_null > 0 AND tbl_barang_unit.no_batch IS NULL THEN 1
+                                WHEN dup.total_null = 0 THEN 1
+                                ELSE 0
+                            END as can_delete
+                        ', FALSE);
         $this->db->from($this->table);
         $this->db->join('tbl_barang', 'tbl_barang_unit.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_barang_unit.id_unit', 'left');
+        $this->db->join(
+            '(SELECT 
+                kode_barang,
+                COUNT(*) as total,
+                SUM(CASE WHEN no_batch IS NULL THEN 1 ELSE 0 END) as total_null
+                FROM tbl_barang_unit
+                WHERE id_unit = ' . $id_unit . '
+                GROUP BY kode_barang
+                HAVING COUNT(*) > 1) dup',
+            'dup.kode_barang = tbl_barang_unit.kode_barang',
+            'left',
+            FALSE
+        );
         $this->db->where('tbl_barang_unit.id_unit', $id_unit);
+        // $this->db->group_by('tbl_barang_unit.kode_barang', 'tbl_barang_unit.no_batch');
 
         $i = 0;
         foreach ($this->column_search as $item) {
@@ -134,19 +171,94 @@ class Barang_model extends CI_Model
         return $this->db->get()->num_rows();
     }
 
+    var $tblBarang = 'tbl_barang';
+    var $column_orderBarang = ['id', 'nama_barang'];
+    var $column_searchBarang = ['id', 'nama_barang', 'kode_barang'];
+    var $orderBarang = ['id' => 'asc'];
+
+
+    private function _get_datatables_query_barang()
+    {
+        $tahun = date('Y') - 1;
+
+        $this->db->select("
+        tbl_barang.id,
+        tbl_barang.kode_barang,
+        tbl_barang.nama_barang,
+        tbl_barang.stok_global,
+        COALESCE(SUM(tbl_detail_pengadaan.jml_pengadaan), 0) AS total_pengadaan,
+        COALESCE((SUM(tbl_detail_pengadaan.jml_pengadaan) / 12) * 1.5, 0) AS buffer_stok,
+        {$tahun} AS tahun
+        ", FALSE);
+        $this->db->from('tbl_barang');
+        $this->db->join('tbl_detail_pengadaan', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'LEFT');
+        $this->db->join('tbl_pengadaan', "tbl_pengadaan.id_pengadaan = tbl_detail_pengadaan.id_pengadaan AND YEAR(tbl_pengadaan.tgl_pengadaan) = '$tahun'", 'LEFT');
+        $this->db->group_by('tbl_barang.kode_barang, tbl_barang.nama_barang, tbl_barang.stok_global');
+        $this->db->order_by('total_pengadaan', 'DESC');
+
+        $i = 0;
+        foreach ($this->column_searchBarang as $item) {
+            if ($_POST['search']['value']) {
+                if ($i === 0) {
+                    $this->db->group_start();
+                    $this->db->like($item, $_POST['search']['value']);
+                } else {
+                    $this->db->or_like($item, $_POST['search']['value']);
+                }
+                if (count($this->column_searchBarang) - 1 == $i)
+                    $this->db->group_end();
+            }
+            $i++;
+        }
+
+        if (isset($_POST['order'])) {
+            $this->db->order_by(
+                $this->column_orderBarang[$_POST['order']['0']['column']],
+                $_POST['order']['0']['dir']
+            );
+        } else if ($this->orderBarang) {
+            $this->db->order_by(key($this->orderBarang), $this->orderBarang[key($this->orderBarang)]);
+        }
+    }
+
+    public function getBarangDatatable()
+    {
+        $this->_get_datatables_query_barang();
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
+        return $this->db->get()->result();
+    }
+
+    public function countAllBarang()
+    {
+        $this->_get_datatables_query_barang();
+        return $this->db->count_all_results();
+    }
+
+    public function countFilteredBarang()
+    {
+        $this->_get_datatables_query_barang();
+        return $this->db->get()->num_rows();
+    }
+
     public function updateKodeBarangBaru($kode_barang, $kode_barang_baru)
     {
         $this->db->trans_begin();
 
+        // Urutkan child -> parent (tbl_barang terakhir)
         $tables = [
+            // detail/child & transaksi
             'tbl_barang_unit',
             'tbl_batch',
+            'tbl_detail_adendum',
             'tbl_detail_kontrak',
             'tbl_detail_penerimaan_unit',
             'tbl_detail_pengadaan',
             'tbl_detail_pengeluaran',
             'tbl_detail_pengeluaran_unit',
             'tbl_detail_permintaan',
+            'tbl_detail_retur',
+            // 'tbl_detail_retur_tphp',
             'tbl_detail_termin',
             'tbl_opname',
             'tbl_opname_pending',
@@ -154,7 +266,10 @@ class Barang_model extends CI_Model
             'tbl_opname_unit_pending',
             'tbl_trans_barang',
             'tbl_trans_kontrak',
-            'tbl_trans_unit'
+            'tbl_trans_unit',
+
+            // parent/master
+            'tbl_barang'
         ];
 
         $updateResults = [];
@@ -165,21 +280,25 @@ class Barang_model extends CI_Model
             $result = $this->db->update($table);
 
             $updateResults[$table] = $result;
+            if ($result === false) {
+                // kalau ada gagal, hentikan loop supaya cepat rollback
+                break;
+            }
         }
 
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback();
             return [
-                'status' => false,
+                'status'  => false,
                 'message' => 'Gagal memperbarui kode_barang. Perubahan dibatalkan.',
-                'detail' => $updateResults
+                'detail'  => $updateResults
             ];
         } else {
             $this->db->trans_commit();
             return [
-                'status' => true,
+                'status'  => true,
                 'message' => 'Kode barang berhasil diperbarui di semua tabel.',
-                'detail' => $updateResults
+                'detail'  => $updateResults
             ];
         }
     }
@@ -518,6 +637,17 @@ class Barang_model extends CI_Model
         $this->db->where('id', $id);
         $query = $this->db->get('tbl_jenis_barang');
         return $query->row_array();
+    }
+
+    public function get_BarangUnit_by_id($id)
+    {
+        return $this->db->select('tbu.id, tbu.kode_barang, b.nama_barang')
+            ->from('tbl_barang_unit tbu')
+            ->join('tbl_barang b', 'b.kode_barang = tbu.kode_barang', 'inner')
+            ->where('tbu.id', $id)
+            ->limit(1)
+            ->get()
+            ->row_array();
     }
 
 

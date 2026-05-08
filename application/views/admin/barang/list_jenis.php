@@ -17,7 +17,9 @@
               <h5 class="card-header">Panel Barang</h5>
               <div class="card-body">
                 <div class="demo-inline-spacing">
-                  <a href="javascript:void(0)" onclick="addJenisBarang()" class="btn btn-primary">Tambah Jenis Barang</a>
+                  <?php if ($this->session->userdata('id_akses') != 9) : ?>
+                    <a href="javascript:void(0)" onclick="addJenisBarang()" class="btn btn-primary">Tambah Jenis Barang</a>
+                  <?php endif; ?>
                 </div>
               </div>
             </div>
@@ -444,6 +446,7 @@
           $('#modalAddJenis').modal('show');
           $('#formAddJenis')[0].reset();
         }
+        var role_spi = '<?= $this->session->userdata('id_akses'); ?>';
 
         function viewJenisBarang(id) {
           $.ajax({
@@ -454,6 +457,13 @@
             },
             dataType: 'json',
             success: function(response) {
+              if (role_spi == 9) {
+                $('#nama_jenisEdit').prop('readonly', true);
+                $('#is_activeEdit').prop('disabled', true);
+                $('#btnEditJenisBarang').hide();
+                $('#btnEditJenisBarang').prop('disabled', true);
+              }
+
               $('#formEditJenis')[0].reset();
               $('#modalEditJenis').modal('show');
 

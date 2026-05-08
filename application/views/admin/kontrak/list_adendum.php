@@ -406,6 +406,7 @@
                                                             <th>Masa Kontrak</th>
                                                             <th>Jumlah Termin</th>
                                                             <th>Created at</th>
+                                                            <th>Aksi</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody></tbody>
@@ -414,6 +415,99 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="modalViewAdendum" tabindex="-1" aria-labelledby="modalViewAdendumLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <form id="formViewAdendum" enctype="multipart/form-data" method="post">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Detail Kontrak Adendum</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="no_kontrak">Nomor Kontrak</label>
+                                            <input type="text" class="form-control" id="id_adendum_view" name="id_adendum_view" hidden>
+                                            <input type="text" class="form-control" id="no_kontrak_views" name="no_kontrak_views" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="kode_anggaran">Kode Anggaran</label>
+                                            <input type="text" class="form-control" id="kode_anggaran_view" name="kode_anggaran_view" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="tgl_awal_kontrak">Tanggal Awal Kontrak</label>
+                                            <input type="date" class="form-control" id="tgl_awal_kontrak_view" name="tgl_awal_kontrak_view" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="tgl_akhir_kontrak">Tanggal Akhir Kontrak</label>
+                                            <input type="date" class="form-control" id="tgl_akhir_kontrak_view" name="tgl_akhir_kontrak_view" readonly>
+                                        </div>
+                                    </div>
+
+                                    <!-- Baris input pemasok & barang -->
+                                    <div class="row g-3 align-items-end mt-1">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label" for="tgl_akhir_kontrak">Supplier</label>
+                                            <input type="text" class="form-control" id="nama_supplier_views" name="nama_supplier_views" readonly>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="no_kontrak" id="no_adendum_view">Nomor Adendum Kontrak</label>
+                                            <input type="text" class="form-control" id="no_adendum_views" name="no_adendum_views" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="tgl_awal_kontrak">Tanggal Awal Adendum Kontrak</label>
+                                            <input type="date" class="form-control" id="tgl_awal_kontrak_view_adendum" name="tgl_awal_kontrak_view_adendum" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="tgl_akhir_kontrak">Tanggal Akhir Adendum Kontrak</label>
+                                            <input type="date" class="form-control" id="tgl_akhir_kontrak_view_adendum" name="tgl_akhir_kontrak_view_adendum" readonly>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <!-- Tabel detail -->
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <div class="table-responsive text-wrap">
+                                                <table id="tableDetailAdendum" class="table table-hover table-bordered align-middle">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th style="width:60px">No</th>
+                                                            <th style="width:140px">Kode Barang</th>
+                                                            <th>Nama Barang</th>
+                                                            <th style="width:140px">Harga Satuan</th>
+                                                            <th style="width:140px">Qty</th>
+                                                            <th style="width:140px">Subtotal</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody></tbody>
+                                                    <tfoot>
+                                                        <tr>
+                                                            <th colspan="5" class="text-end">Total</th>
+                                                            <th id="grandTotalViewAdendum">0</th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
                                 </div>
@@ -1482,7 +1576,7 @@
                                                     <strong>${it.kode_barang || ''}</strong>
                                                     <input type="hidden" name="id_detail[]" value="${it.id}">
                                                     <input type="hidden" name="jml_terima[]" value="${it.jml_brg_terima || 0}">
-                                                    <input type="hidden" name="exist_kode_barang[]" value="${it.kode_barang || ''}">
+                                                    <input type="text" name="exist_kode_barang[]" value="${it.kode_barang || ''}">
                                                     </td>
                                                     <td>${it.nama_barang || ''}</td>
                                                     <td>
@@ -1851,6 +1945,11 @@
                                         }
                                         return data;
                                     }
+                                },
+                                {
+                                    data: 'aksi',
+                                    className: 'text-center',
+                                    width: '80px'
                                 }
                             ],
                             columnDefs: [{
@@ -1871,6 +1970,92 @@
                                     next: '›',
                                     previous: '‹'
                                 }
+                            }
+                        });
+                    }
+
+                    function recalcRowViewAdendum($tr) {
+                        const harga = parseFloat(($tr.find('.inp-harga').val() || '0').replace(',', '.'));
+                        const qty = parseInt($tr.find('.inp-qty').val() || '0', 10);
+                        const sub = (isNaN(harga) ? 0 : harga) * (isNaN(qty) ? 0 : qty);
+                        $tr.find('.cell-subtotal').text(formatMoney(sub));
+                        recalcGrandTotalViewAdendum();
+                    }
+
+                    function recalcGrandTotalViewAdendum() {
+                        let total = 0;
+                        $('#tableDetailAdendum tbody tr').each(function() {
+                            const t = ($(this).find('.cell-subtotal').text() || '0')
+                                .replace(/\./g, '')
+                            total += parseFloat(t) || 0;
+                        });
+                        $('#grandTotalViewAdendum').text(formatMoney(total));
+                    }
+
+                    function viewDetailAdendum(id) {
+                        removedDetailIds = [];
+                        $('#tableDetailAdendum tbody').empty();
+
+                        $.ajax({
+                            url: '<?= base_url("kontrak/getDetailAdendum"); ?>',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: {
+                                id: id
+                            },
+                            success: function(resp) {
+                                if (!resp || !resp.header) {
+                                    toastErr('Data tidak ditemukan');
+                                    return;
+                                }
+
+                                // header
+                                $('#id_adendum_view').val(resp.header.id);
+                                $('#no_kontrak_views').val(resp.header.no_kontrak);
+                                $('#no_adendum_views').val(resp.header.no_adendum);
+                                $('#kode_anggaran_view').val(resp.header.kode_anggaran || '');
+                                $('#tgl_awal_kontrak_view').val(resp.header.tgl_awal_adendum || '');
+                                $('#tgl_akhir_kontrak_view').val(resp.header.tgl_akhir_adendum || '');
+                                $('#nama_supplier_views').val(resp.header.nama_supplier || '');
+                                $('#tgl_awal_kontrak_view_adendum').val(resp.header.tgl_awal_adendum || '');
+                                $('#tgl_akhir_kontrak_view_adendum').val(resp.header.tgl_akhir_adendum || '');
+
+                                // render detail
+                                const $tb = $('#tableDetailAdendum tbody');
+                                (resp.details || []).forEach(function(it, idx) {
+                                    const row = `
+                                                <tr data-type="existing" data-id="${it.id}" data-kode="${it.kode_barang}">
+                                                    <td>${idx+1}</td>
+                                                    <td><strong>${it.kode_barang}</strong>
+                                                        <input type="hidden" name="id_detail[]" value="${it.id}">
+                                                        <input type="hidden" name="jml_terima[]" value="${it.jml_brg_terima || 0}">
+                                                        <input type="text" name="exist_kode_barang[]" value="${it.kode_barang}">
+                                                    </td>
+                                                    <td>${it.nama_barang || ''}
+                                                    <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                                    <input type="hidden" class="form-control form-control-sm inp-qty" name="qty[]" min="0" step="1" value="${it.jml_brg_adendum || 0}">
+                                                    </td>
+                                                    <td>${it.harga || ''}</td>
+                                                    <td>${it.jml_brg_adendum || 0}</td>                                
+                                                    <td class="cell-subtotal">0,00</td>
+                                                </tr>`;
+                                    $tb.append(row);
+                                });
+
+                                // hitung subtotal awal
+                                $('#tableDetailAdendum tbody tr').each(function() {
+                                    recalcRowViewAdendum($(this));
+                                });
+
+                                // event input untuk hitung ulang
+                                $('#tableDetailAdendum').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                                    recalcRowViewAdendum($(this).closest('tr'));
+                                });
+
+                                $('#modalViewAdendum').modal('show');
+                            },
+                            error: function() {
+                                toastErr('Koneksi gagal');
                             }
                         });
                     }

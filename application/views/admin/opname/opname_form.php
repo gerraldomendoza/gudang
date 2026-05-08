@@ -48,10 +48,17 @@
                                             </small>
                                         </div>
                                         <div class="card-body">
+
                                             <div class="col-sm-100">
-                                                <button class="btn btn-warning" onclick="aktifStokOpname()">
-                                                    <i class='bx bx-cog'></i>Mulai Stock Opname
-                                                </button>
+                                                <?php if ($this->session->userdata('id_akses') == '9') { ?>
+                                                    <div class="alert alert-danger" role="alert">
+                                                        <i class='bx bxs-error-alt'></i> Anda tidak memiliki akses untuk melakukan stock opname.
+                                                    </div>
+                                                <?php } else { ?>
+                                                    <button class="btn btn-warning" onclick="aktifStokOpname()">
+                                                        <i class='bx bx-cog'></i>Mulai Stock Opname
+                                                    </button>
+                                                <?php } ?>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col-sm-100">

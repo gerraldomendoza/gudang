@@ -84,57 +84,61 @@ header("Content-Disposition: attachment; filename=Data Barang " . $nama_bulan_aw
                 <th rowspan="2">Kode Barang</th>
                 <th rowspan="2">Nama Barang</th>
                 <th rowspan="2">STN</th>
-                <th colspan="3">Stok Awal <?php echo $nama_bulan_awal; ?></th>
+
+                <th colspan="3">Stok Awal <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
                 <th colspan="3">Barang Masuk <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
-                <th colspan="3">Barang Keluar <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
-                <th colspan="3">Sisa Akhir <?php echo $nama_bulan_akhir; ?></th>
+                <th colspan="3">Keluar Bersih <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
+                <th colspan="3">Jumlah Retur <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
+                <th colspan="3">Sisa Akhir <?php echo $nama_bulan_awal; ?> s/d <?php echo $nama_bulan_akhir; ?></th>
             </tr>
             <tr>
-                <th>Jumlah Barang</th>
-                <th>Harga Satuan</th>
-                <th>Total Harga</th>
-                <th>Jumlah Barang</th>
-                <th>Harga Satuan</th>
-                <th>Total Harga</th>
-                <th>Jumlah Barang</th>
-                <th>Harga Satuan</th>
-                <th>Total Harga</th>
-                <th>Jumlah Barang</th>
-                <th>Harga Satuan</th>
-                <th>Total Harga</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
             </tr>
         </thead>
         <tbody>
-            <?php
-            $no = 1;
-            foreach ($grouped_laporan  as $lp) { ?>
+            <?php $no = 1;
+            foreach ($grouped_laporan as $lp) : ?>
                 <tr>
-                    <td><?php echo $no++; ?></td>
-                    <td>'<?php echo $lp['kode_barang']; ?></td>
-                    <td><?php echo $lp['nama_barang']; ?></td>
-                    <td><?php echo $lp['satuan']; ?></td>
-                    <!-- Sisa Akhir Awal -->
-                    <td><?php echo number_format($lp['sisa_awal'], 0, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['harga_sisa_awal'], 2, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['total_harga_sisa_awal'], 2, ',', '.'); ?>
-                        <!-- Sisa Akhir Awal -->
-                        <!-- Barang Masuk -->
-                    <td><?php echo number_format($lp['jml_masuk'], 0, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['harga_masuk'], 2, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['total_harga_masuk'], 2, ',', '.'); ?></td>
-                    <!-- Barang Masuk -->
-                    <!-- Barang Keluar -->
-                    <td><?php echo number_format($lp['jml_keluar'], 0, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['harga_keluar'], 2, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['total_harga_keluar'], 2, ',', '.'); ?></td>
-                    <!-- Barang Keluar -->
-                    <!-- Sisa Akhir -->
-                    <td><?php echo number_format($lp['sisa_akhir'], 0, ',', '.'); ?></td>
-                    <td><?php echo number_format($lp['harga_sisa_akhir'], 2, ',', '.');  ?></td>
-                    <td><?php echo number_format($lp['total_harga_sisa_akhir'], 2, ',', '.'); ?></td>
-                    <!-- Sisa Akhir -->
+                    <td><?= $no++; ?></td>
+                    <td>'<?= $lp['kode_barang']; ?></td>
+                    <td><?= $lp['nama_barang']; ?></td>
+                    <td><?= $lp['satuan']; ?></td>
+
+                    <td><?= number_format($lp['sisa_awal'], 0, ',', '.'); ?></td>
+                    <td><?= number_format($lp['harga_sisa_awal'], 2, ',', '.'); ?></td>
+                    <td><?= number_format($lp['total_sisa_awal'], 2, ',', '.'); ?></td>
+
+                    <td><?= number_format($lp['barang_masuk'], 0, ',', '.'); ?></td>
+                    <td><?= number_format($lp['harga_masuk'], 2, ',', '.'); ?></td>
+                    <td><?= number_format($lp['total_masuk'], 2, ',', '.'); ?></td>
+
+                    <td><?= number_format($lp['keluar_bersih'], 0, ',', '.'); ?></td>
+                    <td><?= number_format($lp['harga_keluar'], 2, ',', '.'); ?></td>
+                    <td><?= number_format($lp['total_keluar'], 2, ',', '.'); ?></td>
+
+                    <td><?= number_format($lp['jumlah_retur'], 0, ',', '.'); ?></td>
+                    <td><?= number_format($lp['harga_retur'], 2, ',', '.'); ?></td>
+                    <td><?= number_format($lp['total_retur'], 2, ',', '.'); ?></td>
+
+                    <td><?= number_format($lp['sisa_akhir'], 0, ',', '.'); ?></td>
+                    <td><?= number_format($lp['harga_sisa'], 2, ',', '.'); ?></td>
+                    <td><?= number_format($lp['total_sisa'], 2, ',', '.'); ?></td>
                 </tr>
-            <?php } ?>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </body>

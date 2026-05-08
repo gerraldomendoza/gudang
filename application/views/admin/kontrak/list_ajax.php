@@ -48,11 +48,19 @@
             </span>
           </td>
           <td for="smallInput" class="form-label">
-            <div class="btn-group" role="group" aria-label="Third group" bis_skin_checked="1">
-              <button type="button" title="Tambah Termin" class="btn btn-icon btn-success " onclick="addTermin('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
-                <i class='bx bx-plus-medical'></i>
-              </button>
-              <!-- <?php if ($is_adendum == 'yes') { ?>
+            <?php if ($this->session->userdata('id_akses') != '9') : ?>
+              <div class="btn-group" role="group" aria-label="Third group" bis_skin_checked="1">
+                <button type="button" title="Tambah Termin" class="btn btn-icon btn-success " onclick="addTermin('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
+                  <i class='bx bx-plus-medical'></i>
+                </button>
+                <button type="button" title="Edit Kontrak" class="btn btn-icon btn-primary " onclick="editKontrak('<?php echo $dk['id']; ?>', '1')">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" title="Hapus Kontrak" class="btn btn-icon btn-danger" onclick="hapusKontrak('<?= htmlspecialchars($dk['id'], ENT_QUOTES, 'UTF-8'); ?>',
+                '<?= htmlspecialchars($dk['no_kontrak'], ENT_QUOTES, 'UTF-8'); ?>', this)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+                <!-- <?php if ($is_adendum == 'yes') { ?>
                 <button type="button" title="Edit Adendum Kontrak" class="btn btn-icon btn-warning " onclick="editKontrak('<?php echo $dk['id']; ?>', '2')">
                   <i class="fa-solid fa-pencil"></i>
                 </button>
@@ -61,15 +69,14 @@
                   <i class="fa-solid fa-pen-to-square"></i>
                 </button>
               <?php } ?>
-              <button type="button" title="Hapus Kontrak" class="btn btn-icon btn-danger " onclick="hapusKontrak('<?= htmlspecialchars($dk['id'], ENT_QUOTES, 'UTF-8'); ?>','<?= htmlspecialchars($dk['no_kontrak'], ENT_QUOTES, 'UTF-8'); ?>')">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+
               <?php if ($is_adendum == 'yes') { ?>
                 <button type="button" title="Riwayat Adendum" class="btn btn-icon btn-secondary " onclick="riwayatAdendum('<?php echo $dk['id']; ?>')">
                   <i class="fa-solid fa-list-ul"></i>
                 </button>
               <?php } ?> -->
-            </div>
+              </div>
+            <?php endif; ?>
           </td>
         <?php } ?>
         <?php if ($st_kontrak == 7) { ?>
@@ -80,14 +87,15 @@
             </span>
           </td>
           <td for="smallInput" class="form-label">
-            <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
-              <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-success " onclick="sendToTPHP('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
-                <i class="fa-solid fa-paper-plane"></i>
-              </button>
-              <button type="button" title="Edit Termin" class="btn btn-icon btn-primary " onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <!-- <?php if ($is_adendum == 'yes') { ?>
+            <?php if ($this->session->userdata('id_akses') != '9') : ?>
+              <div class="btn-group" role="group" aria-label="First group" bis_skin_checked="1">
+                <button type="button" title="Kirim ke TPHP" class="btn btn-icon btn-success " onclick="sendToTPHP('<?php echo $dk['no_faktur']; ?>', '<?php echo $dk['no_kontrak']; ?>', '<?php echo $dk['id']; ?>')">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+                <button type="button" title="Edit Termin" class="btn btn-icon btn-primary " onclick="editTermin('<?php echo $dk['id_termin']; ?>')">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <!-- <?php if ($is_adendum == 'yes') { ?>
                 <button type="button" title="Adendum Kontrak" class="btn btn-icon btn-warning " onclick="addAdendum('<?php echo $dk['id']; ?>')">
                   <i class="fa-solid fa-right-left"></i>
                 </button>
@@ -95,7 +103,8 @@
                   <i class="fa-solid fa-list-ul"></i>
                 </button>
               <?php } ?> -->
-            </div>
+              </div>
+            <?php endif; ?>
           </td>
         <?php } ?>
         <?php if ($st_kontrak == 8) { ?>
@@ -167,7 +176,9 @@
                       <tr>
                         <td class="kode_barang">${value.kode_barang}</td>
                         <td class="jml_kontrak">${value.jml_brg_kontrak}</td>
-                        <td class="harga">${value.harga}</td>
+                        <td class="harga" data-harga="${value.harga}">
+                          ${value.harga}
+                        </td>
                       </tr>
                     `;
           $('#tblBarangKontrak tbody').append(row);
@@ -210,30 +221,40 @@
   // }
 
   function hapusKontrak(id, no_kontrak, el) {
+
     if (!confirm(`Yakin hapus kontrak ${no_kontrak}?`)) return;
 
     $.ajax({
-        url: '<?= base_url("kontrak/hapus_kontrak") ?>',
-        type: 'POST',
-        dataType: 'json',
-        data: {
-          id: id,
-          no_kontrak: no_kontrak
-        }
-      })
-      .done(function(res) {
-        if (res && res.status) {
-          if (typeof showSuccessToast === 'function') showSuccessToast('Data kontrak berhasil dihapus!');
-          if (el) {
-            $(el).closest('tr').remove();
-          }
+      url: '<?= base_url("kontrak/hapus_kontrak") ?>',
+      type: 'POST',
+      dataType: 'json',
+      data: {
+        id: id,
+        no_kontrak: no_kontrak
+      },
+      success: function(res) {
+
+        if (res.status) {
+
+          showSuccessToast("Kontrak berhasil dihapus");
+
+          // hapus row tabel
+          $(el).closest('tr').remove();
+
         } else {
-          if (typeof showErrorToast === 'function') showErrorToast(res && res.message ? res.message : 'Gagal menghapus kontrak.');
+
+          showErrorToast(res.message);
+
         }
-      })
-      .fail(function() {
-        if (typeof showErrorToast === 'function') showErrorToast('Koneksi gagal. Coba lagi.');
-      });
+
+      },
+      error: function() {
+
+        showErrorToast("Terjadi kesalahan server");
+
+      }
+    });
+
   }
 
 
@@ -248,7 +269,6 @@
       success: function(response) {
         $('#modalEditTermin').modal('show');
         $('#formEditTermin')[0].reset();
-
         $('#no_kontrakEdit').val(response.no_kontrak);
         $('#no_fakturEdit').val(response.no_faktur);
         $('#jml_terminEdit').val(response.jml_termin);

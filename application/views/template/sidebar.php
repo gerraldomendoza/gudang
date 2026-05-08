@@ -50,9 +50,9 @@
 
 
     if (
-      (!empty($id_akses) && in_array($id_akses, ['1', '4', '5', '2']))
+      (!empty($id_akses) && in_array($id_akses, ['1', '4', '5', '2', '9']))
       ||
-      (empty($id_akses) && in_array($level, ['Super Admin', 'TPHP', 'PPK', 'Admin', 'Admin Gudang']))
+      (empty($id_akses) && in_array($level, ['Super Admin', 'TPHP', 'PPK', 'Admin', 'Admin Gudang', 'SPI']))
     ) :
     ?>
       <li class="menu-item">
@@ -76,9 +76,9 @@
     <?php endif; ?>
     <?php
     if (
-      (!empty($id_akses) && in_array($id_akses, ['1', '5']))
+      (!empty($id_akses) && in_array($id_akses, ['1', '5', '9']))
       ||
-      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK']))
+      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK', 'SPI']))
     ) :
     ?>
       <li class="menu-item">
@@ -91,28 +91,28 @@
     <li class="menu-header small text-uppercase"><span class="menu-header-text">Transaksi</span></li>
     <?php
     if (
-      (!empty($id_akses) && in_array($id_akses, ['1', '5']))
+      (!empty($id_akses) && in_array($id_akses, ['1', '5', '9']))
       ||
-      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK']))
+      (empty($id_akses) && in_array($level, ['Super Admin', 'PPK', 'SPI']))
     ) :
       // if ($this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : 
     ?>
       <li class="menu-item">
         <a href="<?php echo base_url('kontrak') ?>" class="menu-link bx-fade-right-hover">
-          <i class="menu-icon tf-icons bx bxs-truck"></i>
-          <div data-i18n="Basic">Pengadaan Barang</div>
+          <i class="menu-icon tf-icons fas fa-folder-plus"></i>
+          <div data-i18n="Basic">Pengadaan Barang PPK</div>
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($level == 'TPHP' || $id_akses == '4') : ?>
+    <?php if ($level == 'TPHP' || $id_akses == '4' || $id_akses == '9') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('kontrak/index_tphp') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bxs-truck"></i>
-          <div data-i18n="Basic">Pengadaan Barang</div>
+          <div data-i18n="Basic">Pengadaan Barang TPHP</div>
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2') : ?>
+    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2' || $id_akses == '9') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('penerimaan/index_penerimaan') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-archive-in"></i>

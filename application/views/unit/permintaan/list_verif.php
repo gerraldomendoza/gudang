@@ -131,6 +131,7 @@
                         <div class="col-md-6">
                           <label class="form-label" for="id_permintaan">ID Permintaan</label>
                           <input type="text" class="form-control" id="id_permintaan" name="id_permintaan" readonly>
+                          <input type="hidden" class="form-control" id="sukuCadangMode" name="sukuCadangMode">
                         </div>
                         <div class="col-md-6">
                           <label class="form-label" for="tgl_permintaan">Tanggal Permintaan</label>
@@ -335,16 +336,18 @@
                 $('#id_permintaan').val(response.detail_permintaan.id_permintaan);
                 $('#tgl_permintaan').val(response.detail_permintaan.tgl_permintaan);
                 $('#nama_unitView').val(response.detail_permintaan.nama_unit);
-                const terkunci = isLockedWIB();
-                $('#btnVerifBarang').prop('disabled', terkunci);
+                $('#sukuCadangMode').val(response.sukuCadangMode);
+                // const terkunci = isLockedWIB();
+                // if (response.sukuCadangMode == 0) {
+                //   $('#btnVerifBarang').prop('disabled', terkunci);
 
-                $('#infoLock').remove();
-                if (terkunci) {
-                  $('#modalVerifPermintaan .modal-body').prepend(
-                    '<div id="infoLock" class="alert alert-warning mb-3">Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.</div>'
-                  );
-                }
-
+                //   $('#infoLock').remove();
+                //   if (terkunci) {
+                //     $('#modalVerifPermintaan .modal-body').prepend(
+                //       '<div id="infoLock" class="alert alert-warning mb-3">Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.</div>'
+                //     );
+                //   }
+                // }
                 $('#tableDetailPermintaan tbody').empty();
 
                 $.each(response.barang_permintaan, function(index, item) {
@@ -386,11 +389,14 @@
 
           $('#btnVerifBarang').off('click').on('click', function(e) {
             e.preventDefault();
+            const sukuCadangMode = $('#sukuCadangMode').val();
 
-            if (isLockedWIB()) {
-              showErrorToast('Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.');
-              return;
-            }
+            // if (sukuCadangMode == 0) {
+            //   if (isLockedWIB()) {
+            //     showErrorToast('Maaf, verifikasi hanya bisa dilakukan sebelum tanggal 21 setiap bulannya.');
+            //     return;
+            //   }
+            // }
 
             let jumlahPermintaan = [];
             let kodeBarang = [];

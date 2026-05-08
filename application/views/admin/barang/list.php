@@ -16,9 +16,11 @@
             <div class="card mb-4">
               <h5 class="card-header">Panel Barang</h5>
               <div class="card-body">
-                <div class="demo-inline-spacing">
-                  <a href="<?php echo base_url('barang/create') ?>" class="btn btn-primary">Tambah Barang</a>
-                </div>
+                <?php if ($this->session->userdata('id_akses') != 9) : ?>
+                  <div class="demo-inline-spacing">
+                    <a href="<?php echo base_url('barang/create') ?>" class="btn btn-primary">Tambah Barang</a>
+                  </div>
+                <?php endif; ?>
               </div>
             </div>
 
@@ -41,6 +43,25 @@
                 </div>
               </div>
             </div>
+            <!-- <div class="card">
+              <h5 class="card-header">Data Barang</h5>
+              <div class="card-body">
+                <div class="table-responsive text-nowrap">
+                  <table class="table table-hover" id="barangMasterTable">
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Kode Barang</th>
+                        <th>Nama Barang</th>
+                        <th>Stok</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div> -->
           </div>
         </div>
 
@@ -197,6 +218,112 @@
 
       <script>
         $(document).ready(function() {
+          // $(document).ready(function() {
+          //   const t = $('#barangMasterTable').DataTable({
+          //     processing: true,
+          //     serverSide: true,
+          //     serverMethod: 'post',
+          //     searching: true,
+          //     responsive: false,
+          //     fixedColumns: true, // kalau pakai, pastikan plugin FixedColumns & scrollX dimuat
+          //     scrollX: true,
+          //     dom: 'Blfrtip',
+
+          //     ajax: {
+          //       url: '<?= base_url("barang/getDatatableMasterBarang") ?>',
+          //       type: 'POST',
+          //       data: function(data) {
+          //         // kalau punya filter, taruh di sini:
+          //         // data.startDate = $('#startDate').val();
+          //         // data.endDate   = $('#endDate').val();
+          //         // data.kode_barang = $('#kode_barang').val();
+          //       }
+          //     },
+
+          //     columns: [{
+          //         data: null,
+          //         orderable: false,
+          //         searchable: false
+          //       }, // No.
+          //       {
+          //         data: 'view'
+          //       }, // link kode_barang
+          //       {
+          //         data: 'nama_barang'
+          //       }, // nama barang
+          //       {
+          //         data: 'stok_badge'
+          //       }, // stok (badge)
+          //       {
+          //         data: 'aksi',
+          //         orderable: false,
+          //         searchable: false
+          //       } // aksi (hapus)
+          //     ],
+
+          //     createdRow: function(row, data, dataIndex) {
+          //       const pageInfo = t.page.info();
+          //       $('td:eq(0)', row).html(pageInfo.start + dataIndex + 1);
+          //     },
+
+          //     buttons: [{
+          //       extend: 'excelHtml5',
+          //       text: '<i class="fa-solid fa-file-excel"></i> Excel',
+          //       title: 'Master Barang',
+          //       filename: 'Master_Barang_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+          //       exportOptions: {
+          //         columns: [0, 1, 2, 3], // No, Kode, Nama, Stok
+          //         modifier: {
+          //           search: 'applied',
+          //           order: 'applied',
+          //           page: 'all'
+          //         },
+          //         format: { // strip HTML <a>, <span> badge
+          //           body: function(data, row, col) {
+          //             const div = document.createElement('div');
+          //             div.innerHTML = data;
+          //             const text = (div.textContent || div.innerText || '').trim();
+          //             return text;
+          //           }
+          //         }
+          //       },
+          //       action: function(e, dt, button, config) {
+          //         const defaultExport = $.fn.dataTable.ext.buttons.excelHtml5.action;
+          //         const ctx = dt.button(button),
+          //           info = dt.page.info();
+          //         const oldLen = dt.page.len(),
+          //           oldStart = info.start;
+
+          //         // 1) request semua baris
+          //         dt.one('preXhr.DT', function(_e, _settings, data) {
+          //           data.length = -1;
+          //           data.start = 0;
+          //           data.order = dt.order();
+          //           data.search = dt.search();
+          //         });
+
+          //         // 2) setelah semua baris ter-load, langsung export
+          //         dt.one('draw.DT', function() {
+          //           defaultExport.call(ctx, e, dt, button, config);
+
+          //           // 3) kembalikan pagination semula
+          //           dt.one('preXhr.DT', function(_e2, _s, data2) {
+          //             data2.length = oldLen;
+          //             data2.start = oldStart;
+          //           });
+          //           dt.one('draw.DT', function() {
+          //             if (oldLen > 0) dt.page(Math.floor(oldStart / oldLen)).draw(false);
+          //           });
+          //           dt.page.len(oldLen).draw(false);
+          //         });
+
+          //         dt.page.len(-1).draw(); // trigger load semua baris
+          //       }
+          //     }]
+          //   });
+          // });
+
+
           function loadTable(pageUrl = null) {
             var search = $('#search').val();
             var url = pageUrl ? pageUrl : '<?php echo base_url('barang/index'); ?>';
@@ -245,24 +372,36 @@
 
           $('#formEditBarang').on('submit', function(e) {
             e.preventDefault();
+            const $form = $(this);
+            const $btn = $form.find('[type="submit"]');
+            const originalBtn = $btn.html();
 
             $.ajax({
               url: '<?= base_url("barang/updateBarangBaru") ?>',
               type: 'POST',
               data: $(this).serialize(),
               dataType: 'json',
+              beforeSend: function() {
+                $btn.prop('disabled', true).html(
+                  '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sedang Memproses...'
+                );
+              },
               success: function(response) {
                 if (response.status === true) {
                   $('#modalEditBarang').modal('hide');
-                  $('#formEditBarang')[0].reset();
+                  $form[0].reset();
                   loadTable();
                   showSuccessToast('Data berhasil diperbarui');
                 } else {
-                  showErrorToast('Gagal memperbarui termin: ' + response.message);
+                  showErrorToast('Gagal memperbarui: ' + response.message);
                 }
               },
               error: function() {
                 showErrorToast('Terjadi kesalahan saat memproses data.');
+
+              },
+              complete: function() {
+                $btn.prop('disabled', false).html(originalBtn);
               }
             });
           });
@@ -339,6 +478,7 @@
             complete: function() {}
           });
         }
+        var role_spi = <?= $this->session->userdata('id_akses') ?>;
 
         function viewBarang(id) {
           $.ajax({
@@ -349,6 +489,17 @@
             },
             dataType: 'json',
             success: function(response) {
+              if (role_spi == 9) {
+                $('#kode_barang').prop('readonly', true);
+                $('#kode_barang_baru').prop('readonly', true);
+                $('#nama_barang').prop('readonly', true);
+                $('#satuan').prop('readonly', true);
+                $('#active').prop('disabled', true);
+                $('#kategori_barang').prop('disabled', true);
+                $('#jenis_barang').prop('disabled', true);
+                $('#btnEditBarang').hide();
+                $('#btnEditBarang').prop('disabled', true);
+              }
               $('#formEditBarang')[0].reset();
               $('#modalEditBarang').modal('show');
 
@@ -358,6 +509,8 @@
               $('#satuan').val(response.dataBarang.satuan);
               $('#active').val(response.dataBarang.active);
               $('#kategori_barang').val(response.dataBarang.kategori_barang);
+              $('#btnEditBarang').hide();
+              $('#btnEditBarang').prop('disabled', true);
 
               const idJenis = response.dataBarang.id_jenis;
               const labelJenis = response.dataBarang.nama_jenis;

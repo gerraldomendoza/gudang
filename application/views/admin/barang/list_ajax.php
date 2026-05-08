@@ -10,6 +10,7 @@
     </thead>
     <tbody>
         <?php
+        $role_spi = $this->session->userdata('id_akses');
         $no = $page + 1;
         foreach ($barang as $dp) {
         ?>
@@ -30,7 +31,11 @@
                                     <span class="badge bg-danger"><?php echo $dp['stok_global']; ?></span></a>
                             <?php } ?>
                 </td>
-                <td><span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"> <a class="btn" href="<?php echo base_url('barang/delete/' . $dp['kode_barang']); ?>" onclick="return confirm('Are you sure you want to delete this item?');"><span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"><i class="bx bx-trash"></i></span></a></span></td>
+                <td>
+                    <?php if ($role_spi != 9) : ?>
+                        <span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"> <a class="btn" href="<?php echo base_url('barang/delete/' . $dp['kode_barang']); ?>" onclick="return confirm('Are you sure you want to delete this item?');"><span class="btn rounded-pill btn-icon btn-danger bx-flashing-hover"><i class="bx bx-trash"></i></span></a></span>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php
         } ?>

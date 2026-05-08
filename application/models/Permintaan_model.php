@@ -162,7 +162,7 @@ class Permintaan_model extends CI_Model
         $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_permintaan.kode_barang = tbl_detail_pengeluaran.kode_barang AND tbl_pengeluaran.id_pengeluaran = tbl_detail_pengeluaran.id_pengeluaran', 'left');
         $this->db->join('tbl_unit_name', 'tbl_unit_name.id = tbl_detail_permintaan.id_unit', 'left');
         $this->db->join('tbl_instalasi', 'tbl_instalasi.id = tbl_unit_name.instalasi', 'left');
-        if ($id_instalasi == 1) {
+        if ($id_instalasi != 0) {
             $this->db->where('tbl_unit_name.instalasi', $id_instalasi);
         } else {
             $id_unit = $this->session->userdata('id_unit');
@@ -548,6 +548,14 @@ class Permintaan_model extends CI_Model
     public function insert_detail_permintaan($data)
     {
         $this->db->insert('tbl_detail_permintaan', $data);
+    }
+
+    public function cekSukuCadangVerif($kode_barang)
+    {
+        $this->db->from('tbl_barang')
+            ->where('kode_barang', $kode_barang)
+            ->where_in('id_jenis', [4, 5, 16, 9]);
+        return $this->db->count_all_results() > 0;
     }
 
     public function cekStokGlobalUpdate($kode_barang, $jumlah_permintaan)

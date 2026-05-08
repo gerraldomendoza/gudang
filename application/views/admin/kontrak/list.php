@@ -26,7 +26,6 @@
                   <?php if ($this->session->userdata('level') == 'TPHP' || $this->session->userdata('level') == 'Super Admin' || $this->session->userdata('level') == 'PPK') : ?>
                     <a href="<?php echo base_url('kontrak/tableKontrakMasuk') ?>" class="btn btn-secondary">Lihat Faktur Barang Masuk</a>
                   <?php endif; ?>
-
                 </div>
                 <div class="demo-inline-spacing">
                   <a href="<?php echo base_url('laporan/penerimaan') ?>" class="btn btn-primary">Cetak Laporan Penerimaan</a>
@@ -179,7 +178,8 @@
                               <th style="width:60px">No</th>
                               <th style="width:140px">Kode Barang</th>
                               <th>Nama Barang</th>
-                              <th style="width:140px">Harga Satuan</th>
+                              <th style="width:140px">Harga Sebelum PPN</th>
+                              <th style="width:140px">Harga Setelah PPN</th>
                               <th style="width:140px">Qty Saat Ini</th>
                               <th style="width:160px">Ubah Qty</th>
                               <th style="width:140px">Subtotal</th>
@@ -254,7 +254,8 @@
                               <th style="width:60px">No</th>
                               <th style="width:130px">Kode Barang</th>
                               <th>Nama Barang</th>
-                              <th style="width:130px">Harga Satuan</th>
+                              <th style="width:130px">Harga Sebelum PPN</th>
+                              <th style="width:130px">Harga Setelah PPN</th>
                               <th style="width:130px">Jumlah Barang dikontrak</th>
                               <th style="width:130px">Subtotal</th>
                             </tr>
@@ -673,7 +674,7 @@
                   kode_barang: $(this).find('.kode_barang').text(),
                   nama_barang: $(this).find('.nama_barang').text(),
                   jml_brg_kontrak: $(this).find('.jml_kontrak').text(),
-                  harga: $(this).find('.harga').text()
+                  harga: $(this).find('.harga').data('harga')
                 };
                 data_barang.push(row);
               });
@@ -776,7 +777,6 @@
                 }
               });
             });
-
           });
 
           function showWarningToast(message) {
@@ -833,10 +833,23 @@
           }
 
           function recalcRow($tr) {
-            const harga = parseFloat(($tr.find('.inp-harga').val() || '0').replace(',', '.'));
-            const qty = parseInt($tr.find('.inp-qty').val() || '0', 10);
-            const sub = (isNaN(harga) ? 0 : harga) * (isNaN(qty) ? 0 : qty);
-            $tr.find('.cell-subtotal').text(formatMoney(sub));
+
+            let dpp = parseFloat($tr.find('.inp-harga-dpp').val()) || 0;
+            let qty = parseInt($tr.find('.inp-qty').val() || '0', 10) || 0;
+
+            let tarif = 0.11;
+
+            let ppn = dpp * tarif;
+            let harga_final = dpp + ppn;
+
+            harga_final = Math.round(harga_final);
+
+            $tr.find('.inp-harga-final').val(harga_final);
+
+            let subtotal = harga_final * qty;
+
+            $tr.find('.cell-subtotal').text(formatMoney(subtotal));
+
             recalcGrandTotal();
           }
 
@@ -922,10 +935,8 @@
           function findRowByKodeKontrak(kodeNorm) {
             let $found = null;
             $('#tableDetailKontrak tbody tr').each(function() {
-              // prioritas data-kode
               let k = $(this).data('kode');
               if (!k) {
-                // fallback ke hidden inputs / teks cell
                 k = $(this).find('input[name="new_kode_barang[]"]').val() ||
                   $(this).find('input[name="exist_kode_barang[]"]').val() ||
                   $(this).find('td:eq(1) strong').text();
@@ -959,7 +970,6 @@
             const nama = sel.text || '';
             const kodeNorm = normalizeKode(kode);
 
-            // 🔒 Cek duplikat (existing/new, case-insensitive, trim-safe)
             const $exists = findRowByKodeKontrak(kodeNorm);
             if ($exists) {
               toastWarn('Barang sudah ada di daftar kontrak. Ubah jumlah/harga pada baris tersebut.');
@@ -967,7 +977,6 @@
               return;
             }
 
-            // Tambah baris baru
             const $tb = $('#tableDetailKontrak tbody');
             const tr = `
                         <tr data-kode="${kodeNorm}" data-type="new">
@@ -1065,7 +1074,18 @@
                                 </td>
                                 <td>${it.nama_barang || ''}</td>
                                 <td>
-                                  <input type="number" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                  <input type="number" 
+                                        class="form-control form-control-sm inp-harga-dpp" 
+                                        name="harga_dpp[]" 
+                                        value="${parseInt(it.harga_dpp || 0)}"
+                                </td>
+
+                                <td>                                  
+                                  <input type="number" 
+                                        class="form-control form-control-sm inp-harga-final" 
+                                        name="harga[]" 
+                                        value="${parseInt(it.harga || 0)}" 
+                                        readonly>
                                 </td>
                                 <td>${it.jml_brg_kontrak || 0}</td>
                                 <td>
@@ -1081,13 +1101,11 @@
                     $tb.append(row);
                   });
 
-                  // hitung subtotal awal
                   $('#tableDetailKontrak tbody tr').each(function() {
                     recalcRow($(this));
                   });
 
-                  // event input untuk hitung ulang
-                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga-dpp, .inp-qty', function() {
                     recalcRow($(this).closest('tr'));
                   });
 
@@ -1148,7 +1166,18 @@
                                 </td>
                                 <td>${it.nama_barang || ''}</td>
                                 <td>
-                                  <input type="number" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
+                                  <input type="number" 
+                                        class="form-control form-control-sm inp-harga-dpp" 
+                                        name="harga_dpp[]" 
+                                        value="${parseInt(it.harga_dpp || 0)}"
+                                </td>
+
+                                <td>
+                                  <input type="number" 
+                                        class="form-control form-control-sm inp-harga-final" 
+                                        name="harga[]" 
+                                        value="${parseInt(it.harga || 0)}" 
+                                        readonly>
                                 </td>
                                 <td>${it.jml_brg_kontrak || 0}</td>
                                 <td>
@@ -1164,13 +1193,11 @@
                     $tb.append(row);
                   });
 
-                  // hitung subtotal awal
                   $('#tableDetailKontrak tbody tr').each(function() {
                     recalcRow($(this));
                   });
 
-                  // event input untuk hitung ulang
-                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga, .inp-qty', function() {
+                  $('#tableDetailKontrak').off('input.recalc').on('input.recalc', '.inp-harga-dpp, .inp-qty', function() {
                     recalcRow($(this).closest('tr'));
                   });
 
@@ -1223,6 +1250,9 @@
                                   <input type="hidden" name="exist_kode_barang[]" value="${it.kode_barang}">
                                 </td>
                                 <td>${it.nama_barang || ''}</td>
+                                <td>${it.harga_dpp || ''}
+                                <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga_dpp || 0).toFixed(2)}">
+                                </td>
                                 <td>${it.harga || ''}
                                 <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
                                 </td>

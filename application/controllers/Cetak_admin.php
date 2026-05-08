@@ -84,10 +84,46 @@ class Cetak_admin extends CI_Controller
 
     public function cetak_bukti_pengeluaran_admin($id_unit = null, $id_pengeluaran = null, $tgl_pengeluaran = null)
     {
+
         $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
         $namaAsmen = $asmenGudang->nama_pegawai;
         $nip = $asmenGudang->nip;
-        $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        $nama_unit = $this->Cetakan_model->getNamaUnit($id_unit);
+        $nama_unit = $nama_unit['nama_unit'] ?? '-';
+
+        $dataUnit = $this->db
+            ->where('id_unit', $id_unit)
+            ->where('id_akses', '6')
+            ->where('is_active', 'yes')
+            ->get('tbl_user')
+            ->row_array();
+
+        if (!$dataUnit) {
+            $dataUnit = $this->db
+                ->where('id_unit', $id_unit)
+                ->where('id_akses', '3')
+                ->where('is_active', 'yes')
+                ->get('tbl_user')
+                ->row_array();
+        }
+
+        if (!$dataUnit) {
+            $kepalaUnit = [
+                'nama_pegawai' => '-',
+                'nama_unit' => '-'
+            ];
+        } else {
+            if (empty($dataUnit['id_instalasi'])) {
+                $kepalaUnit = $dataUnit;
+            } else {
+                $kepalaUnit = $this->Cetakan_model->getKepalaUnitbyInstalasi($dataUnit['id_instalasi']);
+
+                // fallback kalau query instalasi gagal
+                if (!$kepalaUnit) {
+                    $kepalaUnit = $dataUnit;
+                }
+            }
+        }
 
         $nama_pegawai = "-";
         $nip = "-";
@@ -123,7 +159,8 @@ class Cetak_admin extends CI_Controller
             "BASE_URL" => $base_url,
             'nama_asmen' => $namaAsmen,
             "kepala_unit" => $kepalaUnit['nama_pegawai'],
-            'nip' => $nip
+            'nip' => $nip,
+            'nama_unit' => $nama_unit
         );
         $PHPJasperXML->xml_dismantle($xml);
         $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);

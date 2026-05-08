@@ -43,6 +43,7 @@ class Auth extends CI_Controller
                     $namaPegawai = $user['nama_pegawai'];
                     $detailKontrakCount = $this->penerimaan_model->countDetailKontrak();
                     $detailPengeluaranCount = $this->pengeluaran_model->getPermintaanUnitBelumCount();
+                    $nama_unit = $this->user_model->get_unit_name($user['id_unit']);
 
                     if ($user['level'] == 'Admin' || $user['level'] == 'Admin Gudang' || $user['id_akses'] == '2') {
                         $this->session->set_userdata('logged_in', TRUE);
@@ -50,7 +51,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
@@ -73,7 +74,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('user_id', $user['user_id']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
@@ -88,7 +89,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
@@ -104,7 +105,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('level', $user['level']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
@@ -118,7 +119,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
@@ -132,7 +133,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
@@ -146,7 +147,7 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('id_user', $user['id_user']);
                         $this->session->set_userdata('username', $user['username']);
                         $this->session->set_userdata('nama_pegawai', $namaPegawai);
-                        $this->session->set_userdata('unit_asal', $user['unit_asal']);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
                         $this->session->set_userdata('id_unit', $user['id_unit']);
                         $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
                         $this->session->set_userdata('level', $user['level']);
@@ -155,6 +156,20 @@ class Auth extends CI_Controller
                         $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
                         $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
                         redirect('unit/home');
+                    } elseif ($user['id_akses'] == '9') { //SPI
+                        $this->session->set_userdata('logged_in', TRUE);
+                        $this->session->set_userdata('id_user', $user['id_user']);
+                        $this->session->set_userdata('username', $user['username']);
+                        $this->session->set_userdata('nama_pegawai', $namaPegawai);
+                        $this->session->set_userdata('unit_asal', $nama_unit['nama_unit']);
+                        $this->session->set_userdata('id_unit', $user['id_unit']);
+                        $this->session->set_userdata('id_jabatan', $user['id_jabatan']);
+                        $this->session->set_userdata('level', $user['level']);
+                        $this->session->set_userdata('id_akses', $user['id_akses']);
+                        $this->session->set_userdata('id_instalasi', $user['id_instalasi']);
+                        $this->session->set_userdata('nama_instalasi', $user['nama_instalasi']);
+                        $this->session->set_flashdata('success', 'Selamat datang ' . $namaPegawai);
+                        redirect('home');
                     } else {
                         $this->session->set_flashdata('error', 'Invalid role.');
                         redirect('auth');
