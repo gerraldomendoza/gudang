@@ -105,7 +105,7 @@ ORDER BY
 		<field name="id_user" class="java.lang.String">
 			<fieldDescription><![CDATA[]]></fieldDescription>
 		</field>
-		<field name="unit_asal" class="java.lang.String">
+		<field name="nama_unit" class="java.lang.String">
 			<fieldDescription><![CDATA[]]></fieldDescription>
 		</field>
 		<field name="id_permintaan" class="java.lang.String">
@@ -157,7 +157,7 @@ ORDER BY
     `tbl_detail_permintaan`.`tgl_permintaan`,
     `tbl_detail_permintaan`.`id_permintaan`,
     `tbl_detail_permintaan`.`id_user`,
-    `tbl_user`.`unit_asal`,
+	`tbl_unit_name`.`nama_unit`,
     `tbl_user`.`nama_pegawai`,
     `tbl_detail_permintaan`.`id_unit`
 FROM `tbl_barang`
@@ -168,6 +168,8 @@ LEFT JOIN `tbl_barang_unit`
    AND (`tbl_barang_unit`.`id_unit` = `tbl_detail_permintaan`.`id_unit`)
 LEFT JOIN `tbl_user` 
     ON (`tbl_user`.`id_user` = `tbl_detail_permintaan`.`id_user`)
+LEFT JOIN tbl_unit_name
+    ON (`tbl_user`.`id_unit` = `tbl_unit_name`.`id`)
 WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'   
     AND `tbl_detail_permintaan`.id_unit = '$P{id_unit}')
  GROUP BY `tbl_detail_permintaan`.`kode_barang`]]>
@@ -193,7 +195,7 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 	<field name="id_user" class="java.lang.String">
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
-	<field name="unit_asal" class="java.lang.String">
+	<field name="nama_unit" class="java.lang.String">
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
 	<field name="nama_pegawai" class="java.lang.String">
@@ -235,16 +237,6 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 				<reportElement x="0" y="0" width="79" height="29" uuid="46c3cb13-c446-4c8a-bd8e-73baf45c64f1"/>
 				<imageExpression><![CDATA[$P{BASE_URL} + "/assets/img/gambar/logo-djamil-baru.png"]]></imageExpression>
 			</image>
-			<textField>
-				<reportElement x="116" y="77" width="438" height="16" uuid="4146ed51-4883-49b5-8b17-20cfc5ae1dd9">
-					<property name="local_mesure_unitheight" value="pixel"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Verdana" size="10"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{unit_asal}]]></textFieldExpression>
-			</textField>
 			<staticText>
 				<reportElement x="11" y="94" width="100" height="16" uuid="baab5db3-9be4-4f33-a951-b681e2f41124">
 					<property name="local_mesure_unitheight" value="pixel"/>
@@ -358,6 +350,16 @@ WHERE (`tbl_detail_permintaan`.`id_permintaan` =  '$P{id_permintaan}'
 					<font fontName="verdana" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{header_tolak}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="116" y="77" width="438" height="16" uuid="4146ed51-4883-49b5-8b17-20cfc5ae1dd9">
+					<property name="local_mesure_unitheight" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_unit}]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>

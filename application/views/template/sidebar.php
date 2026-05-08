@@ -112,7 +112,7 @@
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2' || $id_akses == '9') : ?>
+    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2') : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('penerimaan/index_penerimaan') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-archive-in"></i>
@@ -166,6 +166,74 @@
               <div data-i18n="Without menu">Opname TU/RT</div>
             </a>
           </li>
+          <li class="menu-item">
+            <a href="<?php echo base_url('laporan/laporan_bulanan') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Without menu">Cetak Laporan</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="<?php echo base_url('opname/index_cetakOpname') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Without navbar">Cetak Laporan Opname</div>
+            </a>
+          </li>
+          <!-- <li class="menu-item">
+                  <a href="#" class="menu-link">
+                    <div data-i18n="Container">Laporan Barang Unit</div>
+                  </a>
+                </li> -->
+        </ul>
+      </li>
+    <?php endif; ?>
+
+    <?php if ($level == 'SPI' || $id_akses == '9') : ?>
+      <li class="menu-item">
+        <a href="<?php echo base_url('penerimaan/index_penerimaan') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons bx bx-archive-in"></i>
+          <div data-i18n="Basic">Penerimaan Barang Gudang</div>
+          <span id="badge-count" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
+        </a>
+      </li>
+      <!-- <li class="menu-item">
+              <a href="<?php echo base_url('pengadaan') ?>" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-archive-in"></i>
+                <div data-i18n="Basic">Pengadaan Barang</div>
+              </a>
+            </li> -->
+      <li class="menu-item">
+        <a href="<?php echo base_url('pengeluaran') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons bx bxs-archive-out"></i>
+          <div data-i18n="Basic">Pengeluaran Barang</div>
+          <span id="badge-count_pengeluaran" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('retur') ?>" class="menu-link">
+          <i class="menu-icon tf-icons fa-solid fa-arrow-rotate-left"></i>
+          <div data-i18n="Basic">Pengembalian/Retur Barang</div>
+          <span id="retur_count" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
+        </a>
+      </li>
+      <!-- Layouts -->
+      <li class="menu-header small text-uppercase"><span class="menu-header-text">Laporan dan Opname</span></li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('opname') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons bx bx-collection"></i>
+          <div data-i18n="Basic">Opname Gudang</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="<?php echo base_url('laporan/laporan_stok') ?>" class="menu-link bx-fade-right-hover">
+          <i class="menu-icon tf-icons fa-regular fa-file-lines"></i>
+          <div data-i18n="Basic"> Laporan Stok</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle bx-flashing-hover">
+          <i class="menu-icon tf-icons bx bx-bar-chart-square"></i>
+          <div data-i18n="Layouts">Cetak Laporan dan Opname</div>
+        </a>
+
+        <ul class="menu-sub">
           <li class="menu-item">
             <a href="<?php echo base_url('laporan/laporan_bulanan') ?>" class="menu-link bx-fade-right-hover">
               <div data-i18n="Without menu">Cetak Laporan</div>
