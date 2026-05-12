@@ -1251,7 +1251,7 @@
                                 </td>
                                 <td>${it.nama_barang || ''}</td>
                                 <td>${it.harga_dpp || ''}
-                                <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga_dpp || 0).toFixed(2)}">
+                                <input type="hidden" class="form-control form-control-sm inp-harga_dpp" name="harga[]" min="0" step="0.01" value="${(+it.harga_dpp || 0).toFixed(2)}">
                                 </td>
                                 <td>${it.harga || ''}
                                 <input type="hidden" class="form-control form-control-sm inp-harga" name="harga[]" min="0" step="0.01" value="${(+it.harga || 0).toFixed(2)}">
