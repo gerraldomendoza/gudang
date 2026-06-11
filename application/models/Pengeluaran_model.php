@@ -302,13 +302,14 @@ class Pengeluaran_model extends CI_Model
                     tbl_pengadaan.tgl_pengadaan, 
                     tbl_detail_permintaan.id_user,   
                     tbl_barang.stok_global,
-                    tbl_user.unit_asal,
+                    tbl_unit_name.nama_unit,
                     tbl_detail_permintaan.id_unit');
         $this->db->from('tbl_detail_pengadaan');
         $this->db->join('tbl_barang', 'tbl_detail_pengadaan.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_detail_permintaan', 'tbl_detail_permintaan.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_pengadaan', 'tbl_detail_pengadaan.id_pengadaan = tbl_pengadaan.id_pengadaan', 'left');
         $this->db->join('tbl_user', 'tbl_detail_permintaan.id_unit = tbl_user.id_unit', 'left');
+        $this->db->join('tbl_unit_name', 'tbl_detail_permintaan.id_unit = tbl_unit_name.id', 'left');
         $this->db->join('tbl_detail_pengeluaran', 'tbl_detail_pengeluaran.kode_barang = tbl_barang.kode_barang', 'left');
         $this->db->join('tbl_pengeluaran', 'tbl_detail_pengeluaran.id_pengeluaran = tbl_pengeluaran.id_pengeluaran', 'left');
         $this->db->where('tbl_detail_permintaan.id_permintaan', $id_permintaan);

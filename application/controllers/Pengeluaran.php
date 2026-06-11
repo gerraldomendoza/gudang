@@ -159,7 +159,7 @@ class Pengeluaran extends CI_Controller
             $tgl_pengadaan = $cd['tgl_pengadaan'];
             $id_user = $cd['id_user'];
             $id_unit = $cd['id_unit'];
-            $unit_asal = $cd['unit_asal'];
+            $unit_asal = $cd['nama_unit'];
             $id_pengeluaran = $cd['id_pengeluaran'];
 
             $data_stok_unit = $this->pengeluaran_model->get_barang_unit($kode_barang, $id_unit);
@@ -199,7 +199,7 @@ class Pengeluaran extends CI_Controller
                     'tgl_pengadaan' => $tgl_pengadaan,
                     'id_user' => $id_user,
                     'id_unit' => $id_unit,
-                    'unit_asal' => $cd['unit_asal'],
+                    'unit_asal' => $cd['nama_unit'],
                     'status' => NULL,
                     'id_pengeluaran' => NULL
                 ];

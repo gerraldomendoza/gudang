@@ -49,7 +49,7 @@
                                             <div class="row mb-3">
                                                 <label class="col-sm-2 col-form-label" for="unit">Unit</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" id="unit_asal" name="unit_asal" readonly value="<?php echo $permintaan[0]['unit_asal']; ?>" />
+                                                    <input type="text" class="form-control" id="unit_asal" name="unit_asal" readonly value="<?php echo $permintaan[0]['nama_unit']; ?>" />
                                                     <input type="text" class="form-control" id="id_unit" name="id_unit" hidden readonly value="<?php echo $permintaan[0]['id_unit']; ?>" />
                                                     <input type="text" class="form-control" id="id_user" name="id_user" hidden readonly value="<?php echo $permintaan[0]['id_user']; ?>" />
                                                 </div>
