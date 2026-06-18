@@ -16,11 +16,27 @@ class Auth extends CI_Controller
 
     public function index()
     {
+        if ($this->authmiddleware->isAuthenticated()) {
+            if ($this->session->userdata('level') == 'Unit' || $this->session->userdata('id_akses') == '6') {
+                redirect('unit/home');
+            } else {
+                redirect('home');
+            }
+        }
+
         $this->load->view('login');
     }
 
     public function login()
     {
+        if ($this->authmiddleware->isAuthenticated()) {
+            if ($this->session->userdata('level') == 'Unit' || $this->session->userdata('id_akses') == '6') {
+                redirect('unit/home');
+            } else {
+                redirect('home');
+            }
+        }
+
         $this->form_validation->set_rules('username', 'Username', 'required');
         $this->form_validation->set_rules('password', 'Password', 'required');
 
@@ -190,6 +206,6 @@ class Auth extends CI_Controller
     {
         $this->session->sess_destroy();
 
-        redirect('auth/login');
+        redirect('auth');
     }
 }

@@ -8,6 +8,7 @@ class Home extends CI_Controller
                 $this->load->library('session');
                 $this->load->model('DashboardUnit_model');
                 $this->load->library('AuthMiddleware');
+                $this->authmiddleware->check_login();
         }
 
         public function index()
