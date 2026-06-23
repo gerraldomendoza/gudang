@@ -15,6 +15,80 @@ class Laporan extends CI_Controller
         $this->load->model('report_model');
         $this->authmiddleware->check_login();
     }
+    public function laporan_harga_barang_unit()
+    {
+        $data['title'] = 'Laporan Harga Barang Per Unit';
+        $this->load->view('admin/laporan/laporan_harga_barang_unit', $data);
+    }
+
+    public function getUnit()
+    {
+        $q = $this->input->get('q');
+
+        $this->db->select('id,nama_unit');
+        $this->db->from('tbl_unit_name');
+
+        if (!empty($q)) {
+            $this->db->like('nama_unit', $q);
+        }
+
+        $this->db->order_by('nama_unit', 'ASC');
+
+        $data = $this->db->get()->result();
+
+        $result = [];
+
+        foreach ($data as $row) {
+            $result[] = [
+                'id'   => $row->id,
+                'text' => $row->nama_unit
+            ];
+        }
+
+        echo json_encode([
+            'results' => $result
+        ]);
+    }
+
+    public function cetak_laporan_harga_barang_unit()
+    {
+        $tgl_awal  = $this->input->post('tgl_awal');
+        $tgl_akhir = $this->input->post('tgl_akhir');
+        $id_unit   = $this->input->post('id_unit');
+
+        $data['tgl_awal']  = $tgl_awal;
+        $data['tgl_akhir'] = $tgl_akhir;
+
+        if (!empty($id_unit)) {
+            $data['laporan'] = $this->laporan_model
+                ->getDetailNilaiDistribusiUnit(
+                    $id_unit,
+                    $tgl_awal,
+                    $tgl_akhir
+                );
+
+            $data['nama_unit'] = !empty($data['laporan'])
+                ? $data['laporan'][0]->nama_unit
+                : '';
+
+            $this->load->view(
+                'reports/cetak_laporan_harga_barang_unit',
+                $data
+            );
+        } else {
+
+            $data['laporan'] = $this->laporan_model
+                ->getNilaiDistribusiPerUnit(
+                    $tgl_awal,
+                    $tgl_akhir
+                );
+
+            $this->load->view(
+                'reports/cetak_laporan_harga_barang',
+                $data
+            );
+        }
+    }
 
     public function pengadaan()
     {

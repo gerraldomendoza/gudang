@@ -10,6 +10,79 @@ class Laporan_model extends CI_Model
         $this->load->database();
     }
 
+    public function getNilaiDistribusiPerUnit($tgl_awal, $tgl_akhir)
+    {
+        $sql = "
+                SELECT
+                    u.id,
+                    u.nama_unit,
+                    SUM(dp.jumlah_pengeluaran * dp.harga) AS total_nilai
+
+                FROM tbl_pengeluaran p
+
+                JOIN tbl_detail_pengeluaran dp
+                    ON dp.id_pengeluaran = p.id_pengeluaran
+
+                JOIN tbl_unit_name u
+                    ON u.id = p.id_unit
+
+                WHERE p.tgl_pengeluaran BETWEEN ? AND ?
+
+                GROUP BY
+                    u.id,
+                    u.nama_unit
+
+                ORDER BY
+                    u.nama_unit ASC
+            ";
+
+        return $this->db->query($sql, [$tgl_awal, $tgl_akhir])->result();
+    }
+
+    public function getDetailNilaiDistribusiUnit($id_unit, $tgl_awal, $tgl_akhir)
+    {
+        $sql = "
+                SELECT
+                    u.nama_unit,
+
+                    b.kode_barang,
+                    b.nama_barang,
+
+                    SUM(dp.jumlah_pengeluaran) AS qty,
+
+                    AVG(dp.harga) AS harga_rata,
+
+                    SUM(dp.jumlah_pengeluaran * dp.harga) AS nilai
+
+                FROM tbl_pengeluaran p
+
+                JOIN tbl_detail_pengeluaran dp
+                    ON dp.id_pengeluaran = p.id_pengeluaran
+
+                JOIN tbl_barang b
+                    ON b.kode_barang = dp.kode_barang
+
+                JOIN tbl_unit_name u
+                    ON u.id = p.id_unit
+
+                WHERE p.id_unit = ?
+                AND p.tgl_pengeluaran BETWEEN ? AND ?
+
+                GROUP BY
+                    b.kode_barang,
+                    b.nama_barang,
+                    u.nama_unit
+
+                ORDER BY
+                    b.nama_barang ASC
+            ";
+
+        return $this->db->query(
+            $sql,
+            [$id_unit, $tgl_awal, $tgl_akhir]
+        )->result();
+    }
+
     public function get_pengadaan_report($tgl_awal, $tgl_akhir)
     {
         $this->db->select('

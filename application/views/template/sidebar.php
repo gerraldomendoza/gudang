@@ -193,6 +193,7 @@
           <span id="badge-count" class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger">0</span>
         </a>
       </li>
+
       <!-- <li class="menu-item">
               <a href="<?php echo base_url('pengadaan') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-archive-in"></i>
@@ -227,12 +228,12 @@
           <div data-i18n="Basic"> Laporan Stok</div>
         </a>
       </li>
+
       <li class="menu-item">
         <a href="javascript:void(0);" class="menu-link menu-toggle bx-flashing-hover">
           <i class="menu-icon tf-icons bx bx-bar-chart-square"></i>
           <div data-i18n="Layouts">Cetak Laporan dan Opname</div>
         </a>
-
         <ul class="menu-sub">
           <li class="menu-item">
             <a href="<?php echo base_url('laporan/laporan_bulanan') ?>" class="menu-link bx-fade-right-hover">
@@ -242,6 +243,11 @@
           <li class="menu-item">
             <a href="<?php echo base_url('opname/index_cetakOpname') ?>" class="menu-link bx-fade-right-hover">
               <div data-i18n="Without navbar">Cetak Laporan Opname</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="<?php echo base_url('laporan/laporan_harga_barang_unit') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Basic">Laporan Harga Barang Per Unit</div>
             </a>
           </li>
           <!-- <li class="menu-item">

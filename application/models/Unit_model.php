@@ -142,4 +142,12 @@ class Unit_model extends CI_Model
         $query = $this->db->get();
         return $query->row_array();
     }
+
+    public function getUnitSelect()
+    {
+        return $this->db
+            ->order_by('nama_unit', 'ASC')
+            ->get('tbl_unit_name')
+            ->result();
+    }
 }
