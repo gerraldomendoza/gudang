@@ -393,6 +393,10 @@ class Retur extends CI_Controller
                 $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
                 $row['nama_pegawai'] = $retur->nama_pegawai;
                 if ($retur->status_retur == '0') { // MENUNGGU VERIF KA INSTALASI
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_permohonan_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Pimpinan Unit!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
 
@@ -401,18 +405,34 @@ class Retur extends CI_Controller
                                     </a>
                                 ';
                 } elseif ($retur->status_retur == '1') { // SAMPAI GUDANG DAN MENUNGGU
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_permohonan_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Gudang Rumah Tangga!\');"><i class="fa-solid fa-hourglass-half"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '2') { // RETUR ACC
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Disetujui!\');"><i class="fa-regular fa-circle-check"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '3') { // RETUR SELESAI
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Selesai!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '4') { // RETUR DITOLAK
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Ditolak!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';
@@ -457,6 +477,10 @@ class Retur extends CI_Controller
                 $row['tgl_retur'] = date('d-m-Y H:i:s', strtotime($retur->tgl_retur));
                 $row['nama_pegawai'] = $retur->nama_pegawai;
                 if ($retur->status_retur == '0') { // MENUNGGU VERIF KA INSTALASI
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_permohonan_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-warning bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Pimpinan Unit!\');"><i class="fa-solid fa-hourglass-start"></i></span> ||
 
@@ -465,18 +489,34 @@ class Retur extends CI_Controller
                                     </a>
                                 ';
                 } elseif ($retur->status_retur == '1') { // SAMPAI GUDANG DAN MENUNGGU
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('unit/cetak/cetak_permohonan_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Menunggu Verifikasi Gudang Rumah Tangga!\');"><i class="fa-solid fa-hourglass-half"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '2') { // RETUR ACC
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-success bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Disetujui!\');"><i class="fa-regular fa-circle-check"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '3') { // RETUR SELESAI
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Selesai!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';
                 } elseif ($retur->status_retur == '4') { // RETUR DITOLAK
+                    $row['aksi'] = '
+                                    <a target="_blank" class="btn btn-sm btn-success" href="' . base_url('cetak_admin/cetak_acc_retur/' . $retur->retur_id . '/' . $retur->id_unit) . '">
+                                    <i class="fa-solid fa-print"></i></a>
+                                ';
                     $row['status_retur'] = '
                                     <span class="btn rounded-pill btn-icon btn-primary bx-flashing-hover" onclick="showWarningToast(\'Retur Barang Ditolak!\');"><i class="fa-solid fa-hourglass-start"></i></span>
                                 ';

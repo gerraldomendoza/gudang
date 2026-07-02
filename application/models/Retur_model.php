@@ -252,6 +252,7 @@ class Retur_model extends CI_Model
                             , tbl_retur.verif_at
                             , tbl_retur.status_retur
                             , tbl_user.nama_pegawai
+                            , tbl_retur.id_unit
                         ');
         $this->db->from($this->table);
         $this->db->join('tbl_detail_retur', 'tbl_retur.retur_id = tbl_detail_retur.retur_id', 'left');

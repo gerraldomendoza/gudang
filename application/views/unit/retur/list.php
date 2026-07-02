@@ -47,6 +47,7 @@
                           <th>ID Retur</th>
                           <th>Tanggal Retur</th>
                           <th>Created By</th>
+                          <th>Cetak</th>
                           <th>Status</th>
                         </tr>
                       </thead>
@@ -317,6 +318,11 @@
                 },
                 {
                   data: 'nama_pegawai'
+                },
+                {
+                  data: 'aksi',
+                  orderable: false,
+                  searchable: false
                 },
                 {
                   data: 'status_retur',

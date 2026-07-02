@@ -264,83 +264,51 @@ class Cetak extends CI_Controller
         $PHPJasperXML->outpage("I", $nama_file);
         //page output method I:standard output  D:Download file
     }
+    public function cetak_permohonan_retur($retur_id = null, $id_unit = null)
+    {
+        $path = "report/cetak_bukti_retur_unit.jrxml";
+        $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
+        $namaAsmen = $asmenGudang->nama_pegawai;
+        $nip = $asmenGudang->nip;
 
-    // public function cetak_bukti_pengeluaran1($set = null, $id_unit = null, $id_permintaan = null, $tgl_permintaan = null)
-    // {
-    //     // ----- Ambil pejabat (aman untuk array/object) -----
-    //     $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
-    //     $namaAsmen = '-';
-    //     $nipAsmen = '-';
-    //     if ($asmenGudang) {
-    //         if (is_array($asmenGudang)) {
-    //             $as = (object)$asmenGudang[0];
-    //         } else {
-    //             $as = (object)$asmenGudang;
-    //         }
-    //         $namaAsmen = $as->nama_pegawai ?? '-';
-    //         $nipAsmen  = $as->nip ?? '-';
-    //     }
+        $nama_pegawai = "-";
+        $nip = "-";
 
-    //     $id_instalasi = $this->session->userdata('id_instalasi');
-    //     $kep = empty($id_instalasi)
-    //         ? $this->Cetakan_model->getKepalaUnit($id_unit)
-    //         : $this->Cetakan_model->getKepalaUnitbyInstalasi($id_instalasi);
-    //     $kepalaNama = is_array($kep) ? ($kep['nama_pegawai'] ?? '-') : (is_object($kep) ? ($kep->nama_pegawai ?? '-') : '-');
+        if (!empty($asmenGudang) && is_array($asmenGudang)) {
+            $asmen = $asmenGudang[0];
 
-    //     // ====== KUNCI: pisahkan RAW date vs LABEL ======
-    //     $tgl_raw   = $tgl_permintaan; // pakai apa adanya (YYYY-MM-DD) untuk WHERE
-    //     $tgl_label = $tgl_permintaan ? $this->format_tanggal_indonesia($tgl_permintaan) : '';
+            $nama_pegawai = $asmen->nama_pegawai ?? "-";
+            $nip = $asmen->nip ?? "-";
 
-    //     // Tentukan file
-    //     $relPath = ($set == 1)
-    //         ? 'report/cetak_bukti_penerimaan_unit_OKE.jrxml'
-    //         : 'report/cetak_bukti_pengeluaran.jrxml';
+            if (empty($nip)) {
+                $nip = "-";
+            }
+        }
+        $id_instalasi = $this->Cetakan_model->getidInstalasi($id_unit)['instalasi'] ?? null;
+        if (empty($id_instalasi)) {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        } else {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnitbyInstalasi($id_instalasi);
+        }
 
-    //     // Resolve absolute path
-    //     $candidates = [FCPATH . $relPath, APPPATH . $relPath, FCPATH . ltrim($relPath, '/'), APPPATH . ltrim($relPath, '/')];
-    //     $jrxml = null;
-    //     foreach ($candidates as $p) {
-    //         if (is_readable($p)) {
-    //             $jrxml = $p;
-    //             break;
-    //         }
-    //     }
-    //     if (!$jrxml) {
-    //         show_error('JRXML tidak ditemukan: ' . implode(' | ', $candidates), 500);
-    //         return;
-    //     }
-
-    //     // Siapkan parameter sesuai JRXML
-    //     $this->load->helper('url');
-    //     $params = [
-    //         'BASE_URL'    => base_url(),
-    //         'kepala_unit' => $kepalaNama,
-    //         'nama_asmen'  => $namaAsmen,
-    //         'nip'         => $nipAsmen,
-    //         'id_unit'     => $id_unit,
-    //     ];
-
-    //     if ($set == 1) {
-    //         // Pastikan JRXML benar-benar pakai $P{id_permintaan} & $P{tgl_permintaan}
-    //         $params['id_permintaan']        = $id_permintaan; // <- ini ID PERMINTAAN
-    //         $params['tgl_permintaan']       = $tgl_raw;       // raw untuk WHERE
-    //         $params['tgl_permintaan_label'] = $tgl_label;     // label untuk tampilan
-    //         $nama_file = 'Bukti Permintaan Approve ' . $id_permintaan . '.pdf';
-    //     } else {
-    //         // Pastikan JRXML pakai $P{id_pengeluaran} & $P{tgl_pengeluaran}
-    //         $params['id_pengeluaran']       = $id_permintaan; // <- pastikan arg ke-3 memang ID PENGELUARAN
-    //         $params['tgl_pengeluaran']      = $tgl_raw;
-    //         $params['tgl_pengeluaran_label'] = $tgl_label;
-    //         $nama_file = 'Bukti Pengeluaran ' . $id_permintaan . '.pdf';
-    //     }
-
-    //     // Render
-    //     $PHPJasperXML = new PHPJasperXML();
-    //     $PHPJasperXML->load_xml_file($jrxml);
-    //     // Aktifkan debug untuk melihat SQL final + param yang dipakai
-    //     $PHPJasperXML->debugsql = true;
-    //     $PHPJasperXML->arrayParameter = $params;
-    //     $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
-    //     $PHPJasperXML->outpage('I', $nama_file);
-    // }
+        //echo $path;
+        //echo htmlspecialchars($path);    
+        $this->load->helper('url');
+        $base_url = base_url();
+        $xml =  simplexml_load_file($path);
+        //var_dump($xml);
+        $PHPJasperXML = new PHPJasperXML();
+        // $PHPJasperXML->debugsql = true;
+        $PHPJasperXML->arrayParameter = array(
+            "retur_id" => $retur_id,
+            "id_unit" => $id_unit,
+            "kepala_unit" => $kepalaUnit['nama_pegawai'],
+            "BASE_URL" => $base_url,
+            "nama_asmen" => $namaAsmen,
+            "nip" => $nip
+        );
+        $PHPJasperXML->xml_dismantle($xml);
+        $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
+        $PHPJasperXML->outpage("I");    //page output method I:standard output  D:Download file
+    }
 }

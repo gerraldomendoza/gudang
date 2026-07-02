@@ -69,6 +69,7 @@
                               <th>ID Retur</th>
                               <th>Tanggal Retur</th>
                               <th>Unit Asal</th>
+                              <th>Aksi</th>
                             </tr>
                           </thead>
                           <tbody></tbody>
@@ -361,7 +362,13 @@
                       },
                       {
                         data: 'nama_unit'
-                      }
+                      },
+                      {
+                        data: 'aksi',
+                        orderable: false,
+                        searchable: false,
+                        render: (d, t, r) => d ?? ''
+                      },
                     ]
                   });
                   nomorUrut(tables.riwayat);

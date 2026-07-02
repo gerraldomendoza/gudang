@@ -278,4 +278,52 @@ class Cetak_admin extends CI_Controller
         $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
         $PHPJasperXML->outpage("I");    //page output method I:standard output  D:Download file
     }
+
+    public function cetak_acc_retur($retur_id = null, $id_unit = null)
+    {
+        $path = "report/cetak_bukti_acc_retur.jrxml";
+        $asmenGudang = $this->Cetakan_model->get_asisten_manajer();
+        $namaAsmen = $asmenGudang->nama_pegawai;
+        $nip = $asmenGudang->nip;
+
+        $nama_pegawai = "-";
+        $nip = "-";
+
+        if (!empty($asmenGudang) && is_array($asmenGudang)) {
+            $asmen = $asmenGudang[0];
+
+            $nama_pegawai = $asmen->nama_pegawai ?? "-";
+            $nip = $asmen->nip ?? "-";
+
+            if (empty($nip)) {
+                $nip = "-";
+            }
+        }
+        $id_instalasi = $this->Cetakan_model->getidInstalasi($id_unit)['instalasi'] ?? null;
+        if (empty($id_instalasi)) {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnit($id_unit);
+        } else {
+            $kepalaUnit = $this->Cetakan_model->getKepalaUnitbyInstalasi($id_instalasi);
+        }
+
+        //echo $path;
+        //echo htmlspecialchars($path);
+        $this->load->helper('url');
+        $base_url = base_url();
+        $xml =  simplexml_load_file($path);
+        //var_dump($xml);
+        $PHPJasperXML = new PHPJasperXML();
+        // $PHPJasperXML->debugsql = true;
+        $PHPJasperXML->arrayParameter = array(
+            "retur_id" => $retur_id,
+            "id_unit" => $id_unit,
+            "kepala_unit" => $kepalaUnit['nama_pegawai'],
+            "BASE_URL" => $base_url,
+            "nama_asmen" => $namaAsmen,
+            "nip" => $nip
+        );
+        $PHPJasperXML->xml_dismantle($xml);
+        $PHPJasperXML->transferDBtoArray($this->db->hostname, $this->db->username, $this->db->password, $this->db->database);
+        $PHPJasperXML->outpage("I");    //page output method I:standard output  D:Download file
+    }
 }

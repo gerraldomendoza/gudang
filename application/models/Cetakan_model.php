@@ -68,7 +68,13 @@ class Cetakan_model extends CI_Model
         $this->db->where('id', $id_unit);
         return $this->db->get()->row_array();
     }
-
+    public function getidInstalasi($id_unit)
+    {
+        $this->db->select('instalasi');
+        $this->db->from('tbl_unit_name');
+        $this->db->where('id', $id_unit);
+        return $this->db->get()->row_array();
+    }
 
     public function getKepalaUnitbyInstalasi($id_instalasi)
     {
@@ -88,12 +94,12 @@ class Cetakan_model extends CI_Model
                     , tbl_instalasi.nama_instalasi');
         $this->db->from('tbl_user');
         $this->db->join('tbl_unit_name', 'tbl_user.id_unit = tbl_unit_name.id', 'left');
+        $this->db->join('tbl_instalasi', 'tbl_unit_name.instalasi = tbl_instalasi.id', 'left');
         $this->db->join('tbl_jabatan', 'tbl_user.id_jabatan = tbl_jabatan.id', 'left');
         $this->db->join('tbl_akses', 'tbl_user.id_akses = tbl_akses.id', 'left');
-        $this->db->join('tbl_instalasi', 'tbl_user.id_instalasi = tbl_instalasi.id', 'left');
         $this->db->where('tbl_user.id_akses', '6');
         $this->db->where('tbl_user.is_active', 'yes');
-        $this->db->where('tbl_user.id_instalasi', $id_instalasi);
+        $this->db->where('tbl_unit_name.instalasi', $id_instalasi);
         return $this->db->get()->row_array();
     }
 
