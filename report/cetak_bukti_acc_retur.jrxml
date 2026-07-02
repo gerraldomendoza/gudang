@@ -395,17 +395,7 @@ WHERE tr.retur_id =  '$P{retur_id}']]>
 				<text><![CDATA[Padang, ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="350" y="50" width="214" height="14" uuid="13ef607c-9608-4eff-888c-e9a3d9a7df25">
-					<property name="local_mesure_unitheight" value="pixel"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="verdana" size="11"/>
-				</textElement>
-				<text><![CDATA[Yang Meminta]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="350" y="64" width="214" height="14" uuid="9aeba213-8603-4a7c-a6f7-3a6ff4616129">
+				<reportElement x="350" y="50" width="214" height="14" uuid="9aeba213-8603-4a7c-a6f7-3a6ff4616129">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
