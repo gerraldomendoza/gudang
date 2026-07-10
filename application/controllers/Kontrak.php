@@ -1354,6 +1354,19 @@ class Kontrak extends CI_Controller
             // MODE NORMAL:
             // Biarkan status diatur oleh fungsi lama (updateBarangMasuk) yang sudah kamu punya.
             // Namun kalau mau pastikan minimal ke "kirim gudang" bila ada penerimaan:
+            foreach ($jumlah_masuk as $i => $qty) {
+                $qty = (int)$qty;
+
+                if ($qty <= 0) {
+                    $kode = $kode_barang[$i] ?? '';
+
+                    echo json_encode([
+                        'status'  => false,
+                        'message' => "Barang {$kode} belum diisi. Jika ada barang yang belum datang, silakan centang opsi Penerimaan Bertahap."
+                    ]);
+                    return;
+                }
+            }
             $this->db->where(['id_termin' => $id_termin, 'termin_ke' => $termin_ke])
                 ->set('status', '0')->update('tbl_termin');           // 0 = kirim gudang
             $this->db->where('id_termin', $id_termin)
@@ -1367,7 +1380,21 @@ class Kontrak extends CI_Controller
                 ->update('tbl_termin', ['status' => '0', 'bertahap' => 'Yes']);
             $this->db->where('id_termin', $id_termin)
                 ->update('tbl_kontrak', ['st_kontrak' => '9']);
+            $q = $this->db->query("
+                    SELECT COUNT(*) AS jml
+                    FROM (
+                        SELECT
+                            kode_barang,
+                            MAX(jml_brg_kontrak) AS kontrak,
+                            SUM(jml_terima) AS terima
+                        FROM tbl_detail_termin
+                        WHERE id_termin = ?
+                        GROUP BY kode_barang
+                    ) x
+                    WHERE terima < kontrak
+                ", [$id_termin])->row();
 
+            $masihAdaSisaGlobal = ($q->jml > 0);
             // Jika masih ada sisa global → siapkan termin_ke berikutnya (status=1)
             if ($masihAdaSisaGlobal) {
                 $next = $termin_ke + 1;

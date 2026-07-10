@@ -1613,6 +1613,7 @@ class Kontrak_model extends CI_Model
         $this->db->join('tbl_kontrak tb', 'tbd.no_kontrak = tb.no_kontrak AND tbd.no_faktur = tb.no_faktur', 'left');
         $this->db->join('tbl_supplier ts', 'ts.id_supplier = tb.id_supplier', 'left');
         $this->db->where('tb.st_kontrak', 0);
+        $this->db->group_by('tb.no_kontrak');
 
         $i = 0;
         foreach ($this->coloumn_search_riwayat as $item) {

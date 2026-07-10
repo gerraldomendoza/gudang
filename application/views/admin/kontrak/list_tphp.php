@@ -703,85 +703,7 @@
               $(this).select2('open');
             });
 
-            // $('#btnBarangMasuk').off('click').on('click', function(e) {
-            //   e.preventDefault();
 
-            //   const jumlahMasuk = [];
-            //   const kodeBarang = [];
-            //   const harga = [];
-            //   const jmlBrgKontrak = [];
-            //   const pesanErrors = [];
-
-            //   $('#tableDetailBarang tbody tr').each(function() {
-            //     const $tr = $(this);
-            //     const inputJumlah = $tr.find('input[name="jumlah_masuk[]"]');
-            //     const inputKode = $tr.find('input[name="kode_barang[]"]');
-            //     const inputHarga = $tr.find('input[name="harga[]"]');
-            //     const maxTermin = parseInt($tr.find('input[name="max_termin[]"]').val()) || 0;
-            //     const terminKe = parseInt($tr.find('input[name="termin_ke[]"]').val()) || 0;
-            //     const jmlKontrak = $tr.find('input[name="jumlah_brg_kontrak[]"]').val();
-
-            //     const jumlahStr = inputJumlah.val();
-            //     const jumlah = parseInt(jumlahStr);
-            //     const max = parseInt(inputJumlah.attr('max')) || 0;
-            //     const kode = inputKode.val();
-
-            //     if (jumlahStr === '' || isNaN(jumlah)) {
-            //       pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh kosong.`);
-            //     } else {
-            //       if (terminKe === maxTermin && jumlah < max) {
-            //         pesanErrors.push(`Ini adalah termin akhir, jumlah barang untuk ${kode} tidak boleh kurang dari sisa barang (${max}).`);
-            //       }
-            //       if (jumlah < 0) pesanErrors.push(`Jumlah barang untuk ${kode} tidak boleh negatif.`);
-            //       if (jumlah > max) pesanErrors.push(`Jumlah barang untuk ${kode} melebihi jumlah dikontrak (${max}).`);
-            //     }
-
-            //     jmlBrgKontrak.push(jmlKontrak);
-            //     jumlahMasuk.push(isNaN(jumlah) ? 0 : jumlah);
-            //     kodeBarang.push(kode);
-            //     harga.push(inputHarga.val());
-            //   });
-
-            //   if (pesanErrors.length) {
-            //     showErrorToast(pesanErrors.join('<br>'));
-            //     return;
-            //   }
-
-            //   const payload = {
-            //     id_kontrak: $('#id_kontrakProses').val(),
-            //     termin_ke: $('#termin_ke').val(),
-            //     id_termin: $('#id_termin').val(),
-            //     no_faktur: $('#no_fakturProses').val(),
-            //     tgl_terima: $('#tgl_barang_terimaProses').val(),
-            //     jml_brg_kontrak: jmlBrgKontrak,
-            //     jumlah_masuk: jumlahMasuk,
-            //     kode_barang: kodeBarang,
-            //     harga: harga
-            //   };
-            //   if (useCSRF) payload[CSRF_NAME] = CSRF_HASH;
-
-            //   $.ajax({
-            //     url: BASE + 'kontrak/simpanBarangMasukTermin',
-            //     type: 'POST',
-            //     dataType: 'json',
-            //     data: payload,
-            //     success: function(res) {
-            //       if (res.status === true) {
-            //         showSuccessToast('Data barang berhasil disimpan!');
-            //         $('#modalProsesBarang').modal('hide');
-            //         $('#formProsesBarang')[0].reset();
-            //         $('#tableDetailBarang tbody').empty();
-            //         dtBelum.ajax.reload(null, false); // refresh tanpa reset paging
-            //         if (dtRiwayat) dtRiwayat.ajax.reload(null, false);
-            //       } else {
-            //         showErrorToast(res.message || 'Gagal menyimpan barang!');
-            //       }
-            //     },
-            //     error: function() {
-            //       showErrorToast('Terjadi kesalahan saat menyimpan!');
-            //     }
-            //   });
-            // });
             let isSubmittingKonfirm = false;
             $('#btnBarangMasuk').off('click').on('click', function(e) {
               e.preventDefault();
@@ -840,6 +762,8 @@
 
               if (!adaMasukan) {
                 pesanErrors.push('Minimal satu item harus > 0 untuk diproses.');
+                $btn.prop('disabled', false).html(originalHtml);
+                $('#formProsesBarang :input').prop('disabled', false);
               }
 
               if (pesanErrors.length) {
