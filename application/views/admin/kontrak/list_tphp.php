@@ -726,7 +726,9 @@
 
               $('#tableDetailBarang tbody tr').each(function() {
                 const $tr = $(this);
-
+                if ($tr.hasClass('table-success')) {
+                  return;
+                }
                 const $inputJumlah = $tr.find('input[name="jumlah_masuk[]"]');
                 const $inputKode = $tr.find('input[name="kode_barang[]"]');
                 const $inputHarga = $tr.find('input[name="harga[]"]');
