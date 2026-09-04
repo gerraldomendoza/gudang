@@ -516,7 +516,7 @@ class Penerimaan extends CI_Controller
             $q = $this->db->query("
                 SELECT COUNT(*) AS n FROM (
                   SELECT kode_barang,
-                         SUM(jml_brg_kontrak) AS kontrak_qty,
+                         MAX(jml_brg_kontrak) AS kontrak_qty,
                          SUM(jml_terima)      AS terima_qty
                   FROM tbl_detail_termin
                   WHERE id_termin = ?
