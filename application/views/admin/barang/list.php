@@ -478,7 +478,7 @@
             complete: function() {}
           });
         }
-        var role_spi = <?= $this->session->userdata('id_akses') ?>;
+        var role_spi = <?= (int) $this->session->userdata('id_akses') ?>;
 
         function viewBarang(id) {
           $.ajax({
