@@ -190,8 +190,6 @@
         <script>
           $(document).ready(function() {
 
-            loadUnit();
-
             $('#btn_tampilkan').on('click', function() {
               loadLaporanPengeluaran();
 
@@ -308,7 +306,6 @@
           }
 
           function loadLaporanPengeluaran() {
-
             let tgl_awal = $('#tgl_awal').val();
             let tgl_akhir = $('#tgl_akhir').val();
 
@@ -475,9 +472,8 @@
 
             $('#grand_total').text(formatNumber(grandTotal));
 
-            let namaUnit = $('#id_unit option:selected')
-              .text()
-              .trim();
+            let namaUnit = '<?= $this->session->userdata('unit_asal'); ?>';
+
 
             let tglAwal = $('#tgl_awal').val();
             let tglAkhir = $('#tgl_akhir').val();
@@ -507,7 +503,7 @@
                 filename: namaFile,
 
                 exportOptions: {
-                  columns: [0, 1, 2, 3, 4]
+                  columns: [0, 1, 2, 3]
                 },
                 customizeData: function(data) {
 
