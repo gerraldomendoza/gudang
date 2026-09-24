@@ -25,6 +25,11 @@ class Laporan extends CI_Controller
         $this->load->view('reports/laporan_pengadaan', $data);
     }
 
+    public function laporanPengeluaranUnit()
+    {
+        $this->load->view('unit/laporan/laporan_pengeluaran_unit');
+    }
+
     public function cetak_barang_keluar()
     {
 
@@ -254,5 +259,47 @@ class Laporan extends CI_Controller
             $this->session->set_flashdata('error', 'Tidak ada data!');
             redirect('unit/laporan/persediaan');
         }
+    }
+
+    public function getLaporanPengeluaran()
+    {
+        $id_unit  = $this->session->userdata('id_unit');
+        $tgl_awal = $this->input->post('tgl_awal', true);
+        $tgl_akhir = $this->input->post('tgl_akhir', true);
+
+        if (empty($id_unit)) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Unit harus dipilih'
+            ]);
+            return;
+        }
+
+        if (empty($tgl_awal) || empty($tgl_akhir)) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Periode tanggal harus diisi'
+            ]);
+            return;
+        }
+
+        if ($tgl_awal > $tgl_akhir) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir'
+            ]);
+            return;
+        }
+
+        $data = $this->Report_model->getLaporanPengeluaran(
+            $id_unit,
+            $tgl_awal,
+            $tgl_akhir
+        );
+
+        echo json_encode([
+            'status' => true,
+            'data' => $data
+        ]);
     }
 }

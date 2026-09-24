@@ -455,4 +455,132 @@ class Report_model extends CI_Model
         $query = $this->db->query($sql, array($tgl_awal, $tgl_akhir, $kode_barang));
         return $query->result();
     }
+
+    public function getUnitAktif()
+    {
+        return $this->db
+            ->select('id, nama_unit')
+            ->where('status', 'yes')
+            ->order_by('nama_unit', 'ASC')
+            ->get('tbl_unit_name')
+            ->result();
+    }
+
+    public function getLaporanPengeluaran($id_unit, $tgl_awal, $tgl_akhir)
+    {
+        $this->db->select('
+        tpu.id_unit,
+        tun.nama_unit,
+        tdpu.kode_barang,
+        tbr.nama_barang,
+
+        (
+            SELECT tdp.harga
+            FROM tbl_detail_pengeluaran tdp
+            INNER JOIN tbl_pengeluaran tp
+                ON tp.id_pengeluaran = tdp.id_pengeluaran
+            WHERE tdp.kode_barang = tdpu.kode_barang
+              AND tp.tgl_pengeluaran <= ' . $this->db->escape($tgl_akhir) . '
+              AND tp.is_active = "yes"
+            ORDER BY tp.tgl_pengeluaran DESC, tdp.id DESC
+            LIMIT 1
+        ) AS harga,
+
+        SUM(tdpu.jml_pengeluaran) AS total_pengeluaran
+    ', false);
+
+        $this->db->from('tbl_pengeluaran_unit tpu');
+
+        $this->db->join(
+            'tbl_detail_pengeluaran_unit tdpu',
+            'tdpu.id_pl_unit = tpu.id_pl_unit',
+            'inner'
+        );
+
+        $this->db->join(
+            'tbl_barang tbr',
+            'tdpu.kode_barang = tbr.kode_barang',
+            'left'
+        );
+
+        $this->db->join(
+            'tbl_unit_name tun',
+            'tpu.id_unit = tun.id',
+            'left'
+        );
+
+        $this->db->where('tpu.id_unit', $id_unit);
+        $this->db->where('tpu.tgl_pengeluaran >=', $tgl_awal);
+        $this->db->where('tpu.tgl_pengeluaran <=', $tgl_akhir);
+
+        $this->db->group_by([
+            'tpu.id_unit',
+            'tun.nama_unit',
+            'tdpu.kode_barang',
+            'tbr.nama_barang'
+        ]);
+
+        $this->db->order_by('tbr.nama_barang', 'ASC');
+
+        return $this->db->get()->result();
+    }
+
+    public function getLaporanPengeluaranUnit($id_unit, $tgl_awal, $tgl_akhir)
+    {
+        $this->db->select('
+        tpu.id_unit,
+        tun.nama_unit,
+        tdpu.kode_barang,
+        tbr.nama_barang,
+
+        (
+            SELECT tdp.harga
+            FROM tbl_detail_pengeluaran tdp
+            INNER JOIN tbl_pengeluaran tp
+                ON tp.id_pengeluaran = tdp.id_pengeluaran
+            WHERE tdp.kode_barang = tdpu.kode_barang
+              AND tp.tgl_pengeluaran <= ' . $this->db->escape($tgl_akhir) . '
+              AND tp.is_active = "yes"
+            ORDER BY tp.tgl_pengeluaran DESC, tdp.id DESC
+            LIMIT 1
+        ) AS harga,
+
+        SUM(tdpu.jml_pengeluaran) AS total_pengeluaran
+    ', false);
+
+        $this->db->from('tbl_pengeluaran_unit tpu');
+
+        $this->db->join(
+            'tbl_detail_pengeluaran_unit tdpu',
+            'tdpu.id_pl_unit = tpu.id_pl_unit',
+            'inner'
+        );
+
+        $this->db->join(
+            'tbl_barang tbr',
+            'tdpu.kode_barang = tbr.kode_barang',
+            'left'
+        );
+
+        $this->db->join(
+            'tbl_unit_name tun',
+            'tpu.id_unit = tun.id',
+            'left'
+        );
+
+        $this->db->where('tpu.id_unit', $id_unit);
+        $this->db->where('tpu.tgl_pengeluaran >=', $tgl_awal);
+        $this->db->where('tpu.tgl_pengeluaran <=', $tgl_akhir);
+
+        $this->db->group_by([
+            'tpu.id_unit',
+            'tun.nama_unit',
+            'tdpu.kode_barang',
+            'tbr.nama_barang'
+        ]);
+
+        $this->db->order_by('tbr.nama_barang', 'ASC');
+
+        return $this->db->get()->result();
+    }
 }

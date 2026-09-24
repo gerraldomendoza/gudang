@@ -172,6 +172,11 @@
             </a>
           </li>
           <li class="menu-item">
+            <a href="<?php echo base_url('laporan/laporan_pengeluaran_unit') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Without menu">Laporan Pengeluaran Unit</div>
+            </a>
+          </li>
+          <li class="menu-item">
             <a href="<?php echo base_url('opname/index_cetakOpname') ?>" class="menu-link bx-fade-right-hover">
               <div data-i18n="Without navbar">Cetak Laporan Opname</div>
             </a>

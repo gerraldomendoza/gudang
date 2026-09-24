@@ -1,295 +1,581 @@
 <?php $this->load->view("unit/template/head.php") ?>
 
 <body>
-    <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
-        <div class="layout-container">
-            <!-- Menu -->
-            <?php $this->load->view("unit/template/sidebar.php") ?>
-            <!-- / Menu -->
-            <div class="layout-page">
-                <!-- Navbar -->
-                <?php $this->load->view("unit/template/navbar.php") ?>
-                <div class="content-wrapper">
-                    <div class="container-xxl flex-grow-1 container-p-y">
-                        <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a
-                                    href="<?php echo base_url('laporan')?>">Laporan Barang Keluar Unit</a> ></span>Barang Keluar</h4>
+  <!-- Layout wrapper -->
+  <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-container">
+      <!-- Menu -->
+      <?php $this->load->view("unit/template/sidebar.php") ?>
+      <!-- / Menu -->
+      <div class="layout-page">
+        <!-- Navbar -->
+        <?php $this->load->view("unit/template/navbar.php") ?>
+        <div class="content-wrapper">
+          <div class="container-xxl flex-grow-1 container-p-y">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row">
+              <!-- Basic Layout -->
+              <div class="col-xxl">
+                <div class="card mb-4">
+                  <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Cetak Laporan Pengeluaran Unit</h5>
+                  </div>
+                  <div class="card-body">
 
-                        <!-- Basic Layout & Basic with Icons -->
-                        <div class="row">
-                            <!-- Basic Layout -->
-                            <div class="col-xxl">
-                                <div class="card mb-4">
-                                    <div class="card-header d-flex align-items-center justify-content-between">
-                                        <h5 class="mb-0">Cetak Laporan Barang Keluar</h5>
-                                        <small class="text-muted float-end">
-                                            <?php if ($this->session->flashdata('error')) : ?>
-                                                <div class="alert alert-danger"
-                                                    role="alert"><?= $this->session->flashdata('error'); ?></div>
-                                            <?php endif; ?>
-                                        </small>
-                                    </div>
-                                    <div class="card-body">                                        
-                                        <form id="form_laporan" action="<?php echo base_url('report/cetak_barang_keluar'); ?>" method="post" target="_blank">
-                                            <div class="row mb-3">
-                                            <?php $unique_id = 'ID' . substr(time(), 0, 13) . mt_rand(100, 999);?>                                            
-                                                <label class="col-sm-2 col-form-label" for="tgl">Tanggal Pengeluaran</label>
-                                                <div class="col-sm-3">                                                    
-                                                <input type="date" class="form-control" id="tgl_awal" name="tgl_awal" />                                                
-                                                </div>
-                                                <div class="col-sm-3">                                                    
-                                                <input type="date" class="form-control" id="tgl_akhir" name="tgl_akhir" />                                                
-                                                </div>
-                                            </div>                                                                                        
-                                            <div class="row justify-content-end">
-                                                <div class="col-sm-10">                                                    
-                                                    <button type="submit" class="btn btn-primary" value="Submit">Cetak Laporan</button>
-                                                </div>
-                                            </div>
-                                        </form>
+                    <form id="form_laporan" action="<?php echo base_url('report/cetak_laporan'); ?>" method="post">
 
-                                    </div>
-                                </div>
-                            </div>
+                      <!-- UNIT -->
+                      <!-- <div class="row mb-3 align-items-center">
+
+                        <label class="col-sm-2 col-form-label">
+                          Unit
+                        </label>
+
+                        <div class="col-sm-6">
+                          <select class="form-select" id="id_unit" name="id_unit" required>
+                            <option value="">Pilih Unit</option>
+                          </select>
                         </div>
-                        
-                        <div class="content-wrapper">                    
-            <div class="col-xxl">
-              <div class="card mb-4">                                    
-                <h5 class="card-header">List Barang Keluar</h5>
-                <div class="card-body">
-                  <div class="table-responsive text-nowrap">
-                    <table class="table table-hover">
-                      <thead>
-                        <tr>
-                          <th>No</th>
-                          <th>Tanggal Keluar</th>
-                          <th>No Batch  </th>
-                          <th>Kode Barang</th>
-                          <th>Nama Barang</th>
-                          <th>Jumlah Keluar</th>
-                          <th>Harga Satuan</th>                          
-                          <th>Total Harga</th>                          
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <?php
-                          $no = 1;
-                          foreach($pengeluaran_report as $dp) {
-                        ?>
-                        <tr>
-                          <td><?php echo $no++; ?></td>
-                          <td><strong><?php echo $dp->tanggal; ?></strong></a></td>
-                          <td><?php echo $dp->no_batch; ?></td>
-                          <td><?php echo $dp->kode_barang; ?></td>
-                          <td><?php echo $dp->nama_barang;?></td>   
-                          <td><?php echo $dp->jumlah_pengeluaran;?></td>                        
-                          <td><?php echo $dp->harga;?></td>                        
-                          <td><?php echo $dp->harga*$dp->jumlah_pengeluaran;?></td>                        
-                        </tr>
-                        <?php } ?>                      
-                      </tbody>
-                    </table>
+                      </div> -->
+
+
+                      <!-- TANGGAL -->
+                      <div class="row mb-3 align-items-center">
+
+                        <label class="col-sm-2 col-form-label">
+                          Tanggal Laporan
+                        </label>
+
+                        <div class="col-sm-3">
+                          <input type="date" class="form-control" id="tgl_awal" name="tgl_awal" required>
+                        </div>
+
+                        <div class="col-sm-1 text-center">
+                          s/d
+                        </div>
+
+                        <div class="col-sm-3">
+                          <input type="date" class="form-control" id="tgl_akhir" name="tgl_akhir" required>
+                        </div>
+
+                      </div>
+
+
+                      <!-- KATEGORI
+                      <div class="row mb-3 align-items-center">
+
+                        <label class="col-sm-2 col-form-label">
+                          Kategori
+                        </label>
+
+                        <div class="col-sm-4">
+
+                          <select class="form-select" id="kat_barang" name="kat_barang">
+
+                            <option value="">
+                              Semua Kategori
+                            </option>
+
+                            <option value="Persediaan">
+                              Persediaan
+                            </option>
+
+                            <option value="Inventaris">
+                              Inventaris
+                            </option>
+
+                          </select>
+
+                        </div>
+
+                      </div>
+
+
+                      JENIS BARANG
+                      <div class="row mb-3 align-items-center">
+
+                        <label class="col-sm-2 col-form-label">
+                          Jenis Barang
+                        </label>
+
+                        <div class="col-sm-6">
+
+                          <select class="form-select w-100" id="jenis_barang" name="jenis_barang">
+
+                            <option value="">
+                              Semua Jenis Barang
+                            </option>
+
+                          </select>
+
+                        </div>
+
+                      </div> -->
+
+
+                      <!-- BUTTON -->
+                      <div class="row justify-content-end">
+
+                        <div class="col-sm-10">
+
+                          <button type="button" class="btn btn-primary" id="btn_tampilkan">
+                            <i class="bx bx-search"></i>
+                            Tampilkan Laporan
+                          </button>
+
+                        </div>
+
+                      </div>
+
+                    </form>
+                    <hr>
+
+                    <div class="table-responsive">
+                      <div class="d-flex justify-content-end mb-3">
+                        <button type="button" class="btn btn-success" id="btn_export_excel" disabled>
+                          <i class="bx bx-file"></i>
+                          Export Excel
+                        </button>
+                      </div>
+                      <table class="table table-bordered table-hover" id="table_laporan_pengeluaran">
+                        <thead>
+                          <tr>
+                            <th width="60">No</th>
+                            <th width="150">Kode Barang</th>
+                            <th>Nama Barang</th>
+                            <th width="150">Total Pengeluaran</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                        <tfoot>
+                          <tr>
+                            <th colspan="3" class="text-end">
+                              TOTAL
+                            </th>
+                            <th id="grand_total">
+                              0
+                            </th>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+
                   </div>
                 </div>
               </div>
             </div>
           </div>
-            <!-- <div class="card">
-                <h5 class="card-header">List Pengadaan Barang</h5>
-                <div class="card-body">
-                  <div class="table-responsive text-nowrap">
-                    <table class="table table-hover">
-                      <thead>
-                        <tr>
-                          <th>No</th>
-                          <th>Kode Barang</th>
-                          <th>Nama Barang  </th>
-                          <th>STN</th>
-                          <th>Jumlah Barang</th>
-                          <th>Harga Satuan</th>
-                          <th>Total Harga</th>                          
-                        </tr>                                                                        
-                      </thead>
+        </div>
+        <div id="successToast" class="bs-toast toast toast-placement-ex m-2 fade bg-success top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+          <div class="toast-header">
+            <i class="bx bx-bell me-2"></i>
+            <div class="me-auto fw-semibold">Alert</div>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+          <div class="toast-body"><?= $this->session->flashdata('success'); ?></div>
+        </div>
 
+        <div id="errorToast" class="bs-toast toast toast-placement-ex m-2 fade bg-danger top-0 end-0 hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="2000">
+          <div class="toast-header">
+            <i class='bx bxs-error-alt'> </i>
+            <div class="me-auto fw-semibold"> Alert</div>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+          <div class="toast-body"><?= $this->session->flashdata('error'); ?></div>
+        </div>
 
-                        <tbody>
-                        <tr>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>Belum ada data..</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        </tr>                                           
-                      </tbody>                   
-                    </table>
-                  </div>
-                </div>
-              </div>
-                    </div>
-                </div>
-                <?php
-$tgl_awal = isset($tgl_awal) ? $tgl_awal : null;
-$tgl_akhir = isset($tgl_akhir) ? $tgl_akhir : null;
-?>           
-<?php if ($tgl_awal && $tgl_akhir) : ?>   
-                <div class="card">
-                <h5 class="card-header">List Pengadaan Barang</h5>
-                <div class="card-body">
-                  <div class="table-responsive text-nowrap">
-                    <table class="table table-hover">
-                      <thead>
-                        <tr>
-                          <th>No</th>
-                          <th>Kode Barang</th>
-                          <th>Nama Barang  </th>
-                          <th>STN</th>
-                          <th>Jumlah Barang</th>
-                          <th>Harga Satuan</th>
-                          <th>Total Harga</th>                          
-                        </tr>                                                                        
-                      </thead>
-                      <tbody>
-                        <?php
-                          $no = 1;
-                          foreach($pengadaan as $dp) {
-                        ?>
-                        <tr>
-                          <td><?php echo $no++; ?></td>
-                          <td><strong><?php echo $dp['kode_barang']; ?></strong></td>
-                          <td><strong><?php echo $dp['nama_barang']; ?></strong></td>
-                          <td><strong><?php echo $dp['satuan']; ?></strong></td>
-                          <td><?php echo $dp['stok_batch']; ?></td>
-                          <td><?php echo $dp['harga']; ?></td>
-                          <td><?php echo $dp['total_harga'];?></td>   
-                        </tr>
-                        <?php } ?>                      
-                      </tbody>                      
-                    </table>
-                  </div>
-                </div>
-              </div>
-                    </div>
-                </div>    
-<?php endif; ?>                         -->
-<script>
-   var nomor = 1; // Variable untuk nomor urut pada keranjang
-var keranjang = []; // Array untuk menyimpan barang-barang dalam keranjang
+        <script>
+          $(document).ready(function() {
 
-function tambahBarang() {
-    var kode_barang = document.getElementById("kode_barang").value;
-    var tgl_pengadaan = document.getElementById("tgl_pengadaan").value;
-    var nama_barang = document.getElementById("kode_barang").options[document.getElementById("kode_barang").selectedIndex].text;
-    var no_batch = document.getElementById("no_batch").value;
-    var stok_batch = document.getElementById("stok_batch").value;
-    var harga = parseFloat(document.getElementById("harga").value.replace(',', '.')); // Mengganti koma dengan titik jika ada
-    var subtotal = stok_batch * harga; // Menghitung subtotal
+            loadUnit();
 
-    // Menambahkan barang ke dalam keranjang
-    var barang = {
-        kode_barang: kode_barang,
-        tgl_pengadaan: tgl_pengadaan,
-        nama_barang: nama_barang,
-        no_batch: no_batch,
-        stok_batch: stok_batch,
-        harga: harga,
-        subtotal: subtotal
-    };
+            $('#btn_tampilkan').on('click', function() {
+              loadLaporanPengeluaran();
 
-    keranjang.push(barang); // Menambahkan barang ke dalam array keranjang
+            });
 
-    // Membuat baris baru dalam tabel keranjang
-    var newRow = "<tr>" +
-        "<td>" + nomor + "</td>" +
-        "<td>" + no_batch + "</td>" +
-        "<td>" + kode_barang + "</td>" +
-        "<td>" + nama_barang + "</td>" +
-        "<td>" + stok_batch + "</td>" +
-        "<td>" + harga + "</td>" +
-        "<td>" + subtotal + "</td>" +
-        "<td><button type='button' class='btn btn-danger' onclick='hapusBarang(this)' data-index='" + (keranjang.length - 1) + "'>Hapus</button></td>" +
-        "</tr>";
+            $('#btn_export_excel').on('click', function() {
 
-    // Menambahkan baris baru ke dalam tabel
-    document.getElementById("keranjang_pengadaan").innerHTML += newRow;
+              if (tableLaporanPengeluaran === null) {
+                showErrorToast('Tidak ada data untuk diexport');
+                return;
+              }
 
-    // Increment nomor untuk item berikutnya
-    nomor++;
-}
+              tableLaporanPengeluaran
+                .button('.buttons-excel')
+                .trigger();
 
-function hapusBarang(button) {
-    // Mendapatkan indeks baris yang akan dihapus
-    var index = button.dataset.index;
+            });
+          });
 
-    // Hapus barang dari array keranjang
-    keranjang.splice(index, 1);
+          function showWarningToast(message) {
+            if (!message) return;
+            var warningToast = $('#warningToast');
+            warningToast.find('.toast-body').text(message);
+            var toast = new bootstrap.Toast(warningToast[0]);
+            toast.show();
+          }
 
-    // Hapus baris tabel yang terkait dengan tombol hapus yang ditekan
-    var row = button.parentNode.parentNode;
-    row.parentNode.removeChild(row);
-}
+          function showSuccessToast(message) {
+            if (!message) return;
+            var successToast = $('#successToast');
+            successToast.find('.toast-body').text(message);
+            var toast = new bootstrap.Toast(successToast[0]);
+            toast.show();
+          }
 
+          function showErrorToast(message) {
+            if (!message) return;
+            var errorToast = $('#errorToast');
+            errorToast.find('.toast-body').text(message);
+            var toast = new bootstrap.Toast(errorToast[0]);
+            toast.show();
+          }
 
+          let removedDetailIds = [];
+          let removedDetailKodes = [];
 
-// Fungsi untuk mengirimkan data keranjang saat mengirimkan formulir
-function kirimFormulir() {
-    // Buat elemen input tersembunyi untuk setiap barang dalam keranjang
-    for (var i = 0; i < keranjang.length; i++) {
-        var barang = keranjang[i];
-        var inputKodeBarang = document.createElement("input");
-        inputKodeBarang.type = "hidden";
-        inputKodeBarang.name = "detail_pengadaan[" + i + "][kode_barang]"; // Gunakan array untuk menangani beberapa barang
-        inputKodeBarang.value = barang.kode_barang;
-        document.getElementById("form_pengadaan").appendChild(inputKodeBarang);
+          function toastOK(t) {
+            if (typeof showSuccessToast === 'function') showSuccessToast(t);
+          }
 
-        var inputNamaBarang = document.createElement("input");
-        inputNamaBarang.type = "hidden";
-        inputNamaBarang.name = "detail_pengadaan[" + i + "][nama_barang]";
-        inputNamaBarang.value = barang.nama_barang;
-        document.getElementById("form_pengadaan").appendChild(inputNamaBarang);
+          function toastWarn(t) {
+            if (typeof showWarningToast === 'function') showWarningToast(t);
+          }
 
-        var inputStokBatch = document.createElement("input");
-        inputStokBatch.type = "hidden";
-        inputStokBatch.name = "detail_pengadaan[" + i + "][stok_batch]";
-        inputStokBatch.value = barang.stok_batch;
-        document.getElementById("form_pengadaan").appendChild(inputStokBatch);
+          function toastErr(t) {
+            if (typeof showErrorToast === 'function') showErrorToast(t);
+          }
 
-        var inputHarga = document.createElement("input");
-        inputHarga.type = "hidden";
-        inputHarga.name = "detail_pengadaan[" + i + "][harga]";
-        inputHarga.value = barang.harga;
-        document.getElementById("form_pengadaan").appendChild(inputHarga);
+          function loadUnit() {
 
-        var inputNoBatch = document.createElement("input");
-        inputNoBatch.type = "hidden";
-        inputNoBatch.name = "detail_pengadaan[" + i + "][no_batch]";
-        inputNoBatch.value = barang.no_batch;
-        document.getElementById("form_pengadaan").appendChild(inputNoBatch);
+            $.ajax({
+              url: '<?= base_url("report/getUnit") ?>',
+              type: 'GET',
+              dataType: 'JSON',
 
-        var tglPengadaan = document.createElement("input");
-        tglPengadaan.type = "hidden";
-        tglPengadaan.name = "detail_pengadaan[" + i + "][tgl_pengadaan]";
-        tglPengadaan.value = barang.tgl_pengadaan;
-        document.getElementById("form_pengadaan").appendChild(tglPengadaan);
+              beforeSend: function() {
+                $('#id_unit').prop('disabled', true);
 
-        // Lanjutkan untuk membuat elemen input tersembunyi untuk atribut lainnya dari barang
-    }
+                $('#id_unit').html(
+                  '<option value="">Memuat unit...</option>'
+                );
+              },
 
-    // Kirim formulir
-    document.getElementById("form_pengadaan").submit();
-}
+              success: function(response) {
 
-// Mendapatkan tanggal saat ini
-var today = new Date();
+                if (!response.status) {
+                  showErrorToast('Gagal mengambil data unit');
+                  return;
+                }
 
-// Mendapatkan tanggal dalam format YYYY-MM-DD
-var date = today.getFullYear()+'-'+(today.getMonth()+1).toString().padStart(2, '0')+'-'+today.getDate().toString().padStart(2, '0');
+                let html = '<option value="">Pilih Unit</option>';
 
-// Menetapkan nilai tanggal ke elemen input
-document.getElementById("tgl_pengadaan").value = date;
+                $.each(response.data, function(index, item) {
 
-</script>
-  </body>              
-                <?php $this->load->view("unit/template/footer.php") ?>
+                  html += `
+                    <option value="${item.id}">
+                        ${item.nama_unit}
+                    </option>
+                `;
+
+                });
+
+                $('#id_unit')
+                  .html(html)
+                  .prop('disabled', false);
+              },
+
+              error: function(xhr) {
+
+                console.log(xhr.responseText);
+
+                $('#id_unit')
+                  .html('<option value="">Gagal memuat unit</option>')
+                  .prop('disabled', false);
+
+                showErrorToast('Gagal mengambil data unit');
+              }
+            });
+
+          }
+
+          function formatNumber(number) {
+            return new Intl.NumberFormat('id-ID').format(number);
+          }
+
+          function loadLaporanPengeluaran() {
+
+            let tgl_awal = $('#tgl_awal').val();
+            let tgl_akhir = $('#tgl_akhir').val();
+
+            if (tgl_awal === '') {
+              showErrorToast('Tanggal awal harus diisi');
+              return;
+            }
+
+            if (tgl_akhir === '') {
+              showErrorToast('Tanggal akhir harus diisi');
+              return;
+            }
+
+            if (tgl_awal > tgl_akhir) {
+              showErrorToast('Tanggal awal tidak boleh lebih besar dari tanggal akhir');
+              return;
+            }
+
+            $.ajax({
+
+              url: '<?= base_url("unit/laporan/getLaporanPengeluaran") ?>',
+
+              type: 'POST',
+
+              dataType: 'JSON',
+
+              data: {
+                tgl_awal: tgl_awal,
+                tgl_akhir: tgl_akhir
+              },
+
+              beforeSend: function() {
+
+                $('#btn_tampilkan')
+                  .prop('disabled', true)
+                  .html(
+                    '<span class="spinner-border spinner-border-sm"></span> Memuat...'
+                  );
+
+                $('#table_laporan_pengeluaran tbody').html(`
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Memuat data...
+                        </td>
+                    </tr>
+                `);
+
+                $('#grand_total').text('0');
+              },
+
+              success: function(response) {
+
+                if (!response.status) {
+
+                  showErrorToast(response.message);
+
+                  $('#table_laporan_pengeluaran tbody').html(`
+                    <tr>
+                        <td colspan="3" class="text-center">
+                            Tidak ada data
+                        </td>
+                    </tr>
+                `);
+
+                  return;
+                }
+
+                renderLaporanPengeluaran(response.data);
+
+              },
+
+              error: function(xhr) {
+
+                console.log(xhr.responseText);
+
+                showErrorToast('Gagal mengambil data laporan');
+
+                $('#table_laporan_pengeluaran tbody').html(`
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Tidak ada data
+                        </td>
+                    </tr>
+                `);
+
+              },
+
+              complete: function() {
+
+                $('#btn_tampilkan')
+                  .prop('disabled', false)
+                  .html(
+                    '<i class="bx bx-search"></i> Tampilkan Laporan'
+                  );
+
+              }
+
+            });
+          }
+
+          let tableLaporanPengeluaran = null;
+
+          function renderLaporanPengeluaran(data) {
+
+            if (tableLaporanPengeluaran !== null) {
+              tableLaporanPengeluaran.destroy();
+              tableLaporanPengeluaran = null;
+            }
+
+            let html = '';
+            let grandTotal = 0;
+
+            if (data.length === 0) {
+
+              html = `
+                  <tr>
+                      <td colspan="4" class="text-center">
+                          Tidak ada data pengeluaran
+                      </td>
+                  </tr>
+              `;
+
+              $('#grand_total').text('0');
+
+              $('#table_laporan_pengeluaran tbody').html(html);
+
+              $('#btn_export_excel').prop('disabled', true);
+
+              return;
+            }
+
+            $.each(data, function(index, item) {
+
+              let jumlah = parseInt(item.total_pengeluaran) || 0;
+              let harga = parseFloat(item.harga) || 0;
+
+              grandTotal += jumlah;
+
+              html += `
+                      <tr>
+
+                          <td class="text-center">
+                              ${index + 1}
+                          </td>
+
+                          <td>
+                              ${item.kode_barang}
+                          </td>
+
+                          <td>
+                              ${item.nama_barang}
+                          </td>
+
+                          <td class="text-end" data-value="${jumlah}">
+                              ${formatNumber(jumlah)}
+                          </td>
+
+                      </tr>
+                  `;
+
+            });
+
+            $('#table_laporan_pengeluaran tbody').html(html);
+
+            $('#grand_total').text(formatNumber(grandTotal));
+
+            let namaUnit = $('#id_unit option:selected')
+              .text()
+              .trim();
+
+            let tglAwal = $('#tgl_awal').val();
+            let tglAkhir = $('#tgl_akhir').val();
+
+            let namaFile =
+              'Laporan_Pengeluaran_' +
+              namaUnit.replace(/\s+/g, '_') +
+              '_' +
+              tglAwal +
+              '_sd_' +
+              tglAkhir;
+
+            tableLaporanPengeluaran = $('#table_laporan_pengeluaran').DataTable({
+
+              paging: false,
+              searching: false,
+              info: false,
+              ordering: true,
+
+              dom: 'rt',
+
+              buttons: [{
+                extend: 'excelHtml5',
+
+                title: 'Laporan Pengeluaran Unit ' + namaUnit,
+
+                filename: namaFile,
+
+                exportOptions: {
+                  columns: [0, 1, 2, 3, 4]
+                },
+                customizeData: function(data) {
+
+                  $.each(data.body, function(index, row) {
+
+                    let jumlah = $('#table_laporan_pengeluaran tbody tr')
+                      .eq(index)
+                      .find('td')
+                      .eq(3)
+                      .attr('data-value');
+
+                    row[3] = parseInt(jumlah) || 0;
+
+                  });
+
+                }
+              }]
+
+            });
+
+            $('#btn_export_excel').prop('disabled', false);
+          }
+        </script>
+
+        <script>
+          $(function() {
+
+            function pad(n) {
+              return n < 10 ? '0' + n : n;
+            }
+
+            function setTanggal(startMonth, endMonth) {
+              const year = $('#tahun').val();
+
+              const tglAwal = `${year}-${pad(startMonth)}-01`;
+              const lastDay = new Date(year, endMonth, 0).getDate();
+              const tglAkhir = `${year}-${pad(endMonth)}-${lastDay}`;
+
+              $('#tgl_awal').val(tglAwal);
+              $('#tgl_akhir').val(tglAkhir);
+            }
+
+            $('.periode').on('click', function() {
+              const type = $(this).data('type');
+              const value = parseInt($(this).data('value'));
+
+              $('.periode').removeClass('active');
+              $(this).addClass('active');
+
+              if (type === 'triwulan') {
+                if (value === 1) setTanggal(1, 3);
+                if (value === 2) setTanggal(4, 6);
+                if (value === 3) setTanggal(7, 9);
+                if (value === 4) setTanggal(10, 12);
+              }
+
+              if (type === 'semester') {
+                if (value === 1) setTanggal(1, 6);
+                if (value === 2) setTanggal(7, 12);
+              }
+            });
+
+            $('#tahun').on('change', function() {
+              const active = $('.periode.active');
+              if (active.length) active.trigger('click');
+            });
+
+          });
+        </script>
+</body>
+<?php $this->load->view("unit/template/footer.php") ?>

@@ -107,6 +107,11 @@
           </a>
         </li>
         <li class="menu-item">
+          <a href="<?php echo base_url('unit/laporan/laporanPengeluaranUnit') ?>" class="menu-link">
+            <div data-i18n="Without menu">Laporan Pengeluaran Unit</div>
+          </a>
+        </li>
+        <li class="menu-item">
           <a href="<?php echo base_url('unit/opname') ?>" class="menu-link">
             <div data-i18n="Without menu">Opname Unit</div>
           </a>

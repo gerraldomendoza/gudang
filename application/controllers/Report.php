@@ -690,4 +690,56 @@ class Report extends CI_Controller
             $this->load->view('reports/laporan_penerimaan_pertanggal', $data);
         }
     }
+
+    public function getUnit()
+    {
+        $data = $this->Report_model->getUnitAktif();
+
+        echo json_encode([
+            'status' => true,
+            'data'   => $data
+        ]);
+    }
+
+    public function getLaporanPengeluaran()
+    {
+        $id_unit  = $this->input->post('id_unit', true);
+        $tgl_awal = $this->input->post('tgl_awal', true);
+        $tgl_akhir = $this->input->post('tgl_akhir', true);
+
+        if (empty($id_unit)) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Unit harus dipilih'
+            ]);
+            return;
+        }
+
+        if (empty($tgl_awal) || empty($tgl_akhir)) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Periode tanggal harus diisi'
+            ]);
+            return;
+        }
+
+        if ($tgl_awal > $tgl_akhir) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir'
+            ]);
+            return;
+        }
+
+        $data = $this->Report_model->getLaporanPengeluaran(
+            $id_unit,
+            $tgl_awal,
+            $tgl_akhir
+        );
+
+        echo json_encode([
+            'status' => true,
+            'data' => $data
+        ]);
+    }
 }

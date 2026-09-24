@@ -107,6 +107,11 @@ class Laporan extends CI_Controller
         $this->load->view('admin/laporan/laporan_penerimaan');
     }
 
+    public function laporan_pengeluaran_unit()
+    {
+        $this->load->view('admin/laporan/laporan_pengeluaran_unit');
+    }
+
     public function penerimaanPertanggal()
     {
         $this->load->view('admin/laporan/laporan_penerimaan_pertanggal');
