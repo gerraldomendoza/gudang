@@ -24,7 +24,7 @@
                                     </div>
                                     <div class="card-body">
                                         <!-- Formulir input permintaan -->
-                                        <form id="form_pengeluaran_unit" action="<?php echo base_url('unit/pengeluaran/proses_pengeluaran'); ?>" method="post" onsubmit="kirimFormulir()">
+                                        <form id="form_pengeluaran_unit" action="<?php echo base_url('unit/pengeluaran/proses_pengeluaran'); ?>" method="post" onsubmit="return kirimFormulir()">
                                             <div class="row mb-3">
                                                 <?php $unique_id = 'IP' . substr(time(), 0, 13) . mt_rand(100, 999); ?>
                                                 <input value="<?php echo $id_unit; ?>" hidden type=" number" class="form-control" id="id_unit" name="id_unit" placeholder="0" />
@@ -94,7 +94,9 @@
 
                                             <div class="row justify-content-end">
                                                 <div class="col-sm-10">
-                                                    <button type="submit" id="btn_submit_form" class="btn btn-primary" value="Submit">Proses Pengeluaran</button>
+                                                    <button type="submit" id="btn_submit_form" class="btn btn-primary">
+                                                        Proses Pengeluaran
+                                                    </button>
                                                     <a href="<?php echo base_url('unit/pengeluaran'); ?>" class="btn rounded-pill btn-secondary">Kembali</a>
                                                 </div>
                                             </div>
@@ -253,6 +255,11 @@
                     }
 
                     function kirimFormulir() {
+                        const btn = document.getElementById('btn_submit_form');
+
+                        if (btn.disabled) {
+                            return false;
+                        }
 
                         if (keranjang.length === 0) {
                             console.log("Keranjang kosong. Menampilkan pesan kesalahan.");
@@ -260,6 +267,10 @@
                             toast.show();
                             return false;
                         }
+
+                        btn.disabled = true;
+                        btn.innerHTML =
+                            '<span class="spinner-border spinner-border-sm me-1"></span> Sedang diproses...';
 
                         for (var i = 0; i < keranjang.length; i++) {
                             var barang = keranjang[i];
@@ -295,6 +306,7 @@
                         }
 
                         document.getElementById("form_pengeluaran_unit").submit();
+                        return false;
                     }
 
                     function hapusBarang(button) {
