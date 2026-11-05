@@ -3,6 +3,13 @@
   .custom-bordered tbody tr {
     border-bottom: 1px solid #dee2e6;
   }
+
+  /* //GM: Tampilkan tombol aksi yang sedang memproses dengan indikator animasi. */
+  .gm-click-loading {
+    cursor: wait !important;
+    opacity: .72;
+    pointer-events: none;
+  }
 </style>
 
 <body>
@@ -490,6 +497,85 @@
             const CSRF_HASH = '<?= $this->security->get_csrf_hash() ?? "" ?>';
             const useCSRF = CSRF_NAME !== "" && CSRF_HASH !== "";
 
+            //GM: Kunci tombol aksi tabel selama AJAX berjalan untuk mencegah request ganda.
+            const gmXhrLocks = new WeakMap();
+            let gmActiveActionButton = null;
+
+            function gmReleaseActionButton(button, state) {
+              if (!button || !state || button.dataset.gmBusy !== '1') return;
+              window.clearTimeout(state.fallbackTimer);
+              window.clearTimeout(state.releaseTimer);
+              button.innerHTML = state.originalHtml;
+              button.classList.remove('gm-click-loading');
+              button.removeAttribute('aria-busy');
+              button.removeAttribute('aria-disabled');
+              delete button.dataset.gmBusy;
+              if ('disabled' in button) button.disabled = state.wasDisabled;
+            }
+
+            document.addEventListener('click', function(e) {
+              //GM: Batasi guard ke tombol aksi yang dibuat untuk tiga tabel TPHP ini.
+              const button = e.target.closest('#tblKontrakTermin [onclick], #tblKontrakReturTphp [onclick], #tblKontrakTerminRiwayat [onclick]');
+              if (!button || !button.matches('button, a, span')) return;
+
+              if (button.dataset.gmBusy === '1') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+              }
+
+              const state = {
+                originalHtml: button.innerHTML,
+                wasDisabled: ('disabled' in button) ? button.disabled : false,
+                requests: 0,
+                fallbackTimer: null,
+                releaseTimer: null
+              };
+              if (state.wasDisabled) return;
+
+              button.dataset.gmBusy = '1';
+              button.classList.add('gm-click-loading');
+              button.setAttribute('aria-busy', 'true');
+              button.setAttribute('aria-disabled', 'true');
+              //GM: Ikuti indikator Font Awesome yang sudah dipakai tombol submit di halaman ini.
+              button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span class="visually-hidden">Memproses</span>';
+
+              //GM: Menunda atribut disabled sampai handler klik yang sedang berjalan selesai.
+              if ('disabled' in button) window.setTimeout(function() {
+                if (button.dataset.gmBusy === '1') button.disabled = true;
+              }, 0);
+
+              gmActiveActionButton = button;
+              state.fallbackTimer = window.setTimeout(function() {
+                if (state.requests === 0) gmReleaseActionButton(button, state);
+              }, 1200);
+              window.setTimeout(function() {
+                if (gmActiveActionButton === button) gmActiveActionButton = null;
+              }, 0);
+              button.__gmLockState = state;
+            }, true);
+
+            $(document).on('ajaxSend.gmClickGuard', function(_event, xhr) {
+              const button = gmActiveActionButton;
+              const state = button && button.__gmLockState;
+              if (!state || button.dataset.gmBusy !== '1') return;
+              window.clearTimeout(state.fallbackTimer);
+              state.requests++;
+              gmXhrLocks.set(xhr, { button, state });
+            });
+
+            $(document).on('ajaxComplete.gmClickGuard', function(_event, xhr) {
+              const lock = gmXhrLocks.get(xhr);
+              if (!lock) return;
+              gmXhrLocks.delete(xhr);
+              lock.state.requests = Math.max(0, lock.state.requests - 1);
+              if (lock.state.requests === 0) {
+                lock.state.releaseTimer = window.setTimeout(function() {
+                  gmReleaseActionButton(lock.button, lock.state);
+                }, 80);
+              }
+            });
+
             const langID = {
               sProcessing: "Memproses...",
               sLengthMenu: "Tampilkan _MENU_ data",
@@ -769,6 +855,10 @@
               }
 
               if (pesanErrors.length) {
+                //GM: Pulihkan tombol dan kunci submit saat validasi berhenti sebelum AJAX.
+                isSubmittingKonfirm = false;
+                $btn.prop('disabled', false).html(originalHtml);
+                $('#formProsesBarang :input').prop('disabled', false);
                 showErrorToast(pesanErrors.join('<br>'));
                 return;
               }

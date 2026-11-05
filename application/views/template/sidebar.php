@@ -112,7 +112,7 @@
         </a>
       </li>
     <?php endif; ?>
-    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $id_akses == '2') : ?>
+    <?php if ($level == 'Admin' || $level == 'Admin Gudang' || $level == 'Super Admin' || in_array($id_akses, ['1', '2'])) : ?>
       <li class="menu-item">
         <a href="<?php echo base_url('penerimaan/index_penerimaan') ?>" class="menu-link bx-fade-right-hover">
           <i class="menu-icon tf-icons bx bx-archive-in"></i>
@@ -169,6 +169,11 @@
           <li class="menu-item">
             <a href="<?php echo base_url('laporan/laporan_bulanan') ?>" class="menu-link bx-fade-right-hover">
               <div data-i18n="Without menu">Cetak Laporan</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="<?php echo base_url('laporan/laporan_pengeluaran_gudang') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Without menu">Laporan Pengeluaran Gudang</div>
             </a>
           </li>
           <li class="menu-item">
@@ -243,6 +248,11 @@
           <li class="menu-item">
             <a href="<?php echo base_url('laporan/laporan_bulanan') ?>" class="menu-link bx-fade-right-hover">
               <div data-i18n="Without menu">Cetak Laporan</div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="<?php echo base_url('laporan/laporan_pengeluaran_gudang') ?>" class="menu-link bx-fade-right-hover">
+              <div data-i18n="Without menu">Laporan Pengeluaran Gudang</div>
             </a>
           </li>
           <li class="menu-item">

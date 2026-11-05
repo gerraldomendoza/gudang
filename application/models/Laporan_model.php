@@ -366,4 +366,57 @@ class Laporan_model extends CI_Model
         // echo '<pre>' . htmlspecialchars($query_str) . '</pre>';
         return $query->result_array();
     }
+
+    public function getUnitById($id)
+    {
+        return $this->db->where('id', $id)->get('tbl_unit_name')->row();
+    }
+
+    public function getLaporanPengeluaranGudang($id_unit = null, $tgl_awal = null, $tgl_akhir = null)
+    {
+        $this->db->select('
+            p.id_pengeluaran,
+            p.tgl_pengeluaran,
+            p.id_permintaan,
+            COALESCE(u.nama_unit, u2.nama_unit, tu.unit_asal, "-") AS nama_unit,
+            dp.kode_barang,
+            b.nama_barang,
+            b.satuan,
+            dp.no_batch,
+            dp.jumlah_pengeluaran,
+            dp.harga,
+            (dp.jumlah_pengeluaran * dp.harga) AS subtotal
+        ', false);
+        $this->db->from('tbl_pengeluaran p');
+        $this->db->join('tbl_detail_pengeluaran dp', 'dp.id_pengeluaran = p.id_pengeluaran', 'inner');
+        $this->db->join('tbl_barang b', 'b.kode_barang = dp.kode_barang', 'left');
+        $this->db->join('tbl_unit_name u', 'u.id = p.id_unit', 'left');
+        $this->db->join('tbl_user tu', 'tu.id_user = p.id_user', 'left');
+        $this->db->join('tbl_unit_name u2', 'u2.id = tu.id_unit', 'left');
+
+        $this->db->group_start();
+        $this->db->where('p.is_active', 'yes');
+        $this->db->or_where('p.is_active IS NULL');
+        $this->db->group_end();
+
+        $this->db->where('dp.jumlah_pengeluaran >', 0);
+
+        if (!empty($tgl_awal) && !empty($tgl_akhir)) {
+            $this->db->where('p.tgl_pengeluaran >=', $tgl_awal);
+            $this->db->where('p.tgl_pengeluaran <=', $tgl_akhir);
+        }
+
+        if (!empty($id_unit)) {
+            $this->db->group_start();
+            $this->db->where('p.id_unit', $id_unit);
+            $this->db->or_where('tu.id_unit', $id_unit);
+            $this->db->group_end();
+        }
+
+        $this->db->order_by('p.tgl_pengeluaran', 'ASC');
+        $this->db->order_by('p.id_pengeluaran', 'ASC');
+        $this->db->order_by('b.nama_barang', 'ASC');
+
+        return $this->db->get()->result();
+    }
 }

@@ -65,6 +65,7 @@ class Kontrak extends CI_Controller
         }
     }
 
+    //Unused
     public function index_tphp1()
     {
         $search = $this->input->get('search');
@@ -391,6 +392,7 @@ class Kontrak extends CI_Controller
 
 
 
+    //Unused
     public function updateKontrak()
     {
         $id               = (int)$this->input->post('idEditKontrak');
@@ -742,6 +744,7 @@ class Kontrak extends CI_Controller
     }
 
 
+    //Unused
     public function listRetur()
     {
         $this->load->view('admin/kontrak/list_retur');
@@ -1113,6 +1116,7 @@ class Kontrak extends CI_Controller
         $this->load->view('admin/kontrak/edit_form', $data);
     }
 
+    //Unused
     public function editKontrak()
     {
         $id = $this->input->post('id');
@@ -1424,6 +1428,7 @@ class Kontrak extends CI_Controller
 
 
 
+    //Unused
     public function simpanBarangMasukTermin_V1()
     {
         $id_kontrak     = $this->input->post('id_kontrak');
@@ -1480,6 +1485,7 @@ class Kontrak extends CI_Controller
         echo json_encode(['status' => true, 'message' => 'Data barang masuk berhasil disimpan']);
     }
 
+    //Unused
     public function simpanBarangMasukTermin_V2()
     {
         $id_kontrak   = $this->input->post('id_kontrak');
@@ -1611,6 +1617,7 @@ class Kontrak extends CI_Controller
     }
 
 
+    //Unused
     public function prosesAdendumToPPK1()
     {
         $id_kontrak     = $this->input->post('id_kontrak');

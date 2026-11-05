@@ -223,4 +223,165 @@ class Laporan extends CI_Controller
 
         $pdf->Output('laporan_pengadaan_barang.pdf', 'I');
     }
+
+    public function laporan_pengeluaran_gudang()
+    {
+        $level = $this->session->userdata('level');
+        $id_akses = $this->session->userdata('id_akses');
+        $allowed_levels = ['Super Admin', 'Admin', 'Admin Gudang', 'SPI'];
+        $allowed_akses = ['1', '2', '9'];
+
+        if (!in_array($level, $allowed_levels) && !in_array($id_akses, $allowed_akses)) {
+            $this->session->set_flashdata('error', 'Anda tidak memiliki hak akses ke halaman ini.');
+            redirect('home');
+            return;
+        }
+
+        $data['title'] = 'Laporan Pengeluaran Gudang Utama ke Unit';
+        $this->load->view('admin/laporan/laporan_pengeluaran_gudang', $data);
+    }
+
+    private function parse_tgl_input($tgl)
+    {
+        if (empty($tgl)) return null;
+        $tgl = trim($tgl);
+        if (preg_match('/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/', $tgl, $m)) {
+            return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+        }
+        return $tgl;
+    }
+
+    public function getDataPengeluaranGudang()
+    {
+        $level = $this->session->userdata('level');
+        $id_akses = $this->session->userdata('id_akses');
+        $allowed_levels = ['Super Admin', 'Admin', 'Admin Gudang', 'SPI'];
+        $allowed_akses = ['1', '2', '9'];
+
+        if (!in_array($level, $allowed_levels) && !in_array($id_akses, $allowed_akses)) {
+            echo json_encode([
+                'status'  => false,
+                'message' => 'Anda tidak memiliki hak akses.'
+            ]);
+            return;
+        }
+
+        $id_unit  = $this->input->post('id_unit', true);
+        $tgl_awal = $this->parse_tgl_input($this->input->post('tgl_awal', true));
+        $tgl_akhir = $this->parse_tgl_input($this->input->post('tgl_akhir', true));
+
+        if (empty($tgl_awal) || empty($tgl_akhir)) {
+            echo json_encode([
+                'status'  => false,
+                'message' => 'Periode tanggal laporan harus diisi'
+            ]);
+            return;
+        }
+
+        if ($tgl_awal > $tgl_akhir) {
+            echo json_encode([
+                'status'  => false,
+                'message' => 'Tanggal awal tidak boleh lebih besar dari tanggal akhir'
+            ]);
+            return;
+        }
+
+        $data = $this->laporan_model->getLaporanPengeluaranGudang($id_unit, $tgl_awal, $tgl_akhir);
+
+        echo json_encode([
+            'status' => true,
+            'data'   => $data
+        ]);
+    }
+
+    public function cetak_laporan_pengeluaran_gudang()
+    {
+        $level = $this->session->userdata('level');
+        $id_akses = $this->session->userdata('id_akses');
+        $allowed_levels = ['Super Admin', 'Admin', 'Admin Gudang', 'SPI'];
+        $allowed_akses = ['1', '2', '9'];
+
+        if (!in_array($level, $allowed_levels) && !in_array($id_akses, $allowed_akses)) {
+            $this->session->set_flashdata('error', 'Anda tidak memiliki hak akses.');
+            redirect('home');
+            return;
+        }
+
+        $raw_awal  = $this->input->post('tgl_awal', true) ?: $this->input->get('tgl_awal', true);
+        $raw_akhir = $this->input->post('tgl_akhir', true) ?: $this->input->get('tgl_akhir', true);
+        $tgl_awal  = $this->parse_tgl_input($raw_awal);
+        $tgl_akhir = $this->parse_tgl_input($raw_akhir);
+        $id_unit   = $this->input->post('id_unit', true) ?: $this->input->get('id_unit', true);
+
+        if (empty($tgl_awal) || empty($tgl_akhir)) {
+            $this->session->set_flashdata('error', 'Periode tanggal laporan harus diisi');
+            redirect('laporan/laporan_pengeluaran_gudang');
+            return;
+        }
+
+        $nama_unit = 'Semua Unit';
+        if (!empty($id_unit)) {
+            $unit = $this->laporan_model->getUnitById($id_unit);
+            if ($unit) {
+                $nama_unit = $unit->nama_unit;
+            }
+        }
+
+        $data['tgl_awal']  = $tgl_awal;
+        $data['tgl_akhir'] = $tgl_akhir;
+        $data['nama_unit'] = $nama_unit;
+        $data['id_unit']   = $id_unit;
+        $data['laporan']   = $this->laporan_model->getLaporanPengeluaranGudang($id_unit, $tgl_awal, $tgl_akhir);
+
+        $this->load->view('reports/cetak_laporan_pengeluaran_gudang', $data);
+    }
+
+    public function export_excel_pengeluaran_gudang()
+    {
+        $level = $this->session->userdata('level');
+        $id_akses = $this->session->userdata('id_akses');
+        $allowed_levels = ['Super Admin', 'Admin', 'Admin Gudang', 'SPI'];
+        $allowed_akses = ['1', '2', '9'];
+
+        if (!in_array($level, $allowed_levels) && !in_array($id_akses, $allowed_akses)) {
+            $this->session->set_flashdata('error', 'Anda tidak memiliki hak akses.');
+            redirect('home');
+            return;
+        }
+
+        $raw_awal  = $this->input->post('tgl_awal', true) ?: $this->input->get('tgl_awal', true);
+        $raw_akhir = $this->input->post('tgl_akhir', true) ?: $this->input->get('tgl_akhir', true);
+        $tgl_awal  = $this->parse_tgl_input($raw_awal);
+        $tgl_akhir = $this->parse_tgl_input($raw_akhir);
+        $id_unit   = $this->input->post('id_unit', true) ?: $this->input->get('id_unit', true);
+
+        if (empty($tgl_awal) || empty($tgl_akhir)) {
+            $this->session->set_flashdata('error', 'Periode tanggal laporan harus diisi');
+            redirect('laporan/laporan_pengeluaran_gudang');
+            return;
+        }
+
+        $nama_unit = 'Semua Unit';
+        if (!empty($id_unit)) {
+            $unit = $this->laporan_model->getUnitById($id_unit);
+            if ($unit) {
+                $nama_unit = $unit->nama_unit;
+            }
+        }
+
+        $data['tgl_awal']  = $tgl_awal;
+        $data['tgl_akhir'] = $tgl_akhir;
+        $data['nama_unit'] = $nama_unit;
+        $data['laporan']   = $this->laporan_model->getLaporanPengeluaranGudang($id_unit, $tgl_awal, $tgl_akhir);
+        $data['is_excel']  = true;
+
+        $safe_unit = preg_replace('/[^A-Za-z0-9_\-]/', '_', $nama_unit);
+        $filename = 'Laporan_Pengeluaran_Gudang_' . $safe_unit . '_' . $tgl_awal . '_sd_' . $tgl_akhir . '.xls';
+        header("Content-Type: application/vnd.ms-excel; charset=utf-8");
+        header("Content-Disposition: attachment; filename=\"$filename\"");
+        header("Pragma: no-cache");
+        header("Expires: 0");
+
+        $this->load->view('reports/cetak_laporan_pengeluaran_gudang', $data);
+    }
 }

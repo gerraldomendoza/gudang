@@ -513,6 +513,7 @@ class Kontrak_model extends CI_Model
         return $result->numrows;
     }
 
+    //Unused
     public function count_all_kontrak()
     {
         return $this->db->count_all('tbl_kontrak');
@@ -712,6 +713,7 @@ class Kontrak_model extends CI_Model
         return $this->db->affected_rows() >= 0;
     }
 
+    //Unused
     public function delete_detail_adendum_by_ids($ids)
     {
         if (empty($ids)) return true;
@@ -1849,6 +1851,7 @@ class Kontrak_model extends CI_Model
     }
 
 
+    //Unused
     public function updateBarangMasuk1($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
     {
         $this->db->select('jml_terima, jml_brg_kontrak');
@@ -1955,6 +1958,7 @@ class Kontrak_model extends CI_Model
     }
 
 
+    //Unused
     public function updateBarangMasuk_V2($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
     {
         $this->db->select('jml_terima, jml_brg_kontrak');
@@ -2313,6 +2317,7 @@ class Kontrak_model extends CI_Model
     }
 
 
+    //Unused
     public function updateBarangMasukBertahapSingleTermin($id_termin, $tgl_terima, $termin_ke, $kode_barang, $jumlah_masuk)
     {
         $this->db->trans_start(); // transaksi aplikasi
@@ -2361,6 +2366,7 @@ class Kontrak_model extends CI_Model
     }
 
 
+    //Unused
     private function recalcStatusBerantai($id_termin)
     {
         $rows = $this->db->query(
@@ -2403,6 +2409,7 @@ class Kontrak_model extends CI_Model
         return true;
     }
 
+    //Unused
     private function normalizeSisaTermin($id_termin, $termin_ke = null)
     {
         if ($termin_ke === null) {
@@ -2564,6 +2571,7 @@ class Kontrak_model extends CI_Model
 
 
 
+    //Unused
     public function insertTransKontrakTermin($data)
     {
         $this->db->insert('tbl_trans_kontrak', $data);
@@ -2575,6 +2583,7 @@ class Kontrak_model extends CI_Model
         }
     }
 
+    //Unused
     public function insertRetur($data)
     {
         $this->db->insert('tbl_adendum', $data);
