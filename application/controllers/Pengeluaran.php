@@ -445,23 +445,35 @@ class Pengeluaran extends CI_Controller
             return;
         };
 
-        $id_permintaan  = $this->input->post('id_permintaan');
+        $id_permintaan  = trim((string)$this->input->post('id_permintaan'));
         $tgl_konfirmasi = $this->input->post('tgl_konfirmasi') ?: $this->input->post('tgl_verifikasi');
-        $id_user        = $this->input->post('id_user') ?: $this->session->userdata('id_user');
-        $id_unit        = $this->input->post('id_unit') ?: $this->session->userdata('id_unit');
+        $id_user        = (string)$this->session->userdata('id_user');
+        $id_unit        = (string)$this->session->userdata('id_unit');
 
         $keranjang_json = $this->input->post('keranjang_pengeluaran');
         $keranjang      = is_string($keranjang_json) ? json_decode($keranjang_json, true) : $keranjang_json;
 
-        if (empty($id_permintaan) || empty($tgl_konfirmasi) || empty($keranjang) || !is_array($keranjang)) {
+        if (empty($id_permintaan) || empty($id_user) || empty($id_unit) || empty($tgl_konfirmasi) || empty($keranjang) || !is_array($keranjang)) {
             return $respond(['status' => false, 'message' => 'Data kurang (id_permintaan, tgl_konfirmasi, item).'], 400);
         }
 
-        // ✨ Normalisasi qty ke int SEKALI, dan siapkan list qty>0 untuk cek stok
-        $keranjang = array_map(function ($it) {
-            $it['jumlahDisetujui'] = isset($it['jumlahDisetujui']) ? (int)$it['jumlahDisetujui'] : 0;
-            return $it;
-        }, $keranjang);
+        // Normalisasi dan validasi payload; jumlahDisetujui berasal dari konfirmasi unit.
+        $seenKode = [];
+        foreach ($keranjang as &$it) {
+            if (!is_array($it)) {
+                return $respond(['status' => false, 'message' => 'Format item tidak valid.'], 400);
+            }
+            $kode = trim((string)($it['kode_barang'] ?? ''));
+            $qty = filter_var($it['jumlahDisetujui'] ?? null, FILTER_VALIDATE_INT);
+            if ($kode === '' || $qty === false || $qty < 0 || isset($seenKode[$kode])) {
+                unset($it);
+                return $respond(['status' => false, 'message' => 'Kode barang atau jumlah konfirmasi tidak valid.'], 400);
+            }
+            $seenKode[$kode] = true;
+            $it['kode_barang'] = $kode;
+            $it['jumlahDisetujui'] = (int)$qty;
+        }
+        unset($it);
         $keranjangQtyPositif = array_values(array_filter($keranjang, function ($it) {
             return !empty($it['kode_barang']) && $it['jumlahDisetujui'] > 0;
         }));
@@ -476,21 +488,44 @@ class Pengeluaran extends CI_Controller
             return $respond(['status' => false, 'message' => 'Tidak dapat memproses. Unit sedang Stok Opname.'], 409);
         }
 
+        // Lock request rows so a repeated or concurrent confirmation cannot issue stock twice.
+        $this->db->trans_begin();
+        $detailPermintaan = $this->pengeluaran_model->getPermintaanDetailsForUpdate($id_permintaan);
+        if (!$detailPermintaan) {
+            $this->db->trans_rollback();
+            return $respond(['status' => false, 'message' => 'Permintaan tidak ditemukan.'], 404);
+        }
+        $detailByKode = [];
+        foreach ($detailPermintaan as $detail) {
+            if ($detail['status'] !== 'belum' || (string)$detail['stat_permintaan'] !== '4' ||
+                (string)$detail['id_user'] !== $id_user || (string)$detail['id_unit'] !== $id_unit) {
+                $this->db->trans_rollback();
+                return $respond(['status' => false, 'message' => 'Permintaan sudah diproses atau bukan milik unit Anda.'], 409);
+            }
+            $detailByKode[(string)$detail['kode_barang']] = $detail;
+        }
+        foreach ($keranjang as $it) {
+            $kode = $it['kode_barang'];
+            if (!isset($detailByKode[$kode]) ||
+                $it['jumlahDisetujui'] > (int)($detailByKode[$kode]['jumlah_disetujui'] ?? 0) ||
+                $it['jumlahDisetujui'] > (int)$detailByKode[$kode]['jumlah_permintaan']) {
+                $this->db->trans_rollback();
+                return $respond(['status' => false, 'message' => 'Jumlah konfirmasi melebihi jumlah yang disetujui atau item tidak sesuai.'], 409);
+            }
+        }
+        if (count($seenKode) !== count($detailByKode)) {
+            $this->db->trans_rollback();
+            return $respond(['status' => false, 'message' => 'Daftar item permintaan tidak lengkap. Muat ulang halaman.'], 409);
+        }
+
         $ts = substr(time(), 0, 5);
         $id_pengeluaran = 'IPL' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id()) + 1, 5, '0', STR_PAD_LEFT);
         $id_pn_unit     = 'IPM' . $ts . str_pad(((int)$this->pengeluaran_model->get_last_id_penerimaan_unit()) + 1, 5, '0', STR_PAD_LEFT);
         $id_trans_unit  = 'TRU' . $ts . str_pad(((int)$this->Pengeluaranunit_model->get_last_id_trans_unit()) + 1, 5, '0', STR_PAD_LEFT);
-
         $data_pengeluaran = [
-            'id_pengeluaran'  => $id_pengeluaran,
-            'id_permintaan'   => $id_permintaan,
-            'tgl_pengeluaran' => $tgl_konfirmasi,
-            'id_user'         => $id_user,
-            'id_unit'         => $id_unit
+            'id_pengeluaran' => $id_pengeluaran, 'id_permintaan' => $id_permintaan,
+            'tgl_pengeluaran' => $tgl_konfirmasi, 'id_user' => $id_user, 'id_unit' => $id_unit
         ];
-
-        // Transaksi DB
-        $this->db->trans_begin();
 
         // ✨ Cek stok hanya untuk item qty>0 (hindari false-positive karena qty=0)
         $itemsKurang = $this->pengeluaran_model->cekKekuranganStokKeranjangSimple($keranjangQtyPositif);
@@ -508,7 +543,7 @@ class Pengeluaran extends CI_Controller
         $ok = $this->pengeluaran_model->simpanDataPengeluaran($keranjang, $data_pengeluaran);
 
         // Header penerimaan unit
-        $this->pengeluaran_model->insert_penerimaan_unit([
+        $ok = $ok && $this->pengeluaran_model->insert_penerimaan_unit([
             'id_pn_unit' => $id_pn_unit,
             'tgl_masuk'  => $tgl_konfirmasi,
             'id_user'    => $id_user,
@@ -526,7 +561,10 @@ class Pengeluaran extends CI_Controller
                 }
 
                 // ✨ Update status permintaan SELALU (meski 0)
-                $this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml);
+                if (!$this->pengeluaran_model->updateStatusPermintaan($id_permintaan, $kode, $jml)) {
+                    $ok = false;
+                    break;
+                }
 
                 // ✨ SKIP semua mutasi & trans_unit jika qty <= 0
                 if ($jml <= 0) {
@@ -551,16 +589,23 @@ class Pengeluaran extends CI_Controller
                 ]);
 
                 // Mutasi gudang (qty>0 saja)
-                $this->pengeluaran_model->kurangiStokBatch($kode, $jml, $id_pengeluaran, $tgl_konfirmasi, $id_user, $id_unit);
+                $stockResult = $this->pengeluaran_model->kurangiStokBatch($kode, $jml, $id_pengeluaran, $tgl_konfirmasi, $id_user, $id_unit);
+                if (empty($stockResult['ok'])) {
+                    $ok = false;
+                    break;
+                }
                 $this->pengeluaran_model->kurangiStokGlobal($kode, $jml);
 
                 // Detail penerimaan unit (qty>0 saja)
-                $this->pengeluaran_model->insert_detail_penerimaan_unit([
+                if (!$this->pengeluaran_model->insert_detail_penerimaan_unit([
                     'id_pn_unit'  => $id_pn_unit,
                     'id_user'     => $id_user,
                     'kode_barang' => $kode,
                     'jml_masuk'   => $jml,
-                ]);
+                ])) {
+                    $ok = false;
+                    break;
+                }
             }
         }
 

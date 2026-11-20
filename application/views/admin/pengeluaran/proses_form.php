@@ -132,7 +132,10 @@
                                             <div class="row justify-content-end">
                                                 <div class="col-sm-100">
                                                     <?php if ($role_spi != 9) { ?>
-                                                        <button type="submit" class="btn btn-success" value="Submit">Proses Permintaan</button>
+                                                        <button type="submit" id="btn_proses_pengeluaran" class="btn btn-success" value="Submit">
+                                                            <span id="spinner_proses_pengeluaran" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                                                            <span id="text_proses_pengeluaran">Proses Permintaan</span>
+                                                        </button>
                                                     <?php } ?>
                                                     <a href="<?php echo base_url('pengeluaran'); ?>" class="btn rounded-pill btn-secondary">Kembali</a>
                                                 </div>
@@ -341,8 +344,12 @@
                                 // console.log(keranjangPengeluaran);
                             }
 
+                            var pengeluaranSedangDikirim = false;
+
                             // Dipanggil di onsubmit="return kirimFormulir();"
                             function kirimFormulir() {
+                                if (pengeluaranSedangDikirim) return false;
+
                                 // Validasi: untuk tiap kode, cek jumlah_pengeluaran <= stok_gudang
                                 var errors = [];
                                 keranjangPengeluaran.forEach(function(item) {
@@ -370,8 +377,26 @@
                                 inputKeranjang.value = JSON.stringify(keranjangPengeluaran);
                                 form.appendChild(inputKeranjang);
 
+                                pengeluaranSedangDikirim = true;
+                                var tombolProses = document.getElementById('btn_proses_pengeluaran');
+                                var spinnerProses = document.getElementById('spinner_proses_pengeluaran');
+                                var teksProses = document.getElementById('text_proses_pengeluaran');
+                                if (tombolProses) tombolProses.disabled = true;
+                                if (spinnerProses) spinnerProses.classList.remove('d-none');
+                                if (teksProses) teksProses.textContent = 'Memproses...';
+
                                 return true; // lanjut submit
                             }
+
+                            window.addEventListener('pageshow', function() {
+                                pengeluaranSedangDikirim = false;
+                                var tombolProses = document.getElementById('btn_proses_pengeluaran');
+                                var spinnerProses = document.getElementById('spinner_proses_pengeluaran');
+                                var teksProses = document.getElementById('text_proses_pengeluaran');
+                                if (tombolProses) tombolProses.disabled = false;
+                                if (spinnerProses) spinnerProses.classList.add('d-none');
+                                if (teksProses) teksProses.textContent = 'Proses Permintaan';
+                            });
 
                             function hapusBarang(button) {
                                 var index = button.dataset.index;

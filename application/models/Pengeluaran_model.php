@@ -463,7 +463,7 @@ class Pengeluaran_model extends CI_Model
     {
         foreach ($keranjang_pengeluaran as $item) {
             $kode = $item['kode_barang'] ?? null;
-            $qty  = isset($item['jumlahDisetujui']) ? (int)$item['jumlahDisetujui'] : 0;
+            $qty  = isset($item['jumlahDisetujui']) ? (int)$item['jumlahDisetujui'] : (int)($item['jumlah_pengeluaran'] ?? 0);
 
             if (!$kode) return false;
             if ($qty <= 0) continue;
@@ -539,6 +539,19 @@ class Pengeluaran_model extends CI_Model
             ->row_array();
     }
 
+    /** Lock and load all detail rows while a request is being issued. */
+    public function getPermintaanDetailsForUpdate($id_permintaan)
+    {
+        return $this->db->query(
+            'SELECT id_permintaan, kode_barang, id_user, id_unit, jumlah_permintaan,
+                    jumlah_disetujui, status, stat_permintaan
+             FROM tbl_detail_permintaan
+             WHERE id_permintaan = ?
+             FOR UPDATE',
+            [$id_permintaan]
+        )->result_array();
+    }
+
     public function updateStatusPermintaanBef($id_permintaan, $kode_barang, $jumlah_pengeluaran)
     {
         $this->db->trans_start();
@@ -570,7 +583,8 @@ class Pengeluaran_model extends CI_Model
 
     public function updateStatusPermintaan($id_permintaan, $kode_barang, $jumlah_pengeluaran)
     {
-        $this->db->trans_start();
+        $ownsTransaction = !$this->db->trans_active();
+        if ($ownsTransaction) $this->db->trans_begin();
         $stat = 'sudah';
         $stat_opname = 0;
         $stat_permintaan = 1;
@@ -586,15 +600,11 @@ class Pengeluaran_model extends CI_Model
         $this->db->where('kode_barang', $kode_barang);
         $this->db->update('tbl_detail_permintaan');
 
-        $this->db->trans_complete();
-
         if ($this->db->trans_status() === FALSE) {
-            $this->db->trans_rollback();
+            if ($ownsTransaction) $this->db->trans_rollback();
             return FALSE;
-        } else {
-            $this->db->trans_commit();
-            return TRUE;
         }
+        return $ownsTransaction ? $this->db->trans_commit() : TRUE;
     }
 
     public function tolakPermintaanUnit($id_permintaan, $alsn_tolak)
@@ -643,7 +653,8 @@ class Pengeluaran_model extends CI_Model
 
     public function updateBarangUnit($kode_barang, $id_user, $id_unit, $no_batch, $jumlah_pengeluaran)
     {
-        $this->db->trans_start();
+        $ownsTransaction = !$this->db->trans_active();
+        if ($ownsTransaction) $this->db->trans_begin();
         $barang = $this->get_barang_by_kode($kode_barang, $id_unit);
 
         if ($barang) {
@@ -657,15 +668,11 @@ class Pengeluaran_model extends CI_Model
             $this->db->update('tbl_barang_unit');
         }
 
-        $this->db->trans_complete();
-
         if ($this->db->trans_status() === FALSE) {
-            $this->db->trans_rollback();
+            if ($ownsTransaction) $this->db->trans_rollback();
             return FALSE;
-        } else {
-            $this->db->trans_commit();
-            return TRUE;
         }
+        return $ownsTransaction ? $this->db->trans_commit() : TRUE;
     }
 
     public function ambilHargaBarang($kode_barang, $no_batch)
@@ -762,7 +769,8 @@ class Pengeluaran_model extends CI_Model
 
     public function kurangiStokBatch($kode_barang, $jumlah_pengeluaran, $id_pengeluaran, $tgl_pengeluaran, $id_user, $id_unit)
     {
-        $this->db->trans_start();
+        $ownsTransaction = !$this->db->trans_active();
+        if ($ownsTransaction) $this->db->trans_begin();
 
         // Ambil batch FIFO + kunci barisnya
         $batches = $this->db->query("
@@ -836,13 +844,15 @@ class Pengeluaran_model extends CI_Model
 
         // Kalau stok tidak cukup, bisa pilih: rollback atau lanjutkan partial
         if ($sisa_pengeluaran > 0) {
-            // contoh: batalkan semua agar atomic
-            $this->db->trans_rollback();
+            if ($ownsTransaction) $this->db->trans_rollback();
             return ['ok' => false, 'msg' => 'Stok tidak mencukupi. Sisa belum terpenuhi: ' . $sisa_pengeluaran];
         }
 
-        $this->db->trans_complete();
         if ($this->db->trans_status() === false) {
+            if ($ownsTransaction) $this->db->trans_rollback();
+            return ['ok' => false, 'msg' => 'Gagal simpan transaksi.'];
+        }
+        if ($ownsTransaction && !$this->db->trans_commit()) {
             return ['ok' => false, 'msg' => 'Gagal simpan transaksi.'];
         }
         return ['ok' => true, 'id_trans' => $id_transaksi];
