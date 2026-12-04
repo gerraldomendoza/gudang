@@ -259,6 +259,7 @@
             $tanggal_permintaan = $this->input->post('tgl_permintaan');
             $today = date('Y-m-d');
             $max_date = date('Y-m-20', strtotime($today));
+            $bulan_ini = (int) date('n');
             $modeGudang = '1';
             $modeUnit = '2';
             $id_unit = $this->session->userdata('id_unit');
@@ -283,7 +284,7 @@
                 return;
             }
             // TANGGAL MAX 20
-            if ($tanggal_permintaan > $max_date) {
+            if ($bulan_ini !== 12 && $tanggal_permintaan > $max_date) {
                 $this->session->set_flashdata('error', 'Anda hanya bisa melakukan permintaan barang sebelum tanggal 20 setiap bulannya!.');
                 $this->load->view('unit/permintaan/input_form', $data);
                 return;

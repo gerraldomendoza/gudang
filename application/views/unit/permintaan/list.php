@@ -23,7 +23,8 @@
         <?php endif; ?>
         <?php
         $hari_ini = date('j');
-        $terkunci = $hari_ini > 20;
+        $bulan_ini = (int) date('n');
+        $terkunci = $hari_ini > 20 && $bulan_ini !== 12;
         ?>
 
         <div class="container-xxl flex-grow-1 container-p-y">
