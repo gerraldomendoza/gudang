@@ -457,6 +457,17 @@ class Barang_model extends CI_Model
         return $query->result_array();
     }
 
+    public function get_barang_export()
+    {
+        $this->db->select('tbl_barang.kode_barang, tbl_barang.nama_barang, tbl_barang.stok_global, tbl_batch.no_batch, tbl_batch.stok_batch, tbl_batch.harga');
+        $this->db->from('tbl_barang');
+        $this->db->join('tbl_batch', 'tbl_batch.kode_barang = tbl_barang.kode_barang', 'left');
+        $this->db->order_by('tbl_barang.kode_barang', 'ASC');
+        $this->db->order_by('tbl_batch.id_batch', 'ASC');
+
+        return $this->db->get()->result_array();
+    }
+
     public function simpanBarangMasukUnit($id_unit, $id_user, $tgl_masuk_unit, $kode_barang, $stok_unit)
     {
         $dataBarangUnit = [

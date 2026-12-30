@@ -63,6 +63,20 @@ class Barang extends CI_Controller
         }
     }
 
+    public function export_excel()
+    {
+        $tanggal_export = time();
+        $data['barang'] = $this->barang_model->get_barang_export();
+        $data['tanggal_export'] = date('d-m-Y', $tanggal_export);
+
+        header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="Master_Barang_' . date('Ymd', $tanggal_export) . '.xls"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $this->load->view('reports/export_master_barang', $data);
+    }
+
 
     public function index1()
     {

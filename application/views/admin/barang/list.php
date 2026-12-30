@@ -30,6 +30,7 @@
                 <form id="searchForm" class="form-inline">
                   <div class="row mb-3">
                     <div class="col-sm-8">
+                      <button type="button" id="btnExportBarang" class="btn btn-success" data-url="<?php echo base_url('barang/export_excel'); ?>"><i class="bx bx-file me-1"></i> Export Excel</button>
                     </div>
                     <div class="col-sm-4">
                       <div class="input-group input-group-merge">
@@ -358,6 +359,38 @@
           });
 
           loadTable();
+
+          $('#btnExportBarang').on('click', async function() {
+            const $btn = $(this);
+            const originalBtn = $btn.html();
+            $btn.prop('disabled', true).html(
+              '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyiapkan Excel...'
+            );
+
+            try {
+              const response = await fetch($btn.data('url'));
+              const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+              if (!response.ok || !contentType.includes('application/vnd.ms-excel')) {
+                throw new Error('Gagal mengunduh Excel. Silakan coba lagi.');
+              }
+
+              const blob = await response.blob();
+              const disposition = response.headers.get('Content-Disposition') || '';
+              const filename = disposition.match(/filename="([^"]+)"/);
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename ? filename[1] : 'Master_Barang.xls';
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (error) {
+              showErrorToast(error.message);
+            } finally {
+              $btn.prop('disabled', false).html(originalBtn);
+            }
+          });
 
           var errorToast = document.getElementById('errorToast');
           var successToast = document.getElementById('successToast');
